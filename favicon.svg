@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>Rallye JS</title>
+  <rect width="32" height="32" rx="7" fill="#0b1826"/>
+  <g transform="translate(2.4 0) skewX(-8)">
+    <path fill="white" fill-rule="evenodd" d="M2 8h5.5Q12 8 12 13q0 3.4-2.6 4.7L12 24H8l-2.1-5.8h-.4V24H2zm3.5 3.4v3.7H7q1.5 0 1.5-1.9T7 11.4z"/>
+    <g fill="#ff492d">
+      <path d="M14 8h6v11q0 5-4.8 5H13v-3.5h1.7q1.7 0 1.7-1.8v-7.3H14z"/>
+      <path d="M30 8v3.4h-4q-1.2 0-1.2 1.2c0 2.4 5.4 1.9 5.4 6.7q0 4.7-4.7 4.7H21v-3.4h4.2q1.4 0 1.4-1.3c0-2.3-5.4-1.8-5.4-6.7Q21.2 8 26 8z"/>
+    </g>
+  </g>
+</svg>

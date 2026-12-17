@@ -1,3 +1,12 @@
+import { createObstacles } from "./impacts.js";
+import {
+  switchbackRoute,
+  stageFeatures,
+  spectators,
+  crowdSite,
+  mountainRoad,
+} from "./landmarks.js";
+import { makeTerrain } from "./terrain.js";
 import * as T from "three";
 export const stages = [
   [
@@ -57,7 +66,7 @@ export function makeStage(n) {
     (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
   const { sin, cos, abs } = Math,
     len = km * 1000;
-  const x = (d) => {
+  const baseX = (d) => {
     let u = d / (1 - n * 0.029);
     return (
       (n === 1 ? 1.32 : 1) *
@@ -68,12 +77,17 @@ export function makeStage(n) {
       (1 - Math.exp(-((d / 63) ** 2)))
     );
   };
+  const x = n === 1 ? switchbackRoute(baseX) : baseX;
+  const features = stageFeatures(n, len);
+  const obstacles = createObstacles();
   const y = (d) =>
     (n === 1 ? 1.6 : 1) *
     (4 * sin(d / 59) + 2 * sin(d / 31 + n) + 9 * sin(d / 147)) *
     (1 - Math.exp(-((d / 45) ** 2)));
   const yaw = (d) => -Math.atan(x(d + 0.5) - x(d - 0.5));
   const width = (d) => 4.35 / Math.cos(yaw(d));
+  const terrain = makeTerrain(n, { x, y, yaw, len }, rand);
+  const { ground } = terrain;
   scene.fog = new T.FogExp2(haze, 0.007);
   scene.add(new T.HemisphereLight(0xfffaff, 0xd2c6c2, 1.64));
   const sun = new T.DirectionalLight(0xffefd2, 2.25);
@@ -97,12 +111,13 @@ export function makeStage(n) {
       side: T.BackSide,
       depthWrite: false,
       uniforms: {
+        solar: { value: 1 },
         low: { value: new T.Color(haze) },
         high: { value: new T.Color(sky) },
       },
       vertexShader:
         "varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-      fragmentShader: `varying vec3 v; uniform vec3 low,high;void main(){vec3 p=normalize(v);float a=distance(p,normalize(vec3(.64,.168,.77)));vec3 col=mix(low,high,smoothstep(.01,.46,p.y));col+=vec3(1.,.68,.37)*(.23/(a+.13)+2.*(1.-smoothstep(.056,.059,a)));gl_FragColor=vec4(col,1.);
+      fragmentShader: `varying vec3 v; uniform vec3 low,high; uniform float solar;void main(){vec3 p=normalize(v);float a=distance(p,normalize(vec3(.64,.168,.77)));vec3 col=mix(low,high,smoothstep(.01,.46,p.y));col+=solar*vec3(1.,.68,.37)*(.23/(a+.13)+2.*(1.-smoothstep(.056,.059,a)));gl_FragColor=vec4(col,1.);
  #include <colorspace_fragment>
  }`,
     }),
@@ -176,10 +191,20 @@ export function makeStage(n) {
   const map = new T.CanvasTexture(tex);
   map.wrapS = map.wrapT = T.RepeatWrapping;
   map.anisotropy = 8;
+  const chunks = [];
+  // A row extends 180 m on each side so its bounding sphere is a poor
+  // visibility test. Drop chunks whose nearest edge has faded into the fog.
+  scene.onBeforeRender = (_renderer, _scene, camera) => {
+    const range = Math.max(100, 2.45 / scene.fog.density);
+    for (const chunk of chunks) {
+      const shown = Math.abs(chunk.center + camera.position.z) < range + 48;
+      chunk.road.visible = chunk.props.visible = shown;
+    }
+  };
   for (let from = -320; from < len + 260; from += 80) {
     const b = batch(),
-      ground = batch();
-    const at = (d, u, h = 0) => [x(d) + u, y(d) + h, -d];
+      surface = batch();
+    const at = (d, u, h = 0) => [x(d) + u, ground(d, x(d) + u) + h, -d];
     function cone(X, Y, Z, r, h, c, k) {
       let last;
       for (let j = 0; j <= 6; j++) {
@@ -214,59 +239,141 @@ export function makeStage(n) {
           );
       }
     }
-    let prev;
-    for (let d = from; d <= from + 80; d += 2) {
-      let w = width(d),
-        row = [
-          -180,
-          -55,
-          -16,
-          -w - 2,
-          -w - 0.4 - rand() * 0.35,
-          -w,
-          -w * 0.7,
-          -w * 0.42,
-          0,
-          w * 0.42,
-          w * 0.7,
-          w,
-          w + 0.4 + rand() * 0.35,
-          w + 2,
-          16,
-          55,
-          180,
-        ].map((u, i) =>
-          at(
-            d,
-            u,
-            [8, 5, 1.2, 0.03, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.03, 1.2, 5, 8][i] *
-              (0.6 + rand() * 0.7),
-          ),
+    const cabinSite =
+      from >= 0 && from % 400 === 0 && (n === 0 || n === 2) ? from + 42 : null;
+    if (cabinSite !== null) {
+      let center = x(cabinSite) - width(cabinSite) - 10;
+      for (let d = cabinSite - 3; d <= cabinSite + 3; d++) {
+        center = Math.min(center, x(d) - width(d) * 1.7 - 3.5);
+      }
+      const base = ground(cabinSite, center);
+      const point = (u, h, z) => [center + u, base + h, -cabinSite + z];
+      const roof = n === 2 ? 0xf9fcff : 0x44332f;
+      for (const s of [-1, 1]) {
+        b.quad(
+          point(-3, -4, s * 2.5),
+          point(3, -4, s * 2.5),
+          point(3, 3, s * 2.5),
+          point(-3, 3, s * 2.5),
+          0x973b2e,
         );
-      if (prev)
-        for (let i = 0; i < 16; i++) {
-          let k = [
-            0.69, 0.75, 0.9, 1, 0.75, 0.95, 0.81, 0.94, 0.94, 0.81, 0.95, 0.75,
-            1, 0.9, 0.75, 0.69,
-          ][i];
-          ground.quad(
-            prev[i],
-            prev[i + 1],
-            row[i + 1],
-            row[i],
-            i >= 4 && i < 12 ? road : grass,
-            k * (0.97 + 0.05 * rand()),
+        b.tri(
+          point(-3, 3, s * 2.5),
+          point(3, 3, s * 2.5),
+          point(0, 4.7, s * 2.5),
+          0x973b2e,
+        );
+        b.quad(
+          point(s * 3, -4, -2.5),
+          point(s * 3, -4, 2.5),
+          point(s * 3, 3, 2.5),
+          point(s * 3, 3, -2.5),
+          0x7f3529,
+        );
+        b.quad(
+          point(0, 4.75, -2.9),
+          point(0, 4.75, 2.9),
+          point(s * 3.5, 2.8, 2.9),
+          point(s * 3.5, 2.8, -2.9),
+          roof,
+          s > 0 ? 0.89 : 1,
+        );
+        for (const [size, color] of [
+          [0.72, 0xf6e9d5],
+          [0.55, 0x405463],
+        ]) {
+          const front = s * (2.6 - size * 0.1),
+            side = s * (3.1 - size * 0.1);
+          b.quad(
+            point(-size, 1.7 - size, front),
+            point(size, 1.7 - size, front),
+            point(size, 1.7 + size, front),
+            point(-size, 1.7 + size, front),
+            color,
+          );
+          b.quad(
+            point(side, 1.7 - size, -size),
+            point(side, 1.7 - size, size),
+            point(side, 1.7 + size, size),
+            point(side, 1.7 + size, -size),
+            color,
           );
         }
-      prev = row;
-      if (d === from + 80) break;
+      }
+    }
+    terrain.draw(surface, from, road, grass);
+    for (let d = from; d < from + 80; d += 2) {
+      const w = width(d);
+      const point = (z, u, height) => at(z, (u * width(z)) / 4.35, height);
+      const tunnel = features.inTunnel(d + 1);
+      const crowd = crowdSite(d, len) && !tunnel && !features.inWater(d + 1);
+      const crowdSide = n === 1 ? 1 : -1;
+      if (crowd) spectators(b, d, crowdSide, point, n, obstacles);
+      const wall =
+        n === 1 &&
+        (tunnel ||
+          (!crowd &&
+            d > 18 &&
+            (d % 200 < 100 || Math.abs(yaw(d + 3) - yaw(d - 3)) > 0.12)));
+      if (wall) mountainRoad(b, d, point, obstacles, tunnel);
+      if (tunnel || features.inWater(d + 1)) continue;
       for (const s of [-1, 1]) {
-        for (let i = 0; i < 4; i++) {
-          let u = w + 3 + rand() ** 1.7 * 43;
-          let X = x(d) + s * u,
-            Y = y(d) - 0.55 + Math.max(0, u - 12) * 0.09,
-            Z = -d + rand() * 2,
-            H = 4 + rand() * 10,
+        // Packed snow banks and individual verge stones share the same facets.
+        const snow = n === 2;
+        const radius = snow ? 1.12 : 0.08 + rand() ** 3 * 0.58;
+        const lane = s * (5.1 + radius + rand() * (snow ? 0.35 : 1.3));
+        const color = [0x948578, 0x81796f, 0xf4fbff, 0xa05e3f][n];
+
+        if (n === 0 || n === 3)
+          for (let j = 0; j < 7; j++) {
+            const z = d + 2 * rand(),
+              u = s * (3 + 1.7 * rand()),
+              size = 0.025 + 0.085 * rand();
+            b.tri(
+              point(z, u, 0.014),
+              point(z + size, u + size, 0.035),
+              point(z + 2 * size, u - size, 0.014),
+              color,
+              0.74 + 0.78 * rand(),
+            );
+          }
+        const peak = point(d, lane, radius * (0.44 + 0.48 * rand()));
+        let last;
+        for (let k = 0; k <= 6; k++) {
+          const angle = (k * Math.PI) / 3;
+          const base = point(
+            d + 1.4 * radius * sin(angle),
+            lane + radius * cos(angle),
+            -0.055,
+          );
+          if (last)
+            b.tri(
+              last,
+              base,
+              peak,
+              color,
+              0.72 + 0.26 * cos(angle) + 0.12 * rand(),
+            );
+          last = base;
+        }
+        const count =
+          n === 0 ? Math.round(3.2 + 1.6 * sin(d / 54) + 0.8 * sin(d / 17)) : 4;
+        for (let i = 0; i < count; i++) {
+          if (
+            s === crowdSide &&
+            (crowdSite(d - 4, len) ||
+              crowdSite(d, len) ||
+              crowdSite(d + 4, len))
+          )
+            continue;
+          if (s > 0 && terrain.shore[d]) continue;
+          if (s < 0 && cabinSite !== null && abs(d - cabinSite) < 9) continue;
+          if (n === 1 && s < 0 && rand() < 0.85) continue;
+          const Z = -d + rand() * 2,
+            u = width(-Z) * (6.45 / 4.35) + rand() ** 1.7 * 43,
+            X = x(-Z) + s * u,
+            Y = ground(-Z, X) - 0.55;
+          let H = 4 + rand() * 10,
             K = 0.67 + rand() * 0.62;
           if (n === 3 && rand() < 0.83) continue;
           if (abs(d) < 12 && u < 12) continue;
@@ -280,7 +387,11 @@ export function makeStage(n) {
             if (d > -15 || i > 2) continue;
             H *= 0.58;
           }
-          cone(X, Y, Z, 0.36, H, 0x584333, 1);
+          if (u < width(-Z) * 2.4) {
+            const trunk = [X, Y, Z];
+            obstacles.add(trunk, trunk, 0.31, "tree");
+          }
+          cone(X, Y, Z, 0.36, n === 3 ? H * 0.57 : H, 0x584333, 1);
           if (n === 3) cone(X, Y + H * 0.47, Z, 4, 2, leaf, K);
           else
             for (let j = 0; j < 3; j++)
@@ -295,7 +406,7 @@ export function makeStage(n) {
               );
         }
         for (let i = 0; i < 12; i++) {
-          let u = s * (w + 0.7 + rand() * 5),
+          let u = s * (w + 0.7 + rand() * 3.2),
             p = at(d + rand() * 2, u),
             h = 0.12 + rand() * 0.55;
           b.tri(
@@ -306,6 +417,7 @@ export function makeStage(n) {
             0.46 + rand() * 0.96,
           );
         }
+        if (wall || (crowd && s === crowdSide)) continue;
         if (d % 16 === 0) {
           let u = s * (w + 0.66);
           for (let j = 0; j < 2; j++)
@@ -318,8 +430,9 @@ export function makeStage(n) {
             );
         }
         if (((d % 110) + 110) % 110 < 42) {
-          let u = s * (w + 1.6),
-            v = s * (width(d + 2) + 1.6);
+          let u = s * w * (5.95 / 4.35),
+            v = s * width(d + 2) * (5.95 / 4.35);
+          obstacles.add(at(d, u), at(d + 2, v), 0.06, "barrier");
           b.quad(
             at(d, u, 0.69),
             at(d, u, 0.82),
@@ -338,7 +451,7 @@ export function makeStage(n) {
         }
       }
     }
-    let m = ground.finish(
+    let m = surface.finish(
       new T.MeshLambertMaterial({
         vertexColors: true,
         side: T.DoubleSide,
@@ -350,7 +463,9 @@ export function makeStage(n) {
     for (let i = 0; i < p.count; i++) uv.push(p.getX(i) / 7, p.getZ(i) / 7);
     m.geometry.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
     m.receiveShadow = true;
-    b.finish().castShadow = true;
+    const props = b.finish();
+    props.castShadow = true;
+    chunks.push({ center: from + 40, road: m, props });
   }
   const finish = batch();
   for (const s of [-1, 1])
@@ -374,5 +489,17 @@ export function makeStage(n) {
       );
     }
   finish.finish();
-  return { scene, x, y, yaw, len, dome, mountains, sun };
+  return {
+    scene,
+    x,
+    y,
+    ground,
+    yaw,
+    len,
+    dome,
+    mountains,
+    sun,
+    obstacles,
+    ...features,
+  };
 }

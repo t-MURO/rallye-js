@@ -6,18 +6,73 @@
       name="viewport"
       content="width=device-width, initial-scale=1,user-scalable=no"
     />
-    <link rel="icon" href="data:," />
-    <title>Rallye — Stage Select</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      sizes="any"
+      href="./favicon.svg?inline"
+    />
+    <title>Rallye JS — Stage Select</title>
   </head>
   <body>
-    <div id="world"></div>
     <div id="fullscreenNotice" role="status" hidden>
       Fullscreen unavailable here. Open Rallye.html in a standalone browser.
     </div>
-    <div id="menu">
+    <div id="loading" role="status" aria-live="polite">
+      <svg
+        viewBox="0 0 1200 700"
+        preserveAspectRatio="xMidYMid slice"
+        aria-hidden="true"
+      >
+        <g id="contours" stroke="#7999b0" stroke-width="1" opacity=".23"></g>
+        <path
+          id="route"
+          d="M-20 558 Q121 615 184 539 T300 513 C366 537 282 584 356 583 S455 519 544 548 S620 626 688 600 L796 531 Q838 502 894 511 C980 523 1000 469 949 451 S890 382 957 357 L1040 330 Q1074 323 1055 286 L1031 245 Q1014 214 1051 193 L1157 150 L1230 67"
+          stroke="#ff5736"
+          stroke-width="3"
+        />
+        <circle cx="184" cy="539" r="7" />
+        <circle cx="1051" cy="193" r="7" />
+      </svg>
+      <div class="loadCenter">
+        <div class="logo">RALLYE <span>JS</span></div>
+        <div class="loadRail"><div></div></div>
+        <div class="loadLabels">
+          <span id="loadPhase">Loading game</span><span id="loadStage"></span>
+        </div>
+      </div>
+    </div>
+    <script>
+      for (let i = 0; i < 42; i++) {
+        const path = document.createElementNS(
+          "http://www.w3.org/2000/svg",
+          "path",
+        );
+        const y = i * 19 - 120;
+        path.setAttribute(
+          "d",
+          `M-20 ${y} C180 ${y + 30} 140 ${y - 190 + i * 6} 325 ${y - 70} S580 ${y + 110} 702 ${y + 5} S870 ${y - 150 + i * 3} 976 ${y - 108} S1070 ${y + 35} 1220 ${y - 65}`,
+        );
+        document.getElementById("contours").append(path);
+      }
+    </script>
+
+    <div id="world"></div>
+    <div id="menu" inert>
       <header>
-        <div class="logo">RALLYE<span></span></div>
+        <div class="logo">RALLYE <span>JS</span></div>
         <div class="tools">
+          <button
+            id="championship"
+            aria-label="Championship"
+            title="Championship"
+          >
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M6 4h12v5a6 6 0 0 1-12 0ZM6 6H2q0 7 5 6m11-6h4q0 7-5 6m-5 3v5m-4 0h8"
+              /></svg
+            ><span>Championship</span>
+          </button>
           <button id="audio" aria-label="Toggle sound"></button
           ><button id="settings" aria-label="Settings">
             <svg viewBox="0 0 24 24">
@@ -47,6 +102,16 @@
           <button id="prev" aria-label="Previous stage">‹</button>
           <div id="dots"></div>
           <button id="next" aria-label="Next stage">›</button>
+          <button
+            id="setup"
+            title="Route and conditions"
+            aria-label="Route and conditions"
+          >
+            <svg viewBox="0 0 24 24">
+              <path d="M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2zm6-2v15m6-12v15" />
+            </svg>
+            Stage setup
+          </button>
         </div>
       </section>
       <div id="bottom">
@@ -69,12 +134,14 @@
             START STAGE <span>❯❯</span>
           </button>
         </div>
+        <div id="padHelp" hidden>
+          ← → Stage · LB / RB Car · X Setup · Y Championship · A Start
+        </div>
         <footer>
           <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Drive</span
           ><span><kbd>SPACE</kbd> Handbrake</span
           ><span><kbd>C</kbd> Camera</span><span><kbd>R</kbd> Reset</span
-          ><span><kbd>F</kbd> Fullscreen</span
-          ><span><kbd>ESC</kbd> Pause</span>
+          ><span><kbd>F</kbd> Fullscreen</span><span><kbd>ESC</kbd> Pause</span>
         </footer>
       </div>
     </div>
@@ -83,13 +150,41 @@
       <div id="progress"><div></div></div>
       <button id="pause">Ⅱ</button>
       <div id="note"></div>
+      <div id="countdown" role="status"></div>
+      <div id="split" role="status"></div>
       <div id="speed"></div>
+      <div id="dashInfo">
+        <div id="round"></div>
+        <div id="damage" role="status"></div>
+        <div id="switches">
+          <button id="lights" aria-label="Headlights" title="Headlights (L)">
+            <svg viewBox="0 0 24 24">
+              <path d="M11 5q11 0 11 7t-11 7Q8 12 11 5zM2 8h5m-5 4h5m-5 4h5" />
+            </svg>
+            L
+          </button>
+          <button id="wipers" aria-label="Wipers" title="Wipers (V)">
+            <svg viewBox="0 0 24 24">
+              <path d="M6 19 2 7q10-6 20 0l-4 12q-6-3-12 0zm6-2 5-9" />
+            </svg>
+            V
+          </button>
+        </div>
+      </div>
+      <div id="padRace" hidden>
+        RT Gas · LT Brake · A Handbrake · X Camera · Y Reset
+      </div>
       <div id="touch">
         <button data-key="KeyA">◀</button><button data-key="KeyD">▶</button
         ><button data-key="Space">H/B</button><button data-key="KeyS">▼</button
         ><button data-key="KeyW">▲</button>
       </div>
       <button id="swap">CAM</button>
+    </div>
+    <div id="cinema" hidden>
+      <div><i></i> STAGE REPLAY</div>
+      <button id="skip">Skip ❯❯</button
+      ><progress id="film" value="0" max="10"></progress>
     </div>
     <dialog id="modal"></dialog>
     <script type="module" src="/main.js"></script>

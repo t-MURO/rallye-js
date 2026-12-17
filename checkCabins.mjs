@@ -39,7 +39,7 @@ try {
     await snap("drive");
     await p.keyboard.up("a");
     await p.keyboard.up("w");
-    await p.keyboard.press("c");
+    for (let i = 0; i < 3; i++) await p.keyboard.press("c");
     await p.waitForSelector("#hud:not(.driver)");
     await snap("chase");
     await p.keyboard.down("s");

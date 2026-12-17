@@ -1,0 +1,71 @@
+# Rallye JS development
+
+Build from this repository root. The generated offline release is `dist/index.html`. Run `npm run preview` to serve that build.
+
+Run from this directory using Node.js and npm.
+
+```sh
+npm ci
+npm run dev
+```
+
+Vite serves the source with live updates. To test and generate a new offline build, run the following commands.
+
+```sh
+npm test
+npm run build
+npm run smoke
+```
+
+The smoke test uses Playwright with Google Chrome. It opens the standalone file by default. To test the running server, use `npm run smoke -- http://127.0.0.1:4173/`. To restart that server, run `npm run preview` from the project root.
+
+## Driving and competition
+
+Choose **Stage setup** to inspect the route and elevation. The schematic exaggerates lateral movement to show bends. Clear, rain, snow and fog can be combined with day, dusk and night. Headlights switch on by default for dusk, night and fog. Wipers start automatically in rain and snow.
+
+| Action | Keyboard | Standard controller |
+| --- | --- | --- |
+| Steer | A / D or arrows | Left stick |
+| Accelerate / brake | W / S or arrows | RT / LT |
+| Handbrake | Space | A |
+| Recover with a three-second penalty | R | Y |
+| Camera | C | X |
+| Lights / wipers | L / V | LB / RB |
+| Pause | Escape | Start |
+| Skip replay | Escape, Space or Enter | A, B or Start |
+| Fullscreen | F | Browser controls |
+
+Hold the brake at a stop to reverse. On touchscreens use the HUD buttons. In the stage menu use controller left/right to pick a country, bumpers to change car, X for setup, Y for championship, View for settings and A to start. Use up/down in dialogs, left/right for values and A to confirm. Calibrate steering and trigger dead zones separately in Settings.
+
+A championship starts in Finland with the selected car and conditions, then continues through Monaco, Sweden and Kenya. Vehicle damage is off by default. Collisions still slow the car. Enable **Vehicle damage** in Settings to apply lasting damage during a run. Damage reduces engine power, braking and steering response. Recovery keeps damage. Between stages, continuing without service carries damage forward. A repair restores full performance and adds one second for each started five percent of damage, up to 20 seconds. Stage times already include reset penalties. Leaving the championship ends the current run.
+
+At the finish, a ten-second replay shows a driving highlight and the final approach. Skip it to view sector times and standings, or watch it again from the results. The translucent ghost appears when your best run is close enough to compare and fades as the cars overlap.
+
+## Extended checks
+
+Run `npm run event` for the accelerated full-route championship test with mobile and gamepad emulation. It uses a test driver injected into the development server by Playwright. Run `npm run audio` for the eight offline Web Audio mixes. Both checks start and stop their own temporary Vite servers. Set `SHOTS` to an existing directory to save browser screenshots during event or smoke tests.
+
+## Source map
+
+| File | Responsibility |
+| --- | --- |
+| `main.js`, `index.html`, `style.css` | Menus, loader, input, HUD and race lifecycle |
+| `physics.js`, `handling.js` | Car setup, control response, suspension, grip and wheel poses |
+| `stage.js`, `terrain.js`, `landmarks.js` | Stage geometry, scenery, surface hazards and wheel contact heights |
+| `impacts.js` | Tree and barrier contacts, impact forces and damage |
+| `weather.js`, `windshield.js` | Lighting, precipitation, spray, dust, glass and wipers |
+| `championship.js`, `event-ui.js`, `preview.js` | Standings, service costs, stage setup and profiles |
+| `controls.js` | Gamepad input and calibration |
+| `replay.js` | Personal-best recording, playback, finish camera and confetti |
+| `camera.js` | Chase, cockpit, hood and bumper views |
+| `notes.js`, `timing.js` | Co-driver cues, countdown, sector times and personal bests |
+| `detailed.js`, `driver.js`, `quattro.js` | Detailed models and cockpit instruments |
+| `car.js`, `livery.js`, `cockpit.js` | Vehicle specifications and fallback graphics |
+| `engine.js`, `sounds/` | Engine samples and sound effects |
+| `vite.config.js`, `export.mjs` | Embed assets and write the standalone release |
+
+The GLB assets are in `models/` and the favicon is in the repository root. For offline play, only the exported HTML is needed. Spoken calls use the browser's speech engine and installed voices.
+
+The car moves toward negative Z. Stage progress is measured along that axis. Use `course.ground(d, worldX)` for contact with the triangular road mesh and `course.y(d)` for the smooth elevation baseline. Advance vehicle physics in steps of at most 10 ms.
+
+Timing stores the cumulative splits from the fastest complete run per car, stage and route signature. Weather and time of day share the same record. Ghosts use the same route signature to discard recordings after the course changes. Earlier records are left untouched. Browser storage is specific to the origin, so the file and localhost can have different records.

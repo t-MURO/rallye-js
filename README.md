@@ -1,10 +1,12 @@
-# Rallye
+# Rallye JS
 
 Open `dist/index.html` in a WebGL 2 browser to play offline. The four time trials use original routes and stylized models inspired by historic rally cars. The displayed specifications are gameplay values.
 
+Choose **Stage setup** for the route, elevation profile, weather and time of day. Clear, rain, snow and fog work with day, dusk and night. Use **L** for lights and **V** for wipers. Choose **Championship** to drive all four stages.
+
 Drive with WASD or the arrow keys. Hold S or Down at a stop to reverse. Turn into a tight bend, tap Space (H/B on touchscreens) to lock the rear wheels, then release and countersteer as grip returns. Short pulls keep more speed. Snow takes longer to regain grip than tarmac. Use F to toggle fullscreen, C to switch views, R to recover and Escape to pause. Recovery adds three seconds. On touchscreens, use the on-screen buttons. A lower pace-note number means a tighter turn.
 
-For development, run `npm ci` and `npm run dev`. Run `npm run build` to regenerate the standalone file. After building, `npm test` runs the Chrome smoke test with Playwright, including a shortened course for the finish and best-time checks.
+For development, run `npm ci` and `npm run dev`. Run `npm run build` to regenerate the standalone file. Run `npm test` for the unit tests and `npm run smoke` for the offline browser checks. See [development instructions](DEVELOPMENT.md) for championship, gamepad, replay and audio tests.
 
 ## Complete Blender cars
 
@@ -36,7 +38,7 @@ Downloaded via [Objaverse](https://huggingface.co/datasets/allenai/objaverse). M
 
 ## Driver view
 
-Press C during a race or select First person before starting. Each car has its own Blender cockpit, steering assembly and instruments. The lightweight fallback uses the original 2D dashboard while detailed models load. Only the quattro has a working centre mirror.
+Press C to cycle between chase, cockpit, hood and bumper views, or select a view before starting. Each car has its own Blender cockpit, steering assembly and instruments. The lightweight fallback uses the original 2D dashboard while detailed models load. Only the quattro has a working centre mirror.
 
 ### Subaru and Mitsubishi cockpits
 

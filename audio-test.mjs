@@ -1,5 +1,5 @@
 import { chromium } from "playwright";
-import { writeFile } from "node:fs/promises";
+
 import assert from "node:assert/strict";
 import { createServer } from "vite";
 const server = await createServer({
@@ -34,7 +34,9 @@ try {
               speed,
               gear: 1 + Math.floor(speed / 9),
               drive: t >= 0.6 && t < 5.1,
-              inside: false,
+              inside: j === 1,
+              landing: frame === 180 ? 0.85 : 0,
+              impact: frame === 320 ? 0.5 : 0,
               slip: 0,
               surface: 0,
             },
@@ -42,20 +44,14 @@ try {
           );
         }
         const data = (await ctx.startRendering()).getChannelData(0);
-        const pcm = Int16Array.from(data, (x) =>
-          Math.max(-32767, Math.min(x * 32767, 32767)),
-        );
-        let raw = "";
-        const bytes = new Uint8Array(pcm.buffer);
-        for (let n = 0; n < bytes.length; n += 8192)
-          raw += String.fromCharCode(...bytes.subarray(n, n + 8192));
         const peak = data.reduce((a, x) => Math.max(a, Math.abs(x)), 0);
         function rms(begin, end) {
           const clip = data.slice(begin * 24000, end * 24000);
           return Math.sqrt(clip.reduce((a, x) => a + x * x, 0) / clip.length);
         }
         runs.push({
-          audio: btoa(raw),
+          car: i,
+          inside: j === 1,
           peak,
           idle: rms(0.1, 0.55),
           power: rms(1, 5),
@@ -66,15 +62,10 @@ try {
     return runs;
   });
   for (let i = 0; i < runs.length; i++) {
-    const { audio, ...levels } = runs[i];
+    const levels = runs[i];
     console.log(i, JSON.stringify(levels));
     assert.ok(levels.peak < 1 && levels.power > levels.idle && levels.lift > 0);
-    if (i % 2) assert.notEqual(audio, runs[i - 1].audio);
-    if (process.env.AUDIO_OUTPUT)
-      await writeFile(
-        process.env.AUDIO_OUTPUT + "/" + i + ".pcm",
-        Buffer.from(audio, "base64"),
-      );
+    if (i % 2) assert.notEqual(levels.power, runs[i - 1].power);
   }
 } finally {
   await browser.close();

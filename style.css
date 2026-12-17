@@ -79,15 +79,7 @@ h2,
   line-height: 1;
 }
 .logo span {
-  display: inline-block;
-  width: 0.16em;
-  height: 0.69em;
-  background: #ff492d;
-  transform: skew(-15deg);
-  margin-left: 0.22em;
-  box-shadow:
-    0.24em 0 #ff492d,
-    0.48em 0 #ff492d;
+  color: #ff492d;
 }
 button {
   color: white;
@@ -556,6 +548,627 @@ dialog a {
 @media (max-aspect-ratio: 1/1) {
   #turntable {
     inset: 35% 1% 25%;
+  }
+}
+
+#loading {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  background: #0b1826;
+  overflow: hidden;
+  transition: opacity 0.24s;
+}
+#loading[hidden] {
+  display: none;
+}
+#loading svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  opacity: 0.85;
+}
+#loading circle {
+  stroke: #fff;
+  stroke-width: 3;
+  fill: #ff492d;
+}
+#loading:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at center,
+    #0b1826 8%,
+    #0b1826cc 27%,
+    transparent 72%
+  );
+}
+.loadCenter {
+  position: relative;
+  z-index: 1;
+  width: min(78vw, 420px, 93vh);
+  text-align: center;
+}
+#loading .logo {
+  font-size: min(18vw, 98px, 22vh);
+}
+.loadRail {
+  height: 4px;
+  background: #ffffff24;
+  overflow: hidden;
+  margin: clamp(12px, 4vh, 32px) 0 13px;
+}
+.loadRail div {
+  background: #ff492d;
+  width: 36%;
+  height: 100%;
+  animation: stageLoad 1.15s ease-in-out infinite alternate;
+}
+@keyframes stageLoad {
+  from {
+    transform: translateX(-22%);
+  }
+  to {
+    transform: translateX(200%);
+  }
+}
+.loadLabels {
+  display: flex;
+  justify-content: space-between;
+  font-size: clamp(11px, 2.1vw, 14px);
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+#loadStage {
+  color: #afc3d5;
+}
+#loading.ready {
+  opacity: 0;
+}
+#loading.ready .loadRail div {
+  animation: none;
+  width: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  #loading {
+    transition: none;
+  }
+  .loadRail div {
+    animation: none;
+    width: 100%;
+  }
+}
+#countdown,
+#split {
+  position: absolute;
+  pointer-events: none;
+  background: #0b1826ef;
+  transform: translate(-50%, -50%) skew(-9deg);
+  font:
+    800 clamp(56px, 13vh, 120px)/1 "Barlow Condensed",
+    sans-serif;
+  text-align: center;
+  padding: 0.08em 0.35em 0.14em;
+  top: 40%;
+  left: 50%;
+  min-width: 1.45em;
+  border-bottom: 0.055em solid #ff492d;
+}
+#countdown:empty,
+#split:empty,
+#note:empty {
+  display: none;
+}
+#countdown[data-go] {
+  background: #ff492d;
+}
+#split {
+  top: 31%;
+  font-size: clamp(20px, 3.8vh, 34px);
+  white-space: nowrap;
+  padding: 0.25em 0.6em;
+}
+#split[data-delta="ahead"] {
+  color: #83ffb7;
+}
+#split[data-delta="behind"] {
+  color: #ff8269;
+}
+#note {
+  font-size: clamp(22px, 5vh, 40px);
+  top: 14%;
+  pointer-events: none;
+}
+#progress {
+  background: linear-gradient(
+    to right,
+    #0007 24.7%,
+    white 24.7% 25%,
+    #0007 25% 49.7%,
+    white 49.7% 50%,
+    #0007 50% 74.7%,
+    white 74.7% 75%,
+    #0007 75%
+  );
+}
+dialog {
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+dialog label {
+  align-items: center;
+}
+dialog input[type="range"] {
+  width: 38%;
+}
+@media (max-width: 560px) {
+  #progress {
+    top: 11%;
+    width: 52%;
+    left: 24%;
+  }
+  #time {
+    font-size: 25px;
+    top: 3%;
+  }
+  #note {
+    top: 16%;
+  }
+}
+@media (width <= 560px) and (height > 550px) {
+  .panel {
+    height: 82px;
+  }
+  .info b {
+    font-size: clamp(15px, 4.2vw, 17px);
+    line-height: 1.07;
+  }
+  .info small {
+    margin-bottom: 3px;
+  }
+  #spec {
+    font-size: 10px;
+  }
+}
+
+#championship,
+#setup,
+#switches button,
+#skip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: auto;
+  padding: 0 16px;
+  border-radius: 6px;
+  background: #0b1826cf;
+  font:
+    700 15px Barlow,
+    sans-serif;
+  letter-spacing: 0.015em;
+  border: 1px solid #ffffff50;
+  white-space: nowrap;
+}
+#setup:hover,
+#championship:hover,
+#skip:hover {
+  background: #ff492d;
+}
+#setup svg,
+#championship svg {
+  width: 20px;
+  height: 20px;
+}
+#dashInfo {
+  position: absolute;
+  left: 4%;
+  top: calc(5% + 46px);
+  font:
+    700 14px Barlow,
+    sans-serif;
+}
+#switches {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+#switches button {
+  padding: 7px;
+  gap: 5px;
+  font-size: 12px;
+}
+#switches svg {
+  width: 19px;
+  height: 19px;
+}
+#switches button[aria-pressed="true"] {
+  color: #fff;
+  background: #147654;
+}
+#damage:not(:empty),
+#round:not(:empty) {
+  border-radius: 4px;
+  padding: 6px 9px;
+  margin: 3px 0;
+  background: #0b1826e0;
+  max-width: 180px;
+}
+#damage:not(:empty) {
+  color: #ffd4b9;
+  border-left: 3px solid #ff492d;
+}
+#cinema:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  padding: 4%;
+  background: linear-gradient(transparent 65%, #04101dcc);
+  font: 800 22px "Barlow Condensed";
+  letter-spacing: 0.08em;
+}
+#cinema i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ff492d;
+  vertical-align: middle;
+  margin-right: 8px;
+}
+#skip {
+  height: 42px;
+}
+#film {
+  position: absolute;
+  width: 92%;
+  bottom: 2%;
+  height: 4px;
+  accent-color: #ff492d;
+}
+#padHelp,
+#padRace {
+  text-align: center;
+  font-size: 14px;
+  color: #fff;
+  margin-top: 12px;
+  text-shadow: 0 1px 5px #000;
+}
+#padRace {
+  position: absolute;
+  bottom: 2%;
+  width: 100%;
+  pointer-events: none;
+}
+#padHelp:not([hidden]) + footer {
+  display: none;
+}
+dialog {
+  width: min(485px, 94vw);
+  max-height: 92dvh;
+  padding: clamp(16px, 3vw, 30px);
+  box-shadow: 0 15px 65px #02071172;
+}
+dialog h2 {
+  line-height: 0.98;
+  font-size: clamp(30px, 5vw, 46px);
+  margin-bottom: 16px;
+}
+dialog label {
+  margin-top: 5px;
+  padding: 10px 12px;
+}
+dialog select {
+  font: inherit;
+  background: #0d1926;
+  color: white;
+  border: 1px solid #fff3;
+  border-radius: 4px;
+  padding: 5px 12px;
+  min-width: 42%;
+}
+dialog button:hover {
+  background: #ffffff30;
+}
+dialog button:first-of-type:hover {
+  background: #ff694e;
+}
+dialog button:focus-visible,
+dialog :focus-visible {
+  outline: 2px solid #ffb999;
+  outline-offset: 1px;
+}
+dialog details {
+  margin: 8px 0;
+}
+.profile {
+  background: linear-gradient(135deg, #203447, #152538);
+  padding: 14px 12px 6px;
+  border-radius: 6px;
+  margin: 12px 0;
+}
+.profile svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.profile text {
+  fill: #c0d0e0;
+  stroke: none;
+  font: 700 13px Barlow;
+  letter-spacing: 0.12em;
+}
+.summary,
+.caption,
+.sectorGrid,
+.rounds li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.caption {
+  font: 700 11px Barlow;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #b9cbda;
+}
+.hint {
+  font-size: 14px;
+  color: #ccdae7;
+  line-height: 1.4;
+  margin: 12px 0;
+}
+.summary {
+  font-size: 15px;
+}
+.summary strong {
+  font: 800 25px "Barlow Condensed";
+  margin-left: 4px;
+}
+.sectorGrid {
+  font: 700 clamp(13px, 3.8vw, 17px) "Barlow Condensed";
+  margin: 14px 0 8px;
+}
+.sectorGrid small {
+  margin-bottom: 3px;
+}
+.rounds {
+  padding: 0;
+}
+.rounds li {
+  border-top: 1px solid #ffffff25;
+  padding: 8px 0;
+  font-weight: 700;
+}
+.rounds li div:last-child {
+  margin-left: auto;
+  text-align: right;
+}
+.rounds .rank {
+  font: 800 21px "Barlow Condensed";
+  color: #8e9ca9;
+  margin-right: 8px;
+}
+.rounds .upcoming .rank {
+  color: #ff633e;
+}
+.rounds small {
+  letter-spacing: 0.01em;
+  font-size: 12px;
+  margin-top: 2px;
+}
+@media (max-width: 760px) {
+  #championship span,
+  #padRace {
+    display: none;
+  }
+  #championship {
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border-radius: 50%;
+  }
+  .tools {
+    gap: 7px;
+  }
+  .tools button {
+    width: 42px;
+    height: 42px;
+  }
+  .selector {
+    gap: 10px;
+  }
+  #setup {
+    font-size: 13px;
+    padding: 0 10px;
+    gap: 6px;
+  }
+  #dots {
+    gap: 4px;
+  }
+  #dots button {
+    width: 18px;
+  }
+  #dashInfo {
+    top: 26%;
+    font-size: 12px;
+  }
+  #damage:not(:empty),
+  #round:not(:empty) {
+    max-width: 130px;
+  }
+  #switches button {
+    font-size: 0;
+    gap: 0;
+    padding: 9px;
+  }
+  #stats {
+    gap: 12px;
+  }
+}
+@media (max-height: 500px) {
+  #stage {
+    top: 18%;
+  }
+  .selector {
+    margin-top: 1.6vh;
+  }
+  #dashInfo {
+    top: 24%;
+    font-size: 11px;
+  }
+  #switches button {
+    padding: 6px;
+  }
+  #stats {
+    font-size: 13px;
+  }
+  #country {
+    font-size: min(11vh, 13vw);
+  }
+  #location {
+    font-size: 18px;
+  }
+}
+@media (max-width: 360px) {
+  #setup svg {
+    display: none;
+  }
+  #stats svg {
+    display: none;
+  }
+  #championship,
+  .tools button {
+    width: 36px;
+    height: 36px;
+  }
+}
+/* A connected gamepad on a tablet still leaves the touch pedals usable. */
+@media (pointer: coarse) {
+  #padRace {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  #championship {
+    padding: 0;
+    gap: 0;
+    border-radius: 50%;
+  }
+  #championship svg {
+    flex: none;
+  }
+  #setup {
+    padding: 0 9px;
+    font-size: 13px;
+    gap: 5px;
+  }
+  #padHelp {
+    font-size: 12px;
+  }
+}
+@media (min-width: 761px) and (max-width: 1040px) {
+  .selector {
+    gap: 12px;
+  }
+  #setup {
+    padding: 0 10px;
+    font-size: 14px;
+  }
+  #dots button {
+    width: 20px;
+  }
+}
+@media (max-height: 500px) and (min-width: 600px) {
+  .selector {
+    gap: 10px;
+  }
+  #setup {
+    font-size: 13px;
+    padding: 0 9px;
+  }
+  #dots button {
+    width: 16px;
+  }
+  #dots {
+    gap: 5px;
+  }
+  dialog {
+    width: min(720px, 94vw);
+    padding: 17px;
+  }
+  dialog h2 {
+    font-size: 30px;
+    margin-bottom: 8px;
+  }
+  dialog p {
+    margin: 8px 0;
+  }
+  dialog button,
+  dialog label {
+    margin-top: 5px;
+    padding: 9px 12px;
+  }
+  dialog:has(.profile) .profile {
+    float: left;
+    width: 52%;
+    margin: 7px 16px 0 0;
+  }
+  dialog:has(.profile) label,
+  dialog:has(.profile) button {
+    width: auto;
+  }
+  dialog:has(.profile) button {
+    display: inline-flex;
+    margin-right: 6px;
+    min-width: 82px;
+  }
+  dialog:has(.profile) .hint {
+    font-size: 12px;
+  }
+  dialog:has(.rounds) .rounds {
+    margin: 6px 0;
+  }
+  dialog:has(.rounds) .rounds li {
+    padding: 4px 0;
+  }
+  dialog:has(.rounds) button {
+    width: auto;
+    display: inline-flex;
+    margin-right: 6px;
+  }
+  dialog:has(.rounds) .sectorGrid {
+    margin: 7px 0;
+  }
+  dialog:has(.rounds) .rounds li div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .rounds li small {
+    margin: 0;
+  }
+}
+@media (max-width: 370px) {
+  #setup {
+    padding: 0 7px;
+  }
+  #setup svg {
+    display: none;
+  }
+  #dots button {
+    width: 14px;
+  }
+  .selector {
+    gap: 7px;
   }
 }
 

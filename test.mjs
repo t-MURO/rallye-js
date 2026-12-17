@@ -58,7 +58,7 @@ try {
         () => parseInt(document.querySelector("#speed").innerText) > 5,
       );
       await page.keyboard.up("w");
-      await page.keyboard.press("c");
+      for (let i = 0; i < 3; i++) await page.keyboard.press("c");
       await page.waitForSelector("#hud:not(.driver)");
       await page.click("#pause");
       await page.getByRole("button", { name: "Stage select" }).click();
@@ -84,7 +84,7 @@ try {
   await page.click("#settings");
   assert.equal(await page.locator("#assist").count(), 0);
   await page.click("#sound");
-  await page.click("#modal button");
+  await page.getByText("Done", { exact: true }).click();
   // Exercise the real finish trigger on a short test course.
   const { readFile } = await import("node:fs/promises");
   const html = await readFile(new URL(url), "utf8");
@@ -96,9 +96,16 @@ try {
   await page.goto("http://rally.test/");
   await page.click("#start");
   await page.keyboard.down("w");
+  await page.click("#skip", { timeout: 20000 });
   await page.getByText("STAGE FINISH").waitFor({ timeout: 15000 });
   assert.ok(
-    Number(await page.evaluate(() => localStorage.getItem("best-0-0"))) > 0,
+    await page.evaluate(() =>
+      Object.keys(localStorage).some(
+        (key) =>
+          key.startsWith("rallye-v3-") &&
+          JSON.parse(localStorage.getItem(key)).at(-1) > 0,
+      ),
+    ),
   );
   await page.getByText("Race again").click();
   assert.ok(await page.isVisible("#hud"));

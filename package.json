@@ -3,9 +3,13 @@
   "version": "1.0.0",
   "description": "A browser-based 3D rally time trial",
   "scripts": {
-    "test": "node --test handling.test.js && node test.mjs",
+    "test": "node --test *.test.js",
     "dev": "vite",
-    "build": "vite build"
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "build": "vite build && node export.mjs",
+    "smoke": "node smoke.mjs",
+    "event": "node event-smoke.mjs",
+    "audio": "node audio-test.mjs"
   },
   "keywords": [],
   "author": "",

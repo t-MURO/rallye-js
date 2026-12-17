@@ -137,6 +137,21 @@ export async function makeEngine(ctx, index) {
     src.stop(t + duration + 0.01);
     src.onended = () => resonance.disconnect();
   }
+  function thump(time, strength) {
+    // Drop the resonant frequency rapidly as the chassis settles.
+    const tone = ctx.createOscillator(),
+      amp = ctx.createGain();
+    tone.frequency.setValueAtTime(116, time);
+    tone.frequency.exponentialRampToValueAtTime(42, time + 0.14);
+    amp.gain.setValueAtTime(0, time);
+    amp.gain.linearRampToValueAtTime(0.42 * strength, time + 0.006);
+    amp.gain.exponentialRampToValueAtTime(0.0001, time + 0.27);
+    tone.connect(amp).connect(cabin);
+    tone.start(time);
+    tone.stop(time + 0.28);
+    tone.onended = () => amp.disconnect();
+    burst(time, 340, 0.53 * strength, 0.135, 1.3);
+  }
   function release(t, intensity, shift) {
     const count = shift ? 2 : Math.floor(random(3, 7));
     const flutter = profile.flutter * random(0.83, 1.14);
@@ -171,7 +186,18 @@ export async function makeEngine(ctx, index) {
     spoolTime = profile.spool,
     variation = 0;
   function update(
-    { speed, drive, gear: nextGear, inside, slip, rearLock = 0, surface },
+    {
+      speed,
+      drive,
+      gear: nextGear,
+      inside,
+      slip,
+      rearLock = 0,
+      surface,
+      landing = 0,
+      impact = 0,
+      airborne = false,
+    },
     time = ctx.currentTime,
   ) {
     const dt = Math.max(0.001, Math.min(0.15, time - last));
@@ -179,6 +205,18 @@ export async function makeEngine(ctx, index) {
     const set = (param, value, smooth = 0.03) =>
       param.setTargetAtTime(value, time, smooth);
     const moving = Math.abs(speed);
+    if (landing > 0.1 || impact > 0.08) thump(time, Math.max(landing, impact));
+    if (impact > 0.08) burst(time, 1120, impact * 0.86, 0.18, 1.1);
+    if (
+      !airborne &&
+      (surface === 0 || surface === 3) &&
+      moving > 4 &&
+      Math.random() < dt * clamp(moving / 28) * 7
+    ) {
+      const strength = random(0.055, 0.18) * clamp(moving / 17);
+      burst(time, random(1300, 3600), strength, 0.032, 2.4);
+      burst(time + 0.009, random(420, 820), strength * 0.82, 0.045, 2);
+    }
     const shifting = gear !== nextGear && moving > 4;
     if (drive && !throttle) {
       attack = random(0.85, 1.16);
@@ -252,7 +290,7 @@ export async function makeEngine(ctx, index) {
     set(road.frequency, surface === 1 ? 410 : surface === 2 ? 170 : 270);
     set(
       rolling.amp,
-      clamp(moving / 32) *
+      (airborne ? 0 : clamp(moving / 32)) *
         ((surface === 1 ? 0.037 : 0.078) +
           Math.min(0.17, Math.abs(slip) * 0.26 + rearLock * 0.09)),
     );

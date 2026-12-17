@@ -1,0 +1,58 @@
+import { Vector3 } from "three";
+export const views = ["Third person", "First person", "Hood", "Bumper"];
+
+export function createRaceCamera(camera) {
+  const offset = new Vector3();
+  let chaseYaw, slope, lift;
+  return {
+    reset() {
+      chaseYaw = undefined;
+    },
+    update(view, body, car, course, dt, fov) {
+      const { X, d, v, angle, slip, pitch, height } = body;
+      const driver = car.userData.driver;
+      if (view === 0) {
+        const blend = chaseYaw === undefined ? 1 : 1 - Math.exp(-dt * 11);
+        const desired = angle + slip * 0.42;
+        const baseline = course.y(d);
+        const grade =
+          (course.y(d + 2) - course.y(d - 2)) * 0.25 * Math.cos(angle);
+        chaseYaw = (chaseYaw ?? desired) * (1 - blend) + desired * blend;
+        slope =
+          (slope ?? 0) * (1 - blend) + (grade * 0.8 + pitch * 0.2) * blend;
+        lift = (lift ?? 0) * (1 - blend) + (height - baseline) * 0.58 * blend;
+        const s = Math.sin(chaseYaw),
+          c = Math.cos(chaseYaw);
+        camera.position.set(
+          X + 6.85 * s,
+          baseline + 2.82 + lift - 4 * slope,
+          -d + 6.85 * c,
+        );
+        camera.position.y = Math.max(
+          camera.position.y,
+          course.ground(-camera.position.z, camera.position.x) + 0.9,
+        );
+        camera.lookAt(
+          X - 4 * s,
+          baseline + 1.01 + lift + 4 * slope,
+          -d - 4 * c,
+        );
+        camera.fov = 60 + Math.abs(v) * 0.15;
+        return;
+      }
+      if (view === 1) {
+        camera.position
+          .copy(driver?.eye ?? offset.set(-0.34, 1.23, 0.34))
+          .applyMatrix4(car.matrixWorld);
+        camera.fov = Math.min(105, fov + (camera.aspect < 1 ? 13 : 0));
+      } else {
+        const hood = view === 2;
+        offset.set(0, hood ? 1.18 : 0.56, hood ? -0.74 : -2.42);
+        camera.position.copy(offset).applyMatrix4(car.matrixWorld);
+        camera.fov = hood ? 72 : 80;
+      }
+      camera.quaternion.copy(car.quaternion);
+      camera.rotateX(view === 1 ? -0.145 : view === 2 ? -0.11 : -0.055);
+    },
+  };
+}
