@@ -116,6 +116,11 @@ test("lead time is adjustable from 1.5 to 5.5 seconds and a late setting still a
   assert.match(lines[0], /caution, hairpin left/);
 });
 
+test("the privateer co-driver can call earlier at the highest lead setting", () => {
+  assert.equal(createNotes(bend).update(50, 10, false, 5.5), "");
+  assert.match(createNotes(bend).update(50, 10, false, 5.5, 0.6), /LEFT 3/);
+});
+
 test("linked bends are spoken once while their individual countdowns advance", () => {
   const race = recorder({
     ...bend,

@@ -183,7 +183,7 @@ export function createNotes(course, voice) {
         : 0.28 * phrase.split(" ").length + 0.16;
   }
 
-  function update(d, speed, spoken = false, leadSeconds = 3.5) {
+  function update(d, speed, spoken = false, leadSeconds = 3.5, crewBonus = 0) {
     const here = distance(d);
     if (speed < 0 || here < previous - 1) cancel();
     // Countdown in seconds so slowing for a hairpin cannot postpone the
@@ -206,7 +206,8 @@ export function createNotes(course, voice) {
     while (index > 0 && calls[index - 1].at >= here) index--;
     while (index < calls.length && calls[index].at < here) index++;
     const call = calls[index];
-    const lead = Math.max(1.5, Math.min(5.5, leadSeconds));
+    // The privateer co-driver can add 0.6 s to the maximum 5.5 s preference.
+    const lead = Math.max(1.5, Math.min(5.5, leadSeconds)) + crewBonus;
     if (
       !call ||
       (call !== active &&

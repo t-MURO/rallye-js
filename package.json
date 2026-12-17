@@ -37,7 +37,8 @@
     "tuning": "node tuning-smoke.mjs",
     "graphics": "node graphics-smoke.mjs",
     "lobby": "node lobby-smoke.mjs",
-    "workshop": "node workshop-smoke.mjs"
+    "workshop": "node workshop-smoke.mjs",
+    "privateer": "node privateer-smoke.mjs"
   },
   "keywords": [],
   "author": "",

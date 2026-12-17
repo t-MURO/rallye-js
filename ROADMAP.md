@@ -4,6 +4,19 @@ The offline release includes driving, career and file exchange. Shared rankings 
 
 Choose **Stage setup** for the route, elevation profile, weather and light. Choose **Events → Championship** to drive all ten countries in one car. **Settings** includes spoken calls, cockpit field of view, personal-best ghost and controller calibration.
 
+## Expansion phases 6–11
+
+| Phase | Where to try it |
+| --- | --- |
+| 6 · Driving | **Stage setup → Car setup** adjusts each car. Check slip, tire pressure and temperature, and brake fade in **Pause → Wheel telemetry**. Steering is manual and tires remain rigid. **Settings → Steering wheel** supports compatible browser axes and experimental rumble. |
+| 7 · Graphics | Compare the three quality presets, especially live reflections on High, rough roads and rain at night. |
+| 8 · Audio | Compare cockpit and exterior mixes, [recorded engine sources](sounds/ENGINES.md) and [spoken calls](sounds/CODRIVER.md). |
+| 9 · Routes | **Events → Stage explorer** adds [ten mapped sections](design/WORLD_STAGES.md), recce, shakedown, per-direction pace notes and three-stage rallies. |
+| 10 · Presentation and competition | Inspect all 15 cars, build a championship or open a [local lobby](design/LOBBIES.md). Review a stage on the replay timeline, save a PNG and compare sector telemetry. |
+| 11 · Team management | **Events → Privateer career** adds [four three-stage series](design/PRIVATEER.md), car restoration, sponsors, staff and trophies. |
+
+The sections below describe the original feature set. The earlier verification figures cover the original 30 roads. The expanded route checks drove all 80 directions with the Impreza under dynamic weather, including ghost validation. The privateer check completed all twelve stages and reloaded all four trophies.
+
 ## 1. Handling and the build
 
 - [x] Keep editable modules for physics, tracks, cars, audio and UI. Build one offline HTML file from those sources.
@@ -24,7 +37,7 @@ Steering is manual. The handling tests cover hands-off steering and a Finnish cr
 
 ## 2. Stages
 
-The stages use fictional routes inspired by their locations. Each country has three routes including an endurance stage. All can be driven in either direction with separate personal bests.
+The original stages use fictional routes inspired by their locations. Each country has three routes including an endurance stage. All can be driven in either direction with separate personal bests.
 
 - [x] Drive through paired 180° hairpins, tight streets, bridges and railway crossings.
 - [x] Stream nearby road and scenery sections while racing, resetting and replaying.
@@ -92,7 +105,7 @@ The stages use fictional routes inspired by their locations. Each country has th
 - [x] Fit removable auxiliary lights to ten cars when preparing for dusk, night, fog or changing conditions.
 - [x] Store personal-best traces in IndexedDB and migrate existing local recordings.
 
-## Verification
+## Original verification
 
 - Automated tests cover controls, damage, vehicle dynamics, road geometry, timing, weather, speech, ghosts and replays.
 - Chrome loaded every car and country from the standalone HTML and the localhost release. Checks included fullscreen, view changes, the countdown, pause, recovery and restart controls.

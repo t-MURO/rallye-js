@@ -784,7 +784,7 @@ function showResults() {
 }
 function renderResults() {
   if (outing) return outing.results();
-  if (season) return events.careerResults(season);
+  if (season) return events.sessionResults(season);
   const options = [];
   if (!rally)
     options.push(
@@ -940,7 +940,13 @@ function loop(now) {
   } else {
     $("note").textContent = clock.waiting
       ? ""
-      : notes.update(d, forward, cockpit.spoken, cockpit.noteLead);
+      : notes.update(
+          d,
+          forward,
+          cockpit.spoken,
+          cockpit.noteLead,
+          season?.noteLeadBonus,
+        );
   }
   $("note").toggleAttribute(
     "data-danger",

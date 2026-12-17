@@ -65,6 +65,8 @@ Run `npm run gallery` and `npm run cabins` on a fresh build to check vehicle and
 
 Run `npm run bench:views` to measure the start and first change from chase to cockpit for all 15 cars. Each run uses a fresh page. The first draw prepares the rear view, gauges and windshield before starting the countdown.
 
+Run `npm run privateer` to buy and restore a project car, race three stages and sign deals. Set `MATRIX=1` for all four eras, including a trophy-room check after reloading the saved team.
+
 ## Competition checks
 
 Build before running checks that use the release. All leaderboard writes in the test suite use disposable storage.

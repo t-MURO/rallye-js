@@ -1,3 +1,4 @@
+import { createPrivateerUI } from "./privateer-ui.js";
 import { createItinerary } from "./itinerary.js";
 import { createLobbyUI } from "./lobby-ui.js";
 import { createRoadEvents } from "./world-rally.js";
@@ -30,18 +31,15 @@ function challengeCard(race) {
 
 export function createEvents({ dialog, select, launch, quick, home, watch }) {
   const { show, back } = createPanels(dialog);
-  const career = createCareerUI({ show, select, launch, hub, home, watch });
+  const sessionUI = { show, select, launch, hub, home, watch };
+  const career = createCareerUI(sessionUI);
+  const privateer = createPrivateerUI(sessionUI);
   const races = createBoards({ show, launch });
   const explorer = createRoadEvents({
-    show,
-    select,
-    launch,
-    hub,
-    home,
-    watch,
+    ...sessionUI,
     board: races.board,
   });
-  const lobby = createLobbyUI({ show, select, launch, hub, home, watch });
+  const lobby = createLobbyUI(sessionUI);
   const builder = createItinerary({
     show,
     select,
@@ -87,6 +85,7 @@ export function createEvents({ dialog, select, launch, quick, home, watch }) {
        <button id="stageScores">Leaderboard <span>${open.country} · ${open.route}</span></button>
        ${hasDriverKey() ? '<button id="myTimes">My posted times</button>' : ""}
        <button id="explorerEvent">Stage explorer <span>World routes · Recce · Shakedown</span></button>
+       <button id="privateerEvent">Privateer career</button>
        <button id="lobbyEvent">Live lobby</button>
        <button id="builderEvent">Rally builder</button>
        <button id="importRace">Load ghost file</button>
@@ -107,6 +106,7 @@ export function createEvents({ dialog, select, launch, quick, home, watch }) {
         active.complete ? () => career.brief() : career.setup,
       );
     bind("explorerEvent", explorer.open);
+    bind("privateerEvent", privateer.open);
     bind("lobbyEvent", lobby.open);
     bind("builderEvent", builder);
     bind("quickEvent", quick);
@@ -121,8 +121,11 @@ export function createEvents({ dialog, select, launch, quick, home, watch }) {
     hub,
     back,
     editNotes: explorer.edit,
-    careerResults: (session) =>
-      session.lobby ? lobby.results(session) : career.results(session),
+    sessionResults(session) {
+      if (session.lobby) return lobby.results(session);
+      if (session.privateer) return privateer.results(session);
+      return career.results(session);
+    },
     board: races.board,
   };
 }

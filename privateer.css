@@ -1,0 +1,296 @@
+dialog:has(.privateer) {
+  width: min(760px, 95vw);
+}
+.eventPanel.privateer {
+  --gold: #ffcb78;
+}
+.eventPanel.privateer .pvMetrics > div:first-child {
+  background: #ffd07713;
+  border-left: 3px solid var(--gold);
+}
+.eventPanel.privateer .pvMetrics > div:first-child strong,
+.pvKicker strong {
+  color: var(--gold);
+}
+.pvKicker,
+.pvRow,
+.pvDeal,
+.pvStock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.pvKicker {
+  margin-bottom: 14px;
+}
+.pvKicker strong {
+  font: 800 32px/1 "Barlow Condensed";
+}
+.pvRow,
+.pvDeal,
+.pvStock {
+  border-bottom: 1px solid #ffffff1f;
+  padding: 10px 0;
+  font-size: 15px;
+}
+.pvRow strong {
+  white-space: nowrap;
+}
+.pvCar {
+  display: grid;
+  grid-template-columns: minmax(0, 39%) 1fr;
+  align-items: center;
+  gap: 4%;
+  padding: 15px 20px;
+  min-height: 132px;
+  background: linear-gradient(
+    112deg,
+    #416384 0%,
+    #2d4b68 34%,
+    #29435c 34% 36%,
+    #233c55 36% 37%,
+    #1e334b 37%,
+    #132437 87%
+  );
+  border: 1px solid #ffffff24;
+  border-radius: 8px;
+}
+.pvCar img,
+.pvCars img {
+  width: 100%;
+  height: 105px;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 8px #0006);
+}
+.pvCar b,
+.pvOffers b,
+.pvCup b {
+  font:
+    italic 800 clamp(24px, 3vw, 35px)/1 "Barlow Condensed",
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  margin: 4px 0;
+}
+.eventPanel.privateer .pvOffers,
+.pvCups,
+.pvCars {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+.eventPanel.privateer .pvCars {
+  grid-template-columns: repeat(auto-fit, minmax(min(158px, 100%), 1fr));
+}
+.eventPanel.privateer .pvCars img {
+  height: 80px;
+}
+.eventPanel.privateer .pvOffers button,
+.eventPanel.privateer .pvCars button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 4px;
+  min-width: 0;
+  padding: 16px;
+  border-left: 3px solid #adc7dd;
+  background: #30465d91;
+}
+.eventPanel.privateer .pvCars button {
+  padding: 11px;
+}
+.eventPanel.privateer .pvOffers button:first-child,
+.eventPanel.privateer .pvCars button[aria-pressed="true"] {
+  border-left-color: var(--gold);
+}
+.eventPanel.privateer button:disabled {
+  cursor: default;
+}
+.eventPanel.privateer .pvOffers :enabled:hover,
+.eventPanel.privateer .pvCars :enabled:hover,
+.eventPanel.privateer .pvStock :enabled:hover,
+.eventPanel.privateer .pvDeal :enabled:hover,
+.eventPanel.privateer .pvParts :enabled:hover {
+  background: #486784;
+}
+.eventPanel.privateer .pvParts button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1fr 0.65fr;
+  width: 100%;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 5px;
+  background: #ffffff0b;
+  justify-items: end;
+  padding: 9px 13px;
+}
+.eventPanel.privateer .pvParts button[aria-pressed="true"] {
+  background: #3c77634d;
+  border-color: #76dfb8;
+}
+.eventPanel.privateer .pvParts button strong {
+  justify-self: start;
+}
+.eventPanel.privateer .pvParts button strong::before {
+  content: "+";
+  display: inline-block;
+  width: 19px;
+  color: #a6bad1;
+}
+.eventPanel.privateer .pvParts button[aria-pressed="true"] strong::before {
+  content: "✓";
+  color: #84f7c1;
+}
+.eventPanel.privateer .pvQuote .pvRow {
+  border: none;
+}
+.eventPanel.privateer .pvStock {
+  border: none;
+  justify-content: flex-end;
+}
+.eventPanel.privateer .pvStock strong {
+  margin-right: auto;
+}
+.eventPanel.privateer .pvStock button,
+.eventPanel.privateer .pvDeal button {
+  flex-shrink: 0;
+  padding: 9px 12px;
+}
+.eventPanel.privateer .pvDeal span {
+  display: block;
+  margin-top: 4px;
+}
+.eventPanel.privateer .eventLinks button {
+  min-width: 120px;
+}
+.pvCup {
+  display: flex;
+  align-items: center;
+  padding: 14px;
+  border: 1px solid #ffffff16;
+  border-radius: 6px;
+  background: linear-gradient(126deg, #243d50, #192a39);
+  gap: 14px;
+}
+.pvCup.gold {
+  color: #ffd47d;
+}
+.pvCup.silver {
+  color: #d5ebff;
+}
+.pvCup.bronze {
+  color: #efa576;
+}
+.pvCup.pending {
+  color: #6684a0;
+}
+.pvCup svg {
+  width: clamp(34px, 6vw, 65px);
+  flex: none;
+}
+.pvCup b {
+  font-size: 23px;
+  color: white;
+}
+.eventPanel.privateer details {
+  margin: 14px 0 0;
+}
+.eventPanel.privateer summary {
+  font-weight: 700;
+}
+.eventPanel.privateer details[open] {
+  padding-bottom: 6px;
+}
+.eventPanel.privateer .pvCars button[aria-pressed="true"] {
+  opacity: 1;
+  background: #ffd07712;
+}
+
+@media (max-width: 560px) {
+  .eventPanel.privateer .pvCar {
+    grid-template-columns: 31% 1fr;
+    min-height: 104px;
+    padding: 10px;
+    gap: 9px;
+  }
+  .eventPanel.privateer .pvCar img {
+    height: 77px;
+  }
+  .eventPanel.privateer .pvCar b,
+  .eventPanel.privateer .pvCup b {
+    font-size: 21px;
+  }
+  .eventPanel.privateer .pvCar small,
+  .eventPanel.privateer .pvMetrics small {
+    font-size: 10px;
+    letter-spacing: 0.04em;
+  }
+  .eventPanel.privateer .pvOffers button {
+    padding: 12px 10px;
+  }
+  .eventPanel.privateer .pvOffers span,
+  .eventPanel.privateer .pvCar span,
+  .eventPanel.privateer .pvParts button span,
+  .eventPanel.privateer .pvRow span {
+    font-size: 12px;
+  }
+  .eventPanel.privateer .eventMetrics > div {
+    padding: 9px 8px;
+    flex-basis: 0;
+  }
+  .eventPanel.privateer .eventMetrics strong {
+    font-size: 20px;
+  }
+  .eventPanel.privateer .pvStock,
+  .eventPanel.privateer .pvDeal {
+    gap: 6px;
+  }
+  .eventPanel.privateer .pvStock button,
+  .eventPanel.privateer .pvDeal button {
+    padding: 9px;
+    font-size: 13px;
+  }
+  .eventPanel.privateer .pvDeal button {
+    max-width: 34%;
+    text-align: center;
+  }
+  .eventPanel.privateer .pvParts button {
+    padding: 9px 7px;
+    grid-template-columns: 1.55fr 1fr 0.65fr;
+    font-size: 13px;
+  }
+  .eventPanel.privateer .pvParts button strong::before {
+    width: 14px;
+  }
+  .eventPanel.privateer .pvCup {
+    flex-direction: column;
+    text-align: center;
+    gap: 8px;
+    padding: 10px;
+  }
+  .eventPanel.privateer .pvRow strong {
+    font-size: 13px;
+  }
+  .eventPanel.privateer .pvCars {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .eventPanel.privateer .pvCars button {
+    padding: 7px;
+    font-size: 13px;
+  }
+  .eventPanel.privateer .pvCars img {
+    height: 62px;
+  }
+}
+.eventPanel.privateer:has(.pvOffers) .eventActions button:first-child {
+  background: #263647;
+}
+.eventPanel.privateer .pvOffers button:first-child:enabled {
+  background: linear-gradient(110deg, #72543570, #50433380);
+}
+.eventPanel.privateer .pvOffers button:first-child:enabled:hover {
+  background: #775633;
+}
