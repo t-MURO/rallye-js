@@ -2,7 +2,7 @@
 
 Open `dist/index.html` in a WebGL 2 browser to play offline. The four time trials use original routes and stylized models inspired by historic rally cars. The displayed specifications are gameplay values.
 
-Drive with WASD or the arrow keys. Hold S or Down at a stop to reverse. Turn into a tight bend, tap Space (H/B on touchscreens) to lock the rear wheels, then release and countersteer as grip returns. Short pulls keep more speed. Snow takes longer to regain grip than tarmac. Use F to toggle fullscreen, C to switch views, R to recover and Escape to pause. Recovery adds three seconds. On touchscreens, use the on-screen buttons. Steering assist can be disabled from the stage menu. A lower pace-note number means a tighter turn.
+Drive with WASD or the arrow keys. Hold S or Down at a stop to reverse. Turn into a tight bend, tap Space (H/B on touchscreens) to lock the rear wheels, then release and countersteer as grip returns. Short pulls keep more speed. Snow takes longer to regain grip than tarmac. Use F to toggle fullscreen, C to switch views, R to recover and Escape to pause. Recovery adds three seconds. On touchscreens, use the on-screen buttons. A lower pace-note number means a tighter turn.
 
 For development, run `npm ci` and `npm run dev`. Run `npm run build` to regenerate the standalone file. After building, `npm test` runs the Chrome smoke test with Playwright, including a shortened course for the finish and best-time checks.
 

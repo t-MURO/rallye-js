@@ -16,6 +16,16 @@ function corner(grip, duration, dt = 0.01) {
   return drive(state, 0.4 - duration, { turn: 1, grip }, dt);
 }
 
+test("Without steering input, the car keeps its heading on every surface", () => {
+  for (const [, , , , grip] of stages) {
+    const state = vehicleState(0.35);
+    drive(state, 2, { gas: true, grip });
+    assert.ok(state.v > 0);
+    assert.equal(state.angle, 0.35);
+    assert.equal(state.steer, 0);
+  }
+});
+
 for (const [stage, , , , grip] of stages) {
   test(stage + " — a longer pull trades speed for rotation", () => {
     const normal = corner(grip, 0),

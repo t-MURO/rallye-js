@@ -17,7 +17,7 @@ export function vehicleState(angle = 0) {
 // Speed is signed in m/s. Slip is the difference between travel and body headings.
 export function stepVehicle(
   car,
-  { turn, gas, brake, hand, accel, grip, off, correction = 0 },
+  { turn, gas, brake, hand, accel, grip, off },
   dt,
 ) {
   car.steer = approach(car.steer, turn, 7, dt);
@@ -72,8 +72,7 @@ export function stepVehicle(
     (-1.47 - car.angle) / dt,
     (1.47 - car.angle) / dt,
   );
-  const assist = car.v > 0 ? correction * (1 - rearLock) : 0;
-  car.angle = clamp(car.angle + (yawRate + assist) * dt, -1.47, 1.47);
+  car.angle = clamp(car.angle + yawRate * dt, -1.47, 1.47);
 
   // The travel direction catches up gradually. A short pull preserves momentum,
   // while a sustained lock spends more of the tyre friction budget on braking.

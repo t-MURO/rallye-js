@@ -82,7 +82,8 @@ try {
   await page.click("#pause");
   await page.getByRole("button", { name: "Stage select" }).click();
   await page.click("#settings");
-  await page.click("#assist");
+  assert.equal(await page.locator("#assist").count(), 0);
+  await page.click("#sound");
   await page.click("#modal button");
   // Exercise the real finish trigger on a short test course.
   const { readFile } = await import("node:fs/promises");

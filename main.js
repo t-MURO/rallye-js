@@ -24,15 +24,13 @@ let stage = 0,
   car,
   state = "menu",
   cockpit = false,
-  sound = true,
-  assist = true;
+  sound = true;
 let d = 0,
   X = 0,
   motion = vehicleState(),
   timer = 0,
   keys = {};
 const audio = gameAudio();
-const clamp = (v, a, b) => Math.max(a, Math.min(v, b));
 function resize() {
   camera.aspect = innerWidth / innerHeight;
   renderer.setPixelRatio(Math.min(1.7, devicePixelRatio));
@@ -376,18 +374,10 @@ function physics(dt) {
   const turn =
     Number(!!(keys.KeyA || keys.ArrowLeft)) -
     Number(!!(keys.KeyD || keys.ArrowRight));
-  const correction = assist
-    ? clamp(
-        yaw(d + motion.v * 0.28) - motion.angle - offset * 0.034,
-        -0.75,
-        0.75,
-      ) * (turn ? 0.42 : 1.3)
-    : 0;
   stepVehicle(
     motion,
     {
       turn,
-      correction,
       off,
       grip: stages[stage][4] * (off ? 0.55 : 1),
       accel: (cars[vehicle][2] / cars[vehicle][3]) * 33,
@@ -459,13 +449,11 @@ function loop(now) {
 $("settings").onclick = () => {
   dialog(
     "SETTINGS",
-    '<label>Steering assist <input type="checkbox" id="assist"></label><label>Engine sound <input type="checkbox" id="sound"></label><p>Use arrow keys or WASD to drive. Hold brake to reverse. Tap Space or H/B while turning, then release and countersteer. Resetting adds 3 seconds.</p>' +
+    '<label>Engine sound <input type="checkbox" id="sound"></label><p>Use arrow keys or WASD to drive. Hold brake to reverse. Tap Space or H/B while turning, then release and countersteer. Resetting adds 3 seconds.</p>' +
       modelCredits +
       soundCredits,
     [["Done", () => $("modal").close()]],
   );
-  $("assist").checked = assist;
-  $("assist").onchange = (e) => (assist = e.target.checked);
   $("sound").checked = sound;
   $("sound").onchange = (e) => {
     sound = e.target.checked;
