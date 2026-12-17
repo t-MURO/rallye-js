@@ -1,3 +1,4 @@
+import { outputFor } from "./audio-output.js";
 import { drivetrains } from "./drivetrain.js";
 import impreza from "./sounds/impreza.wav?inline";
 import quattro from "./sounds/quattro.wav?inline";
@@ -77,7 +78,7 @@ export async function makeEngine(ctx, index) {
   compressor.ratio.value = 5;
   compressor.attack.value = 0.004;
   compressor.release.value = 0.13;
-  master.connect(compressor).connect(ctx.destination);
+  master.connect(compressor).connect(outputFor(ctx));
   function filter(type, frequency, q, destination) {
     const node = ctx.createBiquadFilter();
     node.type = type;
@@ -93,6 +94,8 @@ export async function makeEngine(ctx, index) {
   const air = filter("bandpass", 900, 1.3, cabin);
   const turbo = filter("bandpass", 2000, 9, cabin);
   const road = filter("bandpass", 320, 0.6, cabin);
+  const spray = filter("bandpass", 1500, 0.64, cabin);
+  const rainRoof = filter("bandpass", 1850, 0.9, cabin);
   const noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
   const samples = noise.getChannelData(0);
   for (let i = 0; i < samples.length; i++) samples[i] = random(-1, 1);
@@ -109,7 +112,9 @@ export async function makeEngine(ctx, index) {
   const layers = clips.map((clip) => loop(clip, exhaust));
   const intake = loop(noise, air),
     spool = loop(noise, turbo),
-    rolling = loop(noise, road);
+    rolling = loop(noise, road),
+    wetTires = loop(noise, spray),
+    rainBed = loop(noise, rainRoof);
   const startTime = ctx.currentTime + 0.008;
   const offset = random(0, 1.25);
   for (const source of sources) source.start(startTime, offset);
@@ -164,6 +169,8 @@ export async function makeEngine(ctx, index) {
       }
     }
   }
+  let inWater = false,
+    wiperBeat = 0;
   let last = ctx.currentTime,
     gear = 1,
     throttle = false,
@@ -189,6 +196,10 @@ export async function makeEngine(ctx, index) {
       landing = 0,
       impact = 0,
       airborne = false,
+      speaking = false,
+      water = false,
+      wipers = false,
+      rain = 0,
     },
     time = ctx.currentTime,
   ) {
@@ -269,7 +280,28 @@ export async function makeEngine(ctx, index) {
         ((surface === 1 ? 0.037 : 0.078) +
           Math.min(0.17, Math.abs(slip) * 0.26 + rearLock * 0.09)),
     );
-    set(master.gain, inside ? 0.75 : 0.89);
+    const wet = water ? 1 : rain;
+    const rollingSpeed = airborne ? 0 : clamp(moving / 28);
+    set(spray.frequency, 980 + rollingSpeed * 1350);
+    set(wetTires.amp, wet * rollingSpeed * (water ? 0.22 : 0.069));
+    set(rainBed.amp, rain * (inside ? 0.047 : 0.032), 0.18);
+    if (water && !inWater && rollingSpeed > 0.12) {
+      burst(time, 730, rollingSpeed * 0.56, 0.64, 0.5);
+      burst(time + 0.032, 2580, rollingSpeed * 0.27, 0.48, 0.85);
+    }
+    inWater = water;
+    if (inside && wipers) {
+      wiperBeat -= dt;
+      if (wiperBeat <= 0) {
+        burst(time, 375, 0.051, 0.19, 3.6);
+        wiperBeat = Math.PI / (4.7 + rain * 1.7);
+      }
+    } else wiperBeat = 0.2;
+    set(
+      master.gain,
+      (inside ? 0.75 : 0.89) * (speaking ? 0.29 : 1),
+      speaking ? 0.018 : 0.13,
+    );
   }
   function stop() {
     const t = ctx.currentTime;
@@ -296,10 +328,14 @@ export function gameAudio() {
     engine?.stop();
     engine = null;
   }
-  function play(index) {
-    stop();
+  function context() {
     if (!window.AudioContext) return;
     ctx ??= new AudioContext();
+    return ctx;
+  }
+  function play(index) {
+    stop();
+    if (!context()) return;
     ctx.resume();
     const request = version;
     makeEngine(ctx, index)
@@ -311,6 +347,7 @@ export function gameAudio() {
   }
   return {
     play,
+    context,
     stop,
     get rpm() {
       return engine?.rpm;

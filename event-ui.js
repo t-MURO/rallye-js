@@ -82,13 +82,26 @@ export function resultsPanel(clock, damage) {
 }
 
 export const preferences = `
+<div class="preferenceGroups">
+<fieldset><legend>Car and controls</legend>
 <label>Vehicle damage <input type="checkbox" id="damageEnabled"></label>
-<label>Engine sound <input type="checkbox" id="sound"></label>
-<label>Spoken pace notes <input type="checkbox" id="spoken"></label>
 <label>Personal best ghost <input type="checkbox" id="ghost"></label>
-<label>Cockpit FOV <output id="degrees"></output><input aria-label="Cockpit field of view" type="range" min="55" max="95" id="fov"></label>
 <label>Steering dead zone <output id="steerPercent"></output><input aria-label="Steering dead zone" type="range" min="0" max="40" id="steerZone"></label>
 <label>Trigger dead zone <output id="brakePercent"></output><input aria-label="Trigger dead zone" type="range" min="0" max="40" id="pedalZone"></label>
+</fieldset>
+<fieldset><legend>Sound and co-driver</legend>
+<label>Engine sound <input type="checkbox" id="sound"></label>
+<label>Spoken pace notes <input type="checkbox" id="spoken"></label>
+<label>Call ahead <output id="leadSeconds"></output><input aria-label="Pace note lead time" type="range" min="1.5" max="5.5" step="0.5" id="noteLead"></label>
+<label>Next two notes <input type="checkbox" id="nextNotes"></label>
+</fieldset>
+<fieldset><legend>Cockpit</legend>
+<label>Cockpit FOV <output id="degrees"></output><input aria-label="Cockpit field of view" type="range" min="55" max="95" id="fov"></label>
+<label>Driver hands <input type="checkbox" id="showHands"></label>
+<label>Seat height <output id="heightCm"></output><input aria-label="Seat height" type="range" min="-5" max="5" id="seatHeight"></label>
+<label>Seat forward <output id="reachCm"></output><input aria-label="Seat forward" type="range" min="-8" max="8" id="seatReach"></label>
+</fieldset>
+</div>
 <p class="hint">Use WASD or arrows. Hold brake to reverse. In manual, Q shifts down and E shifts up. Space pulls the handbrake. R resets with a 3 s penalty. C changes camera, L toggles lights and V toggles wipers. Lower pace note numbers mean tighter corners.</p>
 <details><summary>Controller layout</summary>
 <p>Left stick steers. RT accelerates, LT brakes. Use D-pad up and down to shift in manual. A pulls the handbrake, X changes camera, Y resets, LB toggles lights, RB toggles wipers and Start pauses.</p>

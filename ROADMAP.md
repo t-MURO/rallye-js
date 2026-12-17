@@ -40,6 +40,11 @@ The stages use fictional routes inspired by their locations. Each country has th
 - [x] Show a 3, 2, 1, GO countdown. Start the clock only when the car is released.
 - [x] Add distinct gravel strikes under the car and landing thumps. Check the existing turbo flutter, exhaust pops and gearshift effects in both camera positions.
 
+- [x] Link co-driver calls with recorded English clips, adjustable lead, hazard warnings and a two-note preview.
+- [x] Fit the gloves to each wheel and animate gear selection and handbrake pulls.
+- [x] Render mirrors, dashboard warnings, night illumination and windshield cracks. Allow seat and view adjustment.
+- [x] Mix wipers, tire spray and water crossings under the spoken calls.
+
 ## 4. Impacts and damage
 
 - [x] Slow the car at the outer verge without teleporting it. Keep manual recovery for a stuck car.

@@ -6,6 +6,8 @@ Choose **Stage setup** for the route, elevation profile, weather, time of day, t
 
 Drive with WASD or the arrow keys. Hold S or Down at a stop to reverse. Turn into a tight bend, tap Space (H/B on touchscreens) to lock the rear wheels, then release and countersteer as grip returns. Short pulls keep more speed. Snow takes longer to regain grip than tarmac. Use F to toggle fullscreen, C to switch views, R to recover and Escape to pause. Recovery adds three seconds. On touchscreens, use the on-screen buttons. A lower pace-note number means a tighter turn.
 
+**Co-driver** shows a corner grade, distance and up to two following notes. Enable **Spoken pace notes** in Settings to hear linked directions, distances and hazard calls, including cuts beside rocks. Choose a lead time of 1.5 to 5.5 seconds. At high speed a severe hazard can trigger an earlier warning. The recorded English words play offline, independently of engine sound. See [recording credits and the call vocabulary](sounds/CODRIVER.md).
+
 **Manual gearbox** uses E to shift up and Q to shift down. On a controller use D-pad up and down. On touchscreens use + and −. Shift when the lamp lights. The gearbox holds the selected gear at the limiter and rejects downshifts that would over-rev the engine. Holding the brake at rest still engages reverse. The boost gauge shows the fraction of available boost.
 
 **Tires** default to Auto. Choose Gravel, Tarmac, Wet or Snow to override the recommendation. Brake before a bend to load the front wheels. Lifting off the throttle or flicking the wheel from one side to the other can rotate the rear. A long handbrake pull can spin the car completely around. The chase camera follows the car through the spin. Steering remains fully manual.
@@ -42,7 +44,9 @@ Downloaded via [Objaverse](https://huggingface.co/datasets/allenai/objaverse). M
 
 ## Driver view
 
-Press C to cycle between chase, cockpit, hood and bumper views, or select a view before starting. Each car has its own Blender cockpit, steering assembly and instruments. The lightweight fallback uses the original 2D dashboard while detailed models load. Only the quattro has a working centre mirror.
+Press C to cycle between chase, cockpit, hood and bumper views, or select a view before starting. Each car has its own Blender cockpit, steering assembly and instruments. The lightweight fallback uses the original 2D dashboard while detailed models load. The interior and side mirrors sample one rear-facing view. Driver hands follow the wheel, selector and handbrake. The indicators respond to the engine, lights and damage. Auxiliary readings such as temperatures are estimates. Wipers sweep dirt and water off the glass. With damage enabled, impacts can leave cracks until the car is repaired.
+
+Set seat height, forward position and field of view in Settings. You can hide the hands and the upcoming notes independently. The browser remembers these cockpit and co-driver choices when local storage is available.
 
 ### Subaru and Mitsubishi cockpits
 

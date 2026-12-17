@@ -13,7 +13,9 @@
     "drive": "node drive-smoke.mjs",
     "bench": "node driving-bench.mjs",
     "roads": "node road-smoke.mjs",
-    "weather": "node weather-smoke.mjs"
+    "weather": "node weather-smoke.mjs",
+    "radio": "node radio-smoke.mjs",
+    "instruments": "node instrument-smoke.mjs"
   },
   "keywords": [],
   "author": "",

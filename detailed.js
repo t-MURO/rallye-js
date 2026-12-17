@@ -1,3 +1,4 @@
+import { createHands } from "./hands.js";
 import { quattroDriver } from "./quattro";
 import { makeDriver } from "./driver";
 import * as T from "three";
@@ -56,13 +57,15 @@ async function load(index, renderer) {
     throw Error("Missing glass or brake lenses on " + index);
   const controls =
     index === 1 ? quattroDriver(car, scene) : makeDriver(scene, index);
+  const hands = createHands(car, scene, index);
   const driver = {
     ...controls,
-    update(inside, ...inputs) {
+    update(inside, steer, v, rpm, gear, boost, body, dt = 0) {
       for (const pane of windows) pane.visible = !inside;
-      controls.update(inside, ...inputs);
+      controls.update(inside, steer, v, rpm, gear, boost, body, dt);
+      hands.update(inside, body, dt, body?.showHands);
     },
   };
-  car.userData = { wheels, driver, brakeLight, detailed: true };
+  car.userData = { wheels, driver, brakeLight, detailed: true, index };
   return car;
 }

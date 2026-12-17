@@ -56,3 +56,19 @@ test("camera follows world position while progress increases on a returning stra
   assert.ok(Math.abs(rigCamera.position.x - 46) < 0.01);
   assert.ok(Math.abs(rigCamera.position.z - 43.15) < 0.01);
 });
+
+test("seat offsets move with the vehicle without drifting or changing the authored eye", async () => {
+  const { Group, Vector3 } = await import("three");
+  const camera = new PerspectiveCamera();
+  const rig = createRaceCamera(camera);
+  const car = new Group();
+  const eye = new Vector3(-0.4, 1.2, 0.3);
+  car.userData.driver = { eye };
+  car.rotation.y = Math.PI / 2;
+  car.updateMatrixWorld(true);
+  for (let i = 0; i < 30; i++)
+    rig.update(1, { seatHeight: 4, seatReach: 8 }, car, {}, 0.01, 74);
+  assert.ok(camera.position.distanceTo(new Vector3(0.22, 1.24, 0.4)) < 1e-6);
+  assert.deepEqual(eye.toArray(), [-0.4, 1.2, 0.3]);
+  assert.equal(camera.fov, 74);
+});

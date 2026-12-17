@@ -368,6 +368,8 @@ export function createWeather(course, stage) {
       wet,
       flakes,
       grit,
+      body.damage ?? 0,
+      car,
     );
   }
   function dispose() {

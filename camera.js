@@ -64,9 +64,11 @@ export function createRaceCamera(camera) {
         return;
       }
       if (view === 1) {
-        camera.position
-          .copy(driver?.eye ?? offset.set(-0.34, 1.23, 0.34))
-          .applyMatrix4(car.matrixWorld);
+        if (driver?.eye) offset.copy(driver.eye);
+        else offset.set(-0.34, 1.23, 0.34);
+        offset.y += (body.seatHeight ?? 0) / 100;
+        offset.z -= (body.seatReach ?? 0) / 100;
+        camera.position.copy(offset).applyMatrix4(car.matrixWorld);
         camera.fov = Math.min(105, fov + (camera.aspect < 1 ? 13 : 0));
       } else {
         const hood = view === 2;

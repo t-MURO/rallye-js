@@ -1,124 +1,235 @@
-// The simulation advances along -Z. Measure the actual road distance so that
-// the same warning time works on diagonal and straight stretches.
-function survey({ x, yaw, len }) {
-  const count = Math.ceil(len / 2);
-  const step = len / count;
-  const metres = new Float64Array(count + 1);
-  const calls = [];
-  let previousX = x(0),
-    previousYaw = yaw(0);
-  let turn = 0,
-    weightedPosition = 0,
-    peak = 0;
-  function endBend() {
-    // Ignore gentle meanders. Grade using the tightest local radius, with 1
-    // reserved for the tightest turns and 6 for fast, open bends.
-    if (Math.abs(turn) >= 0.21 && peak >= 1 / 140) {
-      const apex = weightedPosition / turn;
-      const grade =
-        1 + [18, 26, 36, 52, 80].filter((radius) => 1 / peak > radius).length;
-      const side = turn > 0 ? "left" : "right";
-      calls.push({
-        at: apex,
-        label: (turn > 0 ? "↰ LEFT " : "RIGHT ↱ ") + grade,
-        voice: side + " " + grade,
-      });
-    }
-    turn = weightedPosition = peak = 0;
-  }
-  for (let i = 1; i <= count; i++) {
-    const d = step * i;
-    const lateral = x(d),
-      heading = yaw(d);
-    const length = Math.hypot(step, lateral - previousX);
-    metres[i] = metres[i - 1] + length;
-    const change = heading - previousYaw;
-    if (turn && change * turn <= 0) endBend();
-    turn += change;
-    weightedPosition += change * (metres[i] - length / 2);
-    peak = Math.max(peak, Math.abs(change) / length);
-    previousX = lateral;
-    previousYaw = heading;
-  }
-  if (turn) endBend();
-  // A separate finish call would cut off the last corner mid-sentence.
-  const last = calls.at(-1);
-  if (last && metres[count] - last.at < 35) {
-    last.voice += " to finish";
-    last.label += " · FINISH";
-    last.toFinish = true;
-  }
-  calls.push({
-    at: metres[count],
-    label: "FINISH",
-    voice: last?.toFinish ? "" : "finish",
-  });
+import { survey } from "./pace-survey.js";
 
-  function distance(d) {
-    const sample = Math.max(0, Math.min(d / step, count));
-    const i = Math.min(count - 1, Math.floor(sample));
-    return metres[i] + (sample - i) * (metres[i + 1] - metres[i]);
-  }
-  return { calls, distance };
+const distances = [30, 50, 80, 100, 150, 200];
+function distanceWord(metres) {
+  return distances.reduce((best, n) =>
+    Math.abs(n - metres) < Math.abs(best - metres) ? n : best,
+  );
 }
 
-export function createNotes(course) {
-  const { calls, distance } = survey(course);
-  let active, announced, speaking;
+function warningDistance(call, speed, lead, grip) {
+  // A late setting still gives the driver room to brake for a serious hazard.
+  const brake = call.danger
+    ? (speed * speed - 12 * 12) / (20 * Math.max(0.35, grip)) + 0.55 * speed
+    : 0;
+  const seconds = call.kind === "finish" ? Math.min(lead, 2.5) : lead;
+  return Math.min(260, Math.max(20, speed * seconds, brake));
+}
 
-  function stopVoice() {
-    if (speaking) {
-      speaking = null;
-      globalThis.speechSynthesis.cancel();
-    }
+function details(call, here) {
+  return {
+    label: call.label,
+    kind: call.kind,
+    side: call.side,
+    grade: call.grade,
+    metres: Math.max(0, Math.round(call.at - here)),
+    danger: !!call.danger,
+  };
+}
+
+// Rock positions are part of streamed scenery. Check only a corner the
+// driver is approaching, so surveying a 16 km route doesn't build every chunk.
+function checkInside(course, calls, index) {
+  const call = calls[index];
+  if (
+    call.checked ||
+    !call.side ||
+    call.grade > 3 ||
+    call.combined ||
+    call.toFinish
+  )
+    return;
+  call.checked = true;
+  // A continuous bank of rocks is one hazard, even through linked turns.
+  for (let i = index - 1; i >= 0 && call.at - calls[i].at < 130; i--) {
+    if (calls[i].insideRock) return;
   }
-  function announce(call) {
+  const side = call.side === "left" ? -1 : 1;
+  const rocks = course.obstacles?.near(call.apex);
+  if (
+    !rocks?.some(
+      (o) =>
+        o.kind === "rock" &&
+        side * o.x > 0 &&
+        Math.abs(o.d - call.apex) < 7 &&
+        Math.abs(o.x) - o.radius < 6.1,
+    )
+  )
+    return;
+  const snow = course.surface === "Snow";
+  call.danger = true;
+  call.insideRock = true;
+  call.label += snow ? " · DON'T CUT" : " · ROCK";
+  call.voice += snow ? ", don't cut" : ", rock, don't cut";
+}
+
+function speech(voice) {
+  let speaking,
+    clips = false;
+  function stopBrowser() {
+    if (!speaking) return;
+    speaking = null;
+    globalThis.speechSynthesis?.cancel?.();
+  }
+  function stop() {
+    if (clips) {
+      voice.cancel?.();
+      clips = false;
+    }
+    stopBrowser();
+  }
+  function say(text) {
+    if (voice?.say) {
+      try {
+        clips = voice.say(text) === true;
+      } catch {
+        clips = false;
+      }
+      if (clips) {
+        // A voice pack can finish loading while browser speech is still active.
+        stopBrowser();
+        return voice.duration;
+      }
+    }
     const synth = globalThis.speechSynthesis;
     if (!synth || !globalThis.SpeechSynthesisUtterance) return;
-    stopVoice();
-    const line = new SpeechSynthesisUtterance(call.voice);
-    line.lang = "en-GB";
-    line.rate = 1.15;
-    line.onend = line.onerror = () => {
-      if (speaking === line) speaking = null;
-    };
-    speaking = line;
+    if (synth.pending) stopBrowser();
     try {
+      const line = new SpeechSynthesisUtterance(text);
+      line.lang = "en-GB";
+      line.rate = 1.15;
+      line.onend = line.onerror = () => {
+        if (speaking === line) speaking = null;
+      };
+      speaking = line;
       synth.speak(line);
     } catch {
-      // Some browser shells expose speech synthesis without an enabled voice.
       speaking = null;
     }
   }
+  return { say, stop };
+}
+
+export function createNotes(course, voice) {
+  const { calls, distance } = survey(course);
+  const radio = speech(voice);
+  const notes = { update, cancel, current: null, queue: [], upcoming: [] };
+  let index = 0,
+    active,
+    announced = -1,
+    previous = 0;
+  let timeLeft = 0,
+    lastSample = 0,
+    previousSpeed = 0;
+
+  function clear() {
+    notes.current = null;
+    notes.queue.length = notes.upcoming.length = 0;
+    active = null;
+  }
   function cancel() {
-    stopVoice();
-    active = announced = null;
+    radio.stop();
+    clear();
+    announced = -1;
+    timeLeft = 0;
   }
 
-  function update(d, v, spoken) {
-    if (v < 0) {
-      cancel();
-      return "";
+  function announce(first, here, speed, lead) {
+    if (first >= calls.length || timeLeft > 0) return;
+    const call = calls[first];
+    const remaining = call.at - here;
+    if (
+      !call.voice ||
+      remaining > warningDistance(call, speed, lead, course.grip ?? 1)
+    )
+      return;
+    checkInside(course, calls, first);
+    const next = calls[first + 1];
+    let phrase = call.voice;
+    announced = first;
+    // Read a short combination as one line. Each visual call still gets its
+    // own distance countdown and a linked call isn't repeated at the apex.
+    if (
+      next &&
+      next.kind !== "finish" &&
+      next.at - call.at <= Math.min(110, Math.max(35, speed * 3.2))
+    ) {
+      checkInside(course, calls, first + 1);
+      const gap = next.at - call.end;
+      const link = gap < 20 ? "into" : distanceWord(gap);
+      const joined = phrase + ", " + link + " " + next.voice;
+      if (joined.split(" ").length <= 10) {
+        phrase = joined;
+        announced++;
+      }
     }
-    if (!spoken) stopVoice();
+    const urgent =
+      call.danger && (speed > 30 || ["ice", "water"].includes(call.kind));
+    if (urgent && remaining > speed * 2 && phrase.split(" ").length < 8)
+      phrase = "caution, " + phrase;
+    // On a distinct straight, give the distance to the braking point. Don't
+    // recite the same distance at every bend on a flowing section.
+    const straight = call.at - (calls[first - 1]?.end ?? 0);
+    if (straight >= 120 && remaining >= 75 && phrase.split(" ").length < 9)
+      phrase = distanceWord(remaining) + ", " + phrase;
+    const duration = radio.say(phrase);
+    // An unusually long clip must not silence the rest of the stage.
+    timeLeft =
+      Number.isFinite(duration) && duration > 0
+        ? Math.min(duration, 5)
+        : 0.28 * phrase.split(" ").length + 0.16;
+  }
+
+  function update(d, speed, spoken = false, leadSeconds = 3.5) {
     const here = distance(d);
-    const next = calls.find((call) => call.at >= here);
-    if (!next) return "";
-    const remaining = next.at - here;
-    // Keep an announced call visible if the driver brakes on approach.
-    if (next !== active && remaining > Math.max(28, Math.min(110, v * 2.5))) {
+    if (speed < 0 || here < previous - 1) cancel();
+    // Countdown in seconds so slowing for a hairpin cannot postpone the
+    // next call by a whole straight. Real time also elapses at a standstill.
+    const now = performance.now() / 1000;
+    const travelSeconds =
+      (here - previous) / Math.max(1, (speed + previousSpeed) / 2);
+    timeLeft = Math.max(
+      0,
+      timeLeft - Math.max(now - lastSample, travelSeconds),
+    );
+    previous = here;
+    previousSpeed = speed;
+    lastSample = now;
+    if (speed < 0) return "";
+    if (!spoken) {
+      radio.stop();
+      timeLeft = 0;
+    }
+    while (index > 0 && calls[index - 1].at >= here) index--;
+    while (index < calls.length && calls[index].at < here) index++;
+    const call = calls[index];
+    const lead = Math.max(1.5, Math.min(5.5, leadSeconds));
+    if (
+      !call ||
+      (call !== active &&
+        call.at - here > warningDistance(call, speed, lead, course.grip ?? 1))
+    ) {
+      clear();
       return "";
     }
-    active = next;
-    if (spoken && next.voice && v > 1 && announced !== next) {
-      announced = next;
-      announce(next);
+    active = call;
+    checkInside(course, calls, index);
+    if (spoken && speed > 1)
+      announce(Math.max(index, announced + 1), here, speed, lead);
+    notes.current = details(call, here);
+    notes.queue.length = notes.upcoming.length = 0;
+    for (let i = index + 1; i <= index + 2 && i < calls.length; i++) {
+      if (calls[i - 1].toFinish) break;
+      notes.upcoming.push(details(calls[i], here));
+      notes.queue.push(calls[i].label);
     }
-    if (next.toFinish) return next.label;
+    const remaining = call.at - here;
     return (
-      next.label +
-      (remaining >= 15 ? " · " + Math.round(remaining / 10) * 10 + " m" : "")
+      call.label +
+      (!call.toFinish && remaining >= 15
+        ? " · " + Math.round(remaining / 10) * 10 + " m"
+        : "")
     );
   }
-  return { update, cancel };
+  return notes;
 }

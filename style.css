@@ -1478,3 +1478,107 @@ dialog details {
     margin: 8px 0;
   }
 }
+
+#note,
+#noteQueue {
+  position: absolute;
+  left: 50%;
+  width: max-content;
+  max-width: 94%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  line-height: 1.12;
+  padding: 0.13em 0.48em 0.2em;
+  background: #071624d9;
+  border-radius: 0.14em;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 2px #0007;
+  white-space: nowrap;
+}
+#note {
+  font-size: min(4.4vw, 4.3vh, 37px);
+  border-left: 0.14em solid #69e2bc;
+}
+#note[data-danger] {
+  color: #ffcd72;
+  border-color: #ff623d;
+}
+#noteQueue {
+  top: calc(14% + min(6.6vw, 6.45vh, 55px) + 4px);
+  font:
+    700 min(2.85vw, 2.45vh, 20px)/1.15 "Barlow Condensed",
+    sans-serif;
+  letter-spacing: 0.035em;
+  color: #e8f2f8;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: pre;
+}
+#noteQueue:empty {
+  display: none;
+}
+@media (max-width: 560px) {
+  #noteQueue {
+    top: calc(16% + min(6.6vw, 6.45vh) + 4px);
+  }
+}
+dialog:has(.preferenceGroups) {
+  width: min(1070px, 94vw);
+  scroll-padding-bottom: 90px;
+}
+.preferenceGroups {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 274px), 1fr));
+  margin-bottom: 16px;
+}
+.preferenceGroups fieldset {
+  margin: 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+.preferenceGroups legend {
+  margin-bottom: 4px;
+  color: #a7bfd2;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  font:
+    800 14px "Barlow Condensed",
+    sans-serif;
+}
+.preferenceGroups label {
+  font-size: 15px;
+  min-height: 41px;
+  gap: 6px;
+}
+.preferenceGroups input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+}
+.preferenceGroups output {
+  color: #ffba99;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  margin-left: auto;
+  white-space: nowrap;
+}
+.preferenceGroups input[type="range"] {
+  width: 34%;
+  min-width: 62px;
+}
+dialog:has(.preferenceGroups) > button {
+  position: sticky;
+  bottom: -1px;
+  justify-content: center;
+  box-shadow:
+    0 15px 0 5px #101b27,
+    0 -7px 10px #101b27aa;
+  margin: 15px 0 0 auto;
+  width: min(100%, 240px);
+}
+@media (max-width: 640px) {
+  dialog:has(.preferenceGroups) > button {
+    width: 100%;
+  }
+}

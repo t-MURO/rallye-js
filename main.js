@@ -5,9 +5,10 @@ import "./style.css";
 import { cockpit as cabin } from "./cockpit";
 import * as T from "three";
 import { detailedCar } from "./detailed";
+import { createRadio } from "./voice.js";
 import { gameAudio } from "./engine";
 import { modelCredits } from "./credits";
-import { soundCredits } from "./soundCredits";
+import { soundCredits, radioCredits } from "./soundCredits";
 import { cars } from "./garage.js";
 import { buildCar } from "./car";
 import { drivetrains, gearLabel } from "./drivetrain.js";
@@ -41,9 +42,7 @@ let stage = 0,
   car,
   state = "menu",
   view = 0,
-  cockpitFov = 74,
-  sound = true,
-  spoken = false;
+  sound = true;
 let keys = {},
   notes,
   clock,
@@ -61,6 +60,33 @@ let conditions = "Clear",
 let landing = 0,
   impact = 0;
 const body = { damageEnabled: false, manual: false, tires: "Auto" };
+const cockpit = {
+  fov: 74,
+  seatHeight: 0,
+  seatReach: 0,
+  showHands: true,
+  noteLead: 3.5,
+  nextNotes: true,
+  spoken: false,
+};
+const settingsKey = "rallye-cockpit-1";
+try {
+  const saved = JSON.parse(localStorage.getItem(settingsKey));
+  for (const key of ["showHands", "nextNotes", "spoken"]) {
+    if (typeof saved?.[key] === "boolean") cockpit[key] = saved[key];
+  }
+  for (const [key, min, max] of [
+    ["fov", 55, 95],
+    ["seatHeight", -5, 5],
+    ["seatReach", -8, 8],
+    ["noteLead", 1.5, 5.5],
+  ]) {
+    if (Number.isFinite(saved?.[key]))
+      cockpit[key] = T.MathUtils.clamp(saved[key], min, max);
+  }
+} catch {
+  /* Storage is optional when opening the standalone file. */
+}
 const padKeys = {};
 const inputs = { shift: 0 };
 const shifter = createShifter((direction) => {
@@ -73,6 +99,7 @@ function discardReplay() {
 }
 const cameraRig = createRaceCamera(camera);
 const audio = gameAudio();
+const radio = createRadio(audio.context);
 const loading = $("loading");
 const nextPaint = () =>
   new Promise((resolve) =>
@@ -163,7 +190,7 @@ function changeStage(i, variant, reverse) {
   }
   course = makeStage(stage, variant, reverse);
   weather = createWeather(course, course.biome);
-  notes = createNotes(course);
+  notes = createNotes(course, radio);
 
   const { country, name: track, surface: type, km: len } = course;
   $("country").textContent = country.toUpperCase();
@@ -308,7 +335,19 @@ function render(dt = 0) {
   );
   const driver = car.userData.driver;
   const inside = !menu && view === 1;
-  driver?.update(inside, steer, v, body.rpm, body.gear, body.boost);
+  body.lights = weather.lights;
+  body.wipers = weather.wipers;
+  body.night = course.inTunnel?.(d)
+    ? 1
+    : daylight === "Night"
+      ? 1
+      : daylight === "Dusk"
+        ? 0.5
+        : 0;
+  body.showHands = cockpit.showHands;
+  body.seatHeight = cockpit.seatHeight;
+  body.seatReach = cockpit.seatReach;
+  driver?.update(inside, steer, v, body.rpm, body.gear, body.boost, body, dt);
   $("hud").classList.toggle("inside", inside && !driver);
   $("hud").classList.toggle("driver", inside && !!driver);
   car.visible = menu || (view !== 3 && (!inside || !!driver));
@@ -327,7 +366,7 @@ function render(dt = 0) {
       ? (2 * Math.atan(0.425 / camera.aspect) * 180) / Math.PI
       : 39;
   } else {
-    cameraRig.update(view, body, car, course, dt, cockpitFov);
+    cameraRig.update(view, body, car, course, dt, cockpit.fov);
   }
   camera.updateProjectionMatrix();
   dome.position.copy(camera.position);
@@ -365,6 +404,7 @@ function run() {
   $("hud").hidden = false;
   state = "race";
   if (sound) audio.play(vehicle);
+  if (cockpit.spoken) radio.prepare();
   last = performance.now();
   render();
   frame = requestAnimationFrame(loop);
@@ -390,7 +430,11 @@ function start() {
   $("damage").textContent = "";
   shifter.update(body, drivetrains[vehicle]);
   splitUntil = 0;
-  $("split").textContent = $("note").textContent = "";
+  $("split").textContent =
+    $("note").textContent =
+    $("noteQueue").textContent =
+      "";
+  $("note").removeAttribute("data-danger");
   $("time").textContent = format(0);
   $("progress").firstChild.style.width = "0%";
   $("countdown").textContent = clock.signal;
@@ -594,7 +638,7 @@ function loop(now) {
     dt -= step;
   }
   const { v, d, steer, slip } = body;
-  const cockpit = view === 1;
+  const inside = view === 1;
   $("countdown").textContent = clock.signal;
   $("countdown").toggleAttribute("data-go", !clock.waiting);
   if (clock.elapsed >= splitUntil) $("split").textContent = "";
@@ -606,7 +650,11 @@ function loop(now) {
     boost: body.boost,
     shiftTimer: body.shiftTimer,
     limiter: body.limiter,
-    inside: cockpit,
+    inside,
+    speaking: radio.playing,
+    rain: course.inTunnel?.(d) ? 0 : course.wetness,
+    water: !!course.inWater?.(d),
+    wipers: weather.wipers,
     slip,
     rearLock: body.rearLock,
     surface: course.biome,
@@ -619,7 +667,7 @@ function loop(now) {
     body.damage > 0
       ? `Damage ${Math.ceil(body.damage * 100)}% · Reduced power`
       : "";
-  if (cockpit) {
+  if (inside) {
     $("wheel").setAttribute("transform", "rotate(" + -steer * 94 + " 460 685)");
     $("digital").textContent =
       gearLabel(body.gear) + "  " + Math.round(Math.abs(v) * 3.6);
@@ -635,14 +683,22 @@ function loop(now) {
   } else {
     $("note").textContent = clock.waiting
       ? ""
-      : notes.update(d, forward, spoken);
+      : notes.update(d, forward, cockpit.spoken, cockpit.noteLead);
   }
+  $("note").toggleAttribute(
+    "data-danger",
+    !!notes.current?.danger || forward < -2,
+  );
+  const queued =
+    cockpit.nextNotes && notes.current ? notes.queue.join("   /   ") : "";
+  if ($("noteQueue").textContent !== queued)
+    $("noteQueue").textContent = queued;
   render(elapsed);
   if (d >= course.len) finish();
   else frame = requestAnimationFrame(loop);
 }
 $("settings").onclick = () => {
-  dialog("SETTINGS", preferences + modelCredits + soundCredits, [
+  dialog("SETTINGS", preferences + modelCredits + soundCredits + radioCredits, [
     ["Done", () => $("modal").close()],
   ]);
   $("ghost").checked = ghostEnabled;
@@ -658,15 +714,41 @@ $("settings").onclick = () => {
   }
   range("steerZone", "steerPercent", steeringZone, (v) => (steeringZone = v));
   range("pedalZone", "brakePercent", pedalZone, (v) => (pedalZone = v));
-  $("spoken").disabled = !("speechSynthesis" in window);
-  $("spoken").checked = spoken;
-  $("spoken").onchange = (e) => (spoken = e.target.checked);
-  $("fov").value = cockpitFov;
-  $("degrees").textContent = cockpitFov + "°";
-  $("fov").oninput = (e) => {
-    cockpitFov = Number(e.target.value);
-    $("degrees").textContent = cockpitFov + "°";
-  };
+  function save() {
+    try {
+      localStorage.setItem(settingsKey, JSON.stringify(cockpit));
+    } catch {}
+  }
+  for (const key of ["showHands", "spoken", "nextNotes"]) {
+    $(key).checked = cockpit[key];
+    $(key).onchange = (e) => {
+      cockpit[key] = e.target.checked;
+      if (key === "spoken" && cockpit.spoken) radio.prepare();
+      save();
+    };
+  }
+  $("spoken").disabled = !(
+    "AudioContext" in window || "speechSynthesis" in window
+  );
+  for (const [key, label, unit] of [
+    ["fov", "degrees", "°"],
+    ["noteLead", "leadSeconds", " s"],
+    ["seatHeight", "heightCm", " cm"],
+    ["seatReach", "reachCm", " cm"],
+  ]) {
+    const field = $(key);
+    field.value = cockpit[key];
+    const display = () => {
+      cockpit[key] = Number(field.value);
+      $(label).textContent =
+        (unit === " cm" && cockpit[key] > 0 ? "+" : "") + field.value + unit;
+    };
+    display();
+    field.oninput = () => {
+      display();
+      save();
+    };
+  }
   $("damageEnabled").checked = body.damageEnabled;
   $("damageEnabled").onchange = (e) => (body.damageEnabled = e.target.checked);
   $("sound").checked = sound;

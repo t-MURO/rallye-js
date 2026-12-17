@@ -75,10 +75,14 @@ Run `npm run event` for the accelerated full-route championship test with mobile
 | `notes.js`, `timing.js` | Co-driver cues, countdown, sector times and personal bests |
 | `detailed.js`, `driver.js`, `quattro.js` | Detailed models and cockpit instruments |
 | `car.js`, `livery.js`, `cockpit.js` | Vehicle specifications and fallback graphics |
-| `engine.js`, `sounds/` | Engine samples and sound effects |
+| `engine.js`, `audio-output.js`, `sounds/` | Engine samples, weather sound, output levels and sound effects |
+| `pace-survey.js`, `notes.js`, `voice.js`, `call-timing.js` | Stage survey, call scheduling and recorded word playback |
+| `hands.js`, `cockpit-controls.js`, `driver.js`, `mirrors.js`, `instruments.js`, `windshield.js` | Cockpit controls, gauges and visibility |
 | `vite.config.js`, `export.mjs` | Embed assets and write the standalone release |
 
-The GLB assets are in `models/` and the favicon is in the repository root. For offline play, only the exported HTML is needed. Spoken calls use the browser's speech engine and installed voices.
+The GLB assets are in `models/` and the favicon is in the repository root. For offline play, only the exported HTML is needed. Recorded calls use a [local clip bank](sounds/CODRIVER.md) and share a Web Audio output with the engine. Browser speech is a fallback. Once enabled, the co-driver can run with the engine muted.
+
+Run `npm run instruments` to compile the dashboard materials and check mirror pixels in day and night lighting. Run `npm run radio` after building to exercise audio overlap, cancellation, levels, cockpit preferences and playback in the standalone file with speech synthesis disabled. Set `SHOTS` to a directory to capture the browser views.
 
 Stage progress `body.d` measures horizontal distance along the centreline. `body.X` is the lateral offset, positive to the right, and `body.angle` is world yaw. Use `course.route.point(d, offset)` and `course.route.project(x, z, nearD)` for the two directions of conversion. Use `course.ground(d, offset)` for contact with the triangular road mesh and `course.y(d)` for the smooth elevation baseline. The scenery seed and survey run forward for both directions. Reverse mode maps the same buildings, obstacles and hazards into the return journey. Advance vehicle physics in steps of at most 10 ms.
 

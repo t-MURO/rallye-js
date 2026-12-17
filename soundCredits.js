@@ -33,3 +33,7 @@ export const soundCredits =
     )
     .join("") +
   "<p>Recordings from Wikimedia Commons were excerpted, filtered, pitch-aligned and looped. Each adapted sample bank retains its listed license. Subaru samples represent similar exhaust setups.</p></details>";
+
+export const radioCredits = `<details><summary>Co-driver recordings &amp; licenses</summary>
+<p>Numbers, “long” and “caution” © 2009 Bernadette Perrin-Riou and Mary Maury, WimsEdu. <a target="_blank" rel="noopener" href="https://fsi-languages.yojik.eu/audiocollections/audiocollections.html#eng-wims-mary">English words and numbers</a> · <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/3.0/us/">CC BY 3.0 US</a>.</p>
+<p>Directions and hazards © 2004–2007 Dvortygirl (Betsy Megas), <a target="_blank" rel="noopener" href="https://fsi-languages.yojik.eu/audiocollections/audiocollections.html#eng-wcp-us">Wikimedia Commons pronunciation collection</a> packaged by Nicolas Vion. <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:En-us-jump.ogg">“Jump”</a> by TreeMama. These recordings and the combined voice bank are distributed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. Excerpts were trimmed, time-compressed, filtered, levelled and combined for in-game calls.</p></details>`;

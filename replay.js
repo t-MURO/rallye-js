@@ -95,7 +95,20 @@ function ghostCar(car) {
   car.updateMatrixWorld(true);
   const inverse = car.matrixWorld.clone().invert();
   car.traverse((part) => {
-    if (!part.isMesh || !part.visible) return;
+    if (
+      !part.isMesh ||
+      part.isInstancedMesh ||
+      part.name === "Windshield effects" ||
+      !part.visible
+    )
+      return;
+    for (
+      let parent = part.parent;
+      parent && parent !== car;
+      parent = parent.parent
+    ) {
+      if (!parent.visible || parent.name === "Driver gloves") return;
+    }
     const mesh = new T.Mesh(part.geometry, tint);
     mesh.matrixAutoUpdate = false;
     mesh.matrix.multiplyMatrices(inverse, part.matrixWorld);

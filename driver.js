@@ -1,3 +1,5 @@
+import { createMirrors } from "./mirrors.js";
+import { createPanel, readInstruments } from "./instruments.js";
 import { drivetrains, gearLabel } from "./drivetrain.js";
 import * as T from "three";
 const cabins = [
@@ -53,7 +55,7 @@ function ramp(c, ink, x, y, w, h, value) {
     );
   }
 }
-function wrc97(c, kmh, gear, rpm, boost, shiftPoint) {
+function wrc97(c, kmh, gear, rpm, boost, state) {
   const ink = "#0b4889",
     green = "#62a74a";
   c.fillStyle = "#efe9d4";
@@ -65,27 +67,31 @@ function wrc97(c, kmh, gear, rpm, boost, shiftPoint) {
   label(c, ink, "prodrive", 478, 49, 32);
   label(c, ink, kmh, 583, 144, 90, "right", "monospace");
   for (let i = 0; i < 5; i++) {
-    c.fillStyle = rpm >= shiftPoint - (4 - i) * 380 ? ink : "#b4bdb9";
+    c.fillStyle = state.shift > i ? (i === 4 ? "#b82113" : ink) : "#b4bdb9";
     c.fillRect(213 + 30 * i, 22, 28, 27);
   }
-  c.fillStyle = "#a5312d";
-  c.fillRect(378, 170, 208, 17);
+  c.fillStyle = state.warning ? "#c12719" : "#b4bdb9";
+  c.fillRect(378, 165, 208, 27);
+  if (state.warning) label(c, "#fff4d0", state.warning, 482, 187, 23);
   ramp(c, ink, 167, 331, 164, 50, boost);
   label(c, ink, "BOOST", 250, 355, 16);
-  label(c, ink, "LOGGER STATUS", 88, 430, 16);
+  label(c, ink, "LOCK STATUS", 88, 430, 16);
   for (const [i, name] of ["WATER", "OIL P", "FNT P", "CNT P"].entries()) {
     const x = 378 + i * 54;
-    c.fillStyle = green;
+    const warning = (i === 0 && state.hot) || (i === 1 && state.oilWarning);
+    c.fillStyle = warning ? "#b82113" : green;
     c.fillRect(x, 220, 50, 18);
+    const value = [state.water / 130, state.oil / 8, 0.66, 0.72][i];
     for (let j = 0; j < 20; j++) {
-      c.fillStyle = i === 0 && j > 9 ? green : ink;
+      c.fillStyle =
+        (20 - j) / 20 > value ? "#cbc9b6" : warning ? "#b82113" : ink;
       c.fillRect(x, 246 + j * 8, 50 - 2.4 * j, 7.6);
     }
     label(c, ink, name, x + 22, 430, 13);
   }
 }
 
-function wrc04(c, kmh, gear, rpm, boost, shiftPoint) {
+function wrc04(c, kmh, gear, rpm, boost, state) {
   const ink = "#ffbb47";
   c.fillStyle = "#100f13";
   c.fillRect(0, 0, 600, 450);
@@ -108,8 +114,8 @@ function wrc04(c, kmh, gear, rpm, boost, shiftPoint) {
     if (i < 5) {
       c.strokeStyle = ink;
       c.strokeRect(212 + i * 33, 30, 30, 28);
-      if (rpm >= shiftPoint - (4 - i) * 380) {
-        c.fillStyle = ink;
+      if (state.shift > i) {
+        c.fillStyle = i === 4 ? "#ff3811" : ink;
         c.fillRect(212 + i * 33, 30, 30, 28);
       }
     }
@@ -118,6 +124,16 @@ function wrc04(c, kmh, gear, rpm, boost, shiftPoint) {
   label(c, ink, "ROAD SPEED KPH", 380, 441, 18, "right");
   label(c, "#ff5532", kmh, 380, 412, 30, "right");
   c.strokeRect(396, 117, 185, 26);
+  if (state.warning || state.lights)
+    label(
+      c,
+      state.warning ? "#ff5532" : ink,
+      state.warning || "M BEAM",
+      488,
+      139,
+      23,
+    );
+  const values = [state.water, state.oil, state.oilTemp, state.volts];
   for (const [i, name] of [
     "WATER TEMP",
     "OIL PRESSURE",
@@ -125,18 +141,20 @@ function wrc04(c, kmh, gear, rpm, boost, shiftPoint) {
     "BATTERY VOLT",
   ].entries()) {
     const y = 179 + i * 58;
-    ramp(c, ink, 406, y, 123, 20, [0.62, 0.52, 0.65, 0.82][i]);
+    const color =
+      (i === 1 && state.oilWarning) || (i === 0 && state.hot) ? "#ff5532" : ink;
+    ramp(c, color, 406, y, 123, 20, values[i] / [130, 8, 150, 16][i]);
     label(c, ink, name, 406, y + 21, 16, "left");
-    label(c, ink, ["87", "4.4", "93", "13.8"][i], 587, y, 17, "right");
+    label(c, color, values[i].toFixed(i % 2), 587, y, 17, "right");
   }
 }
 
-function ralliart(c, kmh, gear) {
+function ralliart(c, kmh, gear, rpm, boost, state) {
   c.fillStyle = "#280708";
   c.fillRect(0, 0, 600, 450);
   c.save();
   c.scale(2, 1);
-  c.fillStyle = "#ff4524";
+  c.fillStyle = state.shift === 5 || state.limiter ? "#ffd288" : "#ff4524";
   c.shadowColor = "#ff1800";
   c.shadowBlur = 14;
   const segments = {
@@ -162,7 +180,7 @@ function ralliart(c, kmh, gear) {
   c.restore();
 }
 
-function liveDisplay(cockpit, config, shiftPoint) {
+function liveDisplay(cockpit, config) {
   const still = cockpit.getObjectByName("Display");
   still.visible = false;
   const canvas = document.createElement("canvas");
@@ -179,15 +197,17 @@ function liveDisplay(cockpit, config, shiftPoint) {
   screen.rotation.x = config.tilt;
   screen.translateZ(0.003);
   cockpit.add(screen);
+  const lit = new T.Color(config.draw === wrc97 ? 0xb5d4ad : 0xe7d9c8);
   let prev;
-  return (kmh, gear, rpm, boost) => {
+  return (kmh, gear, rpm, boost, state) => {
+    screen.material.color.setHex(0xffffff).lerp(lit, state.illuminate);
     const key =
       config.draw === ralliart
-        ? gear
-        : `${gear}-${kmh}-${Math.round(rpm / 100)}-${Math.round(boost * 16)}`;
+        ? `${gear}:${state.shift === 5 || state.limiter}`
+        : `${gear}:${kmh}:${Math.round(rpm / 100)}:${Math.round(boost * 16)}:${state.shift}:${state.warning}:${state.lights}:${Math.round(state.damage * 100)}`;
     if (prev === key) return;
     prev = key;
-    config.draw(ctx, kmh, gear, rpm, boost, shiftPoint);
+    config.draw(ctx, kmh, gear, rpm, boost, state);
     texture.needsUpdate = true;
   };
 }
@@ -197,18 +217,32 @@ export function makeDriver(cockpit, index) {
   const wheel = cockpit.getObjectByName("Steering");
   const column = new T.Vector3(0, 0.28, 1).normalize();
   const spec = drivetrains[index];
-  const display = liveDisplay(cockpit, config, spec.shiftPoint);
+  const display = liveDisplay(cockpit, config);
+  const panel = createPanel(cockpit, index);
+  const rear = createMirrors(cockpit.parent ?? cockpit, cockpit, index);
   const needle = cockpit.getObjectByName("Needle");
-  function update(on, steer, speed, rpm = spec.idle, gear = 1, boost = 0) {
+  function update(
+    on,
+    steer,
+    speed,
+    rpm = spec.idle,
+    gear = 1,
+    boost = 0,
+    body = {},
+  ) {
+    rear.show(on);
     wheel.quaternion.setFromAxisAngle(column, steer * 1.72);
+    const state = readInstruments(spec, rpm, gear, boost, body);
+    panel(state, on);
     if (!on) return;
     const kmh = Math.round(3.6 * Math.abs(speed));
     if (needle)
       needle.rotation.z = T.MathUtils.degToRad(130 - (260 * rpm) / 10000);
-    display(kmh, gearLabel(gear), rpm, boost);
+    display(kmh, gearLabel(gear), rpm, boost, state);
   }
   return {
     update,
+    mirror: rear.render,
     eye: new T.Vector3(config.x, index === 3 ? 1.175 : 1.2, 0.195),
   };
 }
