@@ -153,20 +153,26 @@ try {
   await page.selectOption("#route", { index: 0 });
   await page.getByText("Cancel", { exact: true }).click();
   assert.match(await page.textContent("#track"), /Lake District · Reverse/);
-  const matrix = process.env.MATRIX === "1";
-  const list = matrix
-    ? stages.flatMap((_, i) =>
-        stageChoices(i).flatMap((_, j) => [
-          [i, j, false],
-          [i, j, true],
-        ]),
-      )
-    : [
-        [0, 0, false],
-        [1, 0, false],
-        [2, 1, true],
-        [3, 2, true],
-      ];
+  const world = process.env.WORLD === "1";
+  const matrix = world || process.env.MATRIX === "1";
+  const list = world
+    ? stages.flatMap((_, i) => [
+        [i, 3, false],
+        [i, 3, true],
+      ])
+    : matrix
+      ? stages.flatMap((_, i) =>
+          stageChoices(i).flatMap((_, j) => [
+            [i, j, false],
+            [i, j, true],
+          ]),
+        )
+      : [
+          [0, 0, false],
+          [1, 0, false],
+          [2, 1, true],
+          [3, 2, true],
+        ];
   let driven = 0;
   for (const entry of list) {
     const [i, j, r] = entry;
@@ -218,7 +224,11 @@ try {
       const fog = await place(sites.len * 0.67, "fog");
       assert.equal(
         storm.condition,
-        conditions === "Dynamic" ? (i === 2 ? "Snow" : "Rain") : conditions,
+        conditions === "Dynamic"
+          ? i === 2 && !world
+            ? "Snow"
+            : "Rain"
+          : conditions,
       );
       assert.equal(
         fog.condition,

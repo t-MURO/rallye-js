@@ -1,3 +1,4 @@
+import { readEntries, amendCalls } from "./roadbook.js";
 import { survey } from "./pace-survey.js";
 
 const distances = [30, 50, 80, 100, 150, 200];
@@ -112,6 +113,7 @@ function speech(voice) {
 
 export function createNotes(course, voice) {
   const { calls, distance } = survey(course);
+  amendCalls(calls, readEntries(course));
   const radio = speech(voice);
   const notes = { update, cancel, current: null, queue: [], upcoming: [] };
   let index = 0,

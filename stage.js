@@ -134,21 +134,35 @@ export function makeStage(index, variant = 0, reverse = false) {
   };
   const centers = [];
   for (let from = first; from < last; from += stride)
-    centers.push({ from, ...toWorld(from + stride / 2) });
+    centers.push({
+      from,
+      ...toWorld(from + stride / 2),
+      height: y(from + stride / 2),
+    });
   let lastCheck = -Infinity,
     lastRange = 0;
   function update(d, time) {
-    const range = Math.max(175, Math.min(400, 2.4 / scene.fog.density));
+    // A real pass can fold a dozen stretches into the same valley. Cull
+    // in 3D and narrow the streaming margin on the surveyed mountain roads.
+    const range = Math.max(
+      175,
+      Math.min(info.survey ? 280 : 400, 2.4 / scene.fog.density),
+    );
     if (Math.abs(d - lastCheck) > 6 || Math.abs(range - lastRange) > 10) {
       lastRange = range;
       lastCheck = d;
       const car = route.point(d);
-      for (const { from, x, z } of centers) {
-        const dist = Math.hypot(car.x - x, car.z - z);
+      const altitude = route.y(d);
+      for (const { from, x, z, height } of centers) {
+        const dist = Math.hypot(
+          car.x - x,
+          car.z - z,
+          info.survey ? altitude - height : 0,
+        );
         if (dist < range + 85) build(from);
         const chunk = chunks.get(from);
         if (!chunk) continue;
-        if (dist > range + 185) release(from, chunk);
+        if (dist > range + (info.survey ? 130 : 185)) release(from, chunk);
         else chunk.mesh.visible = chunk.scenery.visible = dist < range + 60;
       }
     }

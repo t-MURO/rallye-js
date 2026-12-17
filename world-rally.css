@@ -1,0 +1,69 @@
+.explorer {
+  display: grid;
+  grid-template-columns: 1.04fr 1fr;
+  gap: 22px;
+  align-items: start;
+}
+.explorer > div {
+  min-width: 0;
+}
+.exploreFields label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0;
+  margin: 0 0 10px;
+  gap: 4px;
+  background: none;
+  color: #b6cadd;
+  font-size: 13px;
+}
+.exploreFields select,
+.bookRows select {
+  width: 100%;
+  font-size: 15px;
+  color: white;
+  padding: 9px;
+}
+.mapCredit {
+  font-size: 12px;
+  color: #a6bac9;
+}
+.bookRows label {
+  display: grid;
+  grid-template-columns: 65px minmax(0, 1fr) minmax(112px, 28%);
+  gap: 10px;
+  font-size: 14px;
+  padding: 7px 10px;
+}
+.bookRows small {
+  font-variant-numeric: tabular-nums;
+}
+.bookPager,
+.bookTimes li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+}
+.bookTimes {
+  padding: 0;
+}
+.bookTimes li {
+  border-bottom: 1px solid #fff2;
+  padding: 8px 0;
+}
+@media (max-width: 600px) {
+  .explorer {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .bookRows label {
+    grid-template-columns: minmax(0, 1fr) 110px;
+    gap: 2px;
+  }
+  .bookRows select {
+    grid-row: 1/3;
+    grid-column: 2;
+    padding: 6px;
+  }
+}

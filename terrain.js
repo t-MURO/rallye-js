@@ -76,6 +76,12 @@ export function makeTerrain(
     sections[0].strength = 1.47;
   }
 
+  if (character.jump) {
+    // The elevation grid cannot resolve a road-width takeoff lip.
+    for (let i = sections.length - 1; i >= 0; i--)
+      if (abs(sections[i].center - character.jump) < 50) sections.splice(i, 1);
+    sections.push({ center: character.jump, side: 1, strength: 1.6 });
+  }
   const roughness = character.roughness ?? [0.012, 0.003, 0.009, 0.021][stage];
   function relief(d, lane, section, strength) {
     const fade = clamp(min(d - 6, len - d - 4) / 12, 0, 1);
@@ -118,6 +124,8 @@ export function makeTerrain(
           -0.24 * rise(dz, 5) * (0.5 + rut) +
           0.077 * rise(dz - 9, 13) * sin(dz * 1.38 + lane * 0.4);
     }
+    if (character.jump === section.center)
+      bump = 0.54 * rise(dz, 9) - 0.15 * rise(dz - 11, 7);
     if (welsh) bump *= 0.56;
     if (country === "Portugal")
       bump = 0.42 * rise(dz, 9) - 0.11 * rise(dz - 10, 6);
@@ -130,7 +138,10 @@ export function makeTerrain(
 
   // Open the forest along the shore. Keep the water level across each lake.
   const lakes = [];
-  if ((stage === 0 && !welsh) || stage === 2) {
+  if (
+    (stage === 0 && !welsh && (!character.sites || country === "Finland")) ||
+    stage === 2
+  ) {
     for (let d = 120; d < len - 140; d += 470) {
       let center = d;
       for (let i = d; i < d + 220; i++) if (y(i) < y(center)) center = i;
@@ -159,6 +170,7 @@ export function makeTerrain(
     const defect = holes.find((h) => abs(h.d - d) < 2);
     const lake = lakes.find((l) => abs(d - l.center) < 69);
     if (lake && abs(d - lake.center) < 54) shore[d] = true;
+    if (character.coastal) shore[d] = true;
     if (stage === 1 && section) patches[d] = d - section.center;
     const fordCenter = 160 + 720 * Math.round((d - 160) / 720);
     const ford = inWater(fordCenter)
@@ -195,6 +207,11 @@ export function makeTerrain(
         height +=
           (dist === 16 ? 1.2 : dist === 55 ? 5 : 8) *
           (1 + 0.26 * sin(d * 0.14 + lane));
+      if (character.coastal && lane > 9) {
+        // The Whaanga section heads south with the Tasman Sea on the right.
+        const sea = -character.seaLevel;
+        height = lane >= 55 ? sea : base - 4;
+      }
       if (lake && lane > 9) {
         const beach = rise(max(0, abs(d - lake.center) - 54), 15);
         height += (lake.level - height) * beach;
@@ -286,7 +303,11 @@ export function makeTerrain(
           // A rebuilt chunk must have the same colors in both directions.
           const grain = (Math.imul(d * 31 + k, 0x9e3779b1) >>> 0) / 4294967296;
           tone *= 0.96 + 0.08 * grain + clamp(lift * 0.7, -0.19, 0.19);
-          if (shore[d] && shore[d - 1] && lane > 16 && lane < 55) {
+          if (
+            shore[d] &&
+            shore[d - 1] &&
+            (character.coastal ? lane > 55 : lane > 16 && lane < 55)
+          ) {
             color = stage === 2 ? 0xa9d2e3 : 0x538da3;
             tone = 1 + 0.04 * sin(d * 1.4);
           }

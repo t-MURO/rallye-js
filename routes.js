@@ -1,3 +1,4 @@
+import { measuredProfile } from "./world-profile.js";
 import { rangeWeight } from "./regions.js";
 // All distances are metres along the road centreline in the horizontal plane.
 // Three.js looks down -Z. Positive yaw turns left and positive offsets go right.
@@ -211,19 +212,28 @@ function profile({ len, biome, variant, seed, character = {} }) {
 
 export function createRoute({
   len,
+  survey,
   biome = 0,
   character,
   variant = character?.variant ?? 0,
   reverse = false,
   seed = character?.seed ?? 987 + biome,
 }) {
-  const { heading, slope, pairs, crests } = profile({
-    len,
-    biome,
-    variant,
-    seed,
-    character,
-  });
+  const {
+    heading,
+    slope,
+    pairs,
+    crests,
+    hairpins: measuredHairpins,
+  } = survey
+    ? measuredProfile(survey)
+    : profile({
+        len,
+        biome,
+        variant,
+        seed,
+        character,
+      });
   const count = Math.ceil(len);
   const step = len / count;
   const xs = new Float64Array(count + 1),
@@ -316,12 +326,14 @@ export function createRoute({
       d += along / max(0.025, 1 + offset * curvature(d));
     }
   }
-  const hairpins = pairs
-    .flatMap(({ start, length, gap }) => [
-      source(start + length / 2),
-      source(start + 1.5 * length + gap),
-    ])
-    .sort((a, b) => a - b);
+  const hairpins = measuredHairpins
+    ? measuredHairpins.map(source).sort((a, b) => a - b)
+    : pairs
+        .flatMap(({ start, length, gap }) => [
+          source(start + length / 2),
+          source(start + 1.5 * length + gap),
+        ])
+        .sort((a, b) => a - b);
   // At distance r along a normal, another centreline sample Q starts
   // owning the terrain when |r N - Q|² = r², or r = |Q|² / (2 N·Q).
   // This includes both local curvature and the opposing leg of a hairpin.

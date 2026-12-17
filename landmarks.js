@@ -43,14 +43,18 @@ export function stageFeatures(stage, len, character = {}) {
       [274, 498, 92],
     ][stage];
   random();
-  for (let at = 0; at < len; at += 1080) {
-    const shift = at + 2 * Math.floor(random() * (at ? 95 : 14));
-    const [rail, bridge, village] = layout;
-    place("crossing", shift + rail, 16);
-    place("bridge", shift + bridge, 32);
-    place("village", shift + village, stage === 3 ? 60 : 80);
-    if (at + 840 < len && stage !== 1) place("bridge", shift + 746, 28);
-  }
+  if (character.sites) {
+    for (const [type, center, span] of character.sites)
+      place(type, center, span);
+  } else
+    for (let at = 0; at < len; at += 1080) {
+      const shift = at + 2 * Math.floor(random() * (at ? 95 : 14));
+      const [rail, bridge, village] = layout;
+      place("crossing", shift + rail, 16);
+      place("bridge", shift + bridge, 32);
+      place("village", shift + village, stage === 3 ? 60 : 80);
+      if (at + 840 < len && stage !== 1) place("bridge", shift + 746, 28);
+    }
   sites.sort((a, b) => a.start - b.start);
   const siteAt = (d) => sites.find((s) => d >= s.start && d < s.end);
   const width = character.width ?? 4.35;

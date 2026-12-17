@@ -1,6 +1,6 @@
 # Rallye JS
 
-Drive 15 rally cars from 1975 to 2004 across 10 countries. Each of the 30 original stages runs in both directions, for 60 timed routes and 460.06 km of driving. The stylized cars and handling are inspired by historic rally machines. Displayed specifications are gameplay values.
+Drive 15 rally cars from 1975 to 2004. The 30 original stages and 10 mapped roads run in both directions, for 80 routes and 586.388 km of driving. The stylized cars and handling are inspired by historic rally machines. Displayed specifications are gameplay values.
 
 Build once with `npm ci` and `npm run build`. Open `dist/index.html` in a WebGL 2 browser for offline play. For shared leaderboards, run `npm run serve` and open [Rallye JS](http://127.0.0.1:4173/). The server needs Node with `node:sqlite`. See [hosting, privacy and ghost exchange](design/COMPETITION.md).
 
@@ -23,6 +23,12 @@ Open **Stage setup → Car setup**. Softer springs and damping help the wheels f
 Choose **Apply** to save for the selected car. **Cancel** discards edits, including a pending restore. Daily and weekly challenges use factory settings. **Pause → Wheel telemetry** shows individual tire and brake temperatures, pressure and longitudinal slip. Repeated hard braking can cause fade. Loose surfaces develop grooves as you drive. Recovery keeps heat and the grooves on the road. Restarting resets both. The thermal and suspension values are game estimates. Tires stay rigid.
 
 For a USB wheel exposed by the browser, press a wheel button, then open **Settings → Steering wheel** and pick the device. Match the axes and travel to the live readout. Use opposite halves of one axis for combined pedals. Check that the pedals read zero at rest before starting. Map the handbrake and paddles if available. Experimental vibration uses compatible dual-rumble actuators. Directional force feedback is unavailable.
+
+## Stage explorer
+
+Open **Events → Stage explorer** to try [ten real-world road sections](design/WORLD_STAGES.md), including Whaanga Coast and Mineshaft, or revisit one of the original stages. The road lines and elevation profiles are adapted from map data. Landmarks, road widths and scenery are interpretations. The direction determines which pace notes and personal best are used.
+
+Choose **Reconnaissance** to scout at up to 80 km/h. Pause and choose **Edit pace notes** to add instructions to the next calls, then save to resume. **Shakedown** times the first 800 m and offers a setup adjustment between attempts. Practice runs leave stage records alone. **Three-stage rally** carries wear through three locations with changing weather.
 
 ## Events
 

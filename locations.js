@@ -1,3 +1,4 @@
+import { worldStage } from "./world-profile.js";
 import { regions } from "./regions.js";
 import { createRoute } from "./routes.js";
 
@@ -173,7 +174,10 @@ export function stageChoices(index) {
   return [[name, km], ...alternatives[index]];
 }
 
+export const worldStages = stages.map((base, index) => worldStage(index, base));
+
 export function stageInfo(index, variant = 0, reverse = false) {
+  if (variant === 3) return worldStage(index, stages[index], reverse);
   const [country, , surface, , grip, road, grass, leaf, haze, sky] =
     stages[index];
   const [name, km] = stageChoices(index)[variant];

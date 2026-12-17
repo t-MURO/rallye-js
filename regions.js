@@ -106,7 +106,8 @@ export const regions = {
 export function isConcrete(character, d) {
   return (
     character.country === "Germany" &&
-    (character.variant === 1 ||
+    (character.concrete ||
+      character.variant === 1 ||
       (character.variant === 2 && Math.floor(d / 780) % 3 === 1))
   );
 }
@@ -115,7 +116,8 @@ export function isConcrete(character, d) {
 // The road surface still has a crisp joint where the asphalt ends.
 export function rangeWeight(character, d) {
   if (character.country !== "Germany") return 0;
-  if (character.variant !== 2) return Number(character.variant === 1);
+  if (character.variant !== 2)
+    return Number(character.concrete || character.variant === 1);
   function ease(t) {
     t = Math.min(1, Math.max(0, t));
     return t * t * (3 - 2 * t);

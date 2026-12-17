@@ -33,7 +33,10 @@ export function roadProfile({
       heading: (d) => route.yaw(toRace(d)),
       len,
       features,
-      character,
+      character:
+        character?.coastal && reverse
+          ? { ...character, seaLevel: character.seaLevel - y(0) }
+          : character,
     },
     randomStream(seed),
   );

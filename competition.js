@@ -1,5 +1,5 @@
 import { cars } from "./garage.js";
-import { stages, stageChoices, stageInfo } from "./locations.js";
+import { stages, stageChoices, stageInfo, worldStages } from "./locations.js";
 
 const day = 86_400_000;
 const climates = ["Clear", "Rain", "Snow", "Fog", "Dynamic"];
@@ -56,7 +56,7 @@ export function validSetup(setup) {
     Number.isInteger(stage) &&
     !!stages[stage] &&
     Number.isInteger(variant) &&
-    !!stageChoices(stage)[variant] &&
+    (variant === 3 ? !!worldStages[stage] : !!stageChoices(stage)[variant]) &&
     typeof reverse === "boolean" &&
     Number.isInteger(vehicle) &&
     !!cars[vehicle] &&

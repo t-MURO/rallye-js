@@ -1,3 +1,4 @@
+import { stageInfo } from "./locations.js";
 import {
   graphicsPicker,
   pixelRatio,
@@ -89,7 +90,9 @@ let conditions = "Clear",
 let landing = 0,
   impact = 0;
 const body = { damageEnabled: false, manual: false, tires: "Auto" };
-let season,
+let outing,
+  finishAt,
+  season,
   opponent,
   eventId = "open",
   previousSelection,
@@ -154,8 +157,10 @@ async function loadStage(index, variant = 0, reverse = false) {
   $("menu").inert = true;
   loading.hidden = false;
   loading.classList.remove("ready");
-  $("loadStage").textContent =
-    stages[(index + stages.length) % stages.length][0];
+  $("loadStage").textContent = stageInfo(
+    (index + stages.length) % stages.length,
+    variant,
+  ).country;
   $("loadPhase").textContent = "Loading stage";
   await nextPaint();
   changeStage(index, variant, reverse);
@@ -185,7 +190,7 @@ function applyConditions() {
 function sampleConditions(distance) {
   if (conditions === "Dynamic") weather.sample(distance);
   course.weather = weather.current ?? conditions;
-  course.grip = stages[stage][4] * weather.grip;
+  course.grip = course.baseGrip * weather.grip;
   course.wetness = weather.wetness;
   course.snowfall = weather.snow ?? Number(conditions === "Snow");
 }
@@ -237,6 +242,7 @@ function changeStage(i, variant, reverse) {
     for (const resource of resources) resource.dispose();
   }
   course = makeStage(stage, variant, reverse);
+  course.baseGrip = course.grip;
   weather = createWeather(course, course.biome);
   applyGraphics(course);
   notes = createNotes(course, radio);
@@ -245,7 +251,7 @@ function changeStage(i, variant, reverse) {
   $("country").textContent = country.toUpperCase();
   $("track").textContent = track + (course.reverse ? " · Reverse" : "");
   $("track").title = "Choose a stage and direction";
-  $("flag").innerHTML = flag(stage);
+  $("flag").innerHTML = flag(course.character.flag);
   $("countryCount").textContent =
     String(stage + 1).padStart(2, "0") + " / " + stages.length;
   $("stats").innerHTML =
@@ -491,6 +497,7 @@ async function prepareEvent(setup) {
 async function enterEvent(setup, ghost, activeSeason) {
   if (!loading.hidden) return;
   previousSelection ??= selection();
+  outing = setup.outing;
   season = activeSeason;
   opponent = ghost;
   eventId = setup.event ?? "open";
@@ -500,6 +507,7 @@ async function enterEvent(setup, ghost, activeSeason) {
   start();
 }
 function raceCaption() {
+  if (outing) return outing.caption;
   if (season)
     return `SS ${season.index + 1}/${season.rounds.length} · Target ${format(season.target)}`;
   if (rally) return `SS ${stage + 1}/${stages.length} · ${stages[stage][0]}`;
@@ -516,16 +524,24 @@ function start() {
   discardReplay();
   weather.reset();
   sampleConditions(0);
+  finishAt = outing?.finishAt ?? course.len;
   body.tune = readTune(vehicle, eventId);
   reset(0);
   beginWear(
     body,
-    season?.wear,
-    !!season || eventId !== "open" || (!rally && body.damageEnabled),
+    season?.wear ?? outing?.wear,
+    !!outing?.series ||
+      !!season ||
+      eventId !== "open" ||
+      (!rally && body.damageEnabled),
   );
   if (rally) body.damage = startingDamage;
   finishedRun = undefined;
-  const scope = eventId === "open" ? "" : "-" + eventId;
+  const scope = outing?.practice
+    ? "-practice-" + finishAt
+    : eventId === "open"
+      ? ""
+      : "-" + eventId;
   replay = createReplay(
     course,
     car,
@@ -538,8 +554,8 @@ function start() {
   clock = createTiming(
     stage,
     vehicle,
-    course.len,
-    window,
+    finishAt,
+    outing?.practice ? null : window,
     "v3-" + replay.signature + scope,
   );
   replay.record(0, body);
@@ -561,7 +577,7 @@ function start() {
 function home() {
   discardReplay();
   const saved = previousSelection;
-  season = opponent = previousSelection = finishedRun = undefined;
+  outing = season = opponent = previousSelection = finishedRun = undefined;
   eventId = "open";
   beginWear(body, null, false);
   rally = undefined;
@@ -620,6 +636,18 @@ function pause() {
       wheelReport(body),
     [
       ["Resume", run],
+      ...(outing?.recce
+        ? [
+            [
+              "Edit pace notes",
+              () =>
+                events.editNotes(course, body.d, () => {
+                  notes = createNotes(course, radio);
+                  run();
+                }),
+            ],
+          ]
+        : []),
       ["Restart stage", start],
       [
         season
@@ -666,8 +694,9 @@ function finish() {
   audio.stop();
   keys = {};
   notes.cancel();
-  replay.finish(clock.best === clock.elapsed);
-  if (season)
+  replay.finish(!outing?.practice && clock.best === clock.elapsed);
+  if (outing) outing.finish(clock.elapsed, snapshotWear(body));
+  else if (season)
     season.finish(clock.elapsed, clock.penalties, snapshotWear(body), {
       sectors: clock.sectors,
       targets: splitTargets,
@@ -727,6 +756,7 @@ function results() {
   showResults();
 }
 function showResults() {
+  if (outing) return outing.results();
   if (season) return events.careerResults(season);
   const options = [];
   if (!rally)
@@ -776,6 +806,7 @@ function physics(dt) {
   if (conditions === "Dynamic") sampleConditions(body.d);
   const falling = body.airborne ? Math.max(0, -body.heave) : 0;
   if (stepVehicle(body, course, car, vehicle, inputs, dt)) recover();
+  if (outing?.recce) body.v = Math.min(body.v, 80 / 3.6);
   inputs.shift = 0;
   if (!body.airborne) landing = Math.max(landing, Math.min(1, falling / 6));
   impact = Math.max(impact, body.impact || 0);
@@ -818,7 +849,7 @@ function loop(now) {
   inputs.axis = padKeys.axis;
   inputs.brake = padKeys.brake;
   inputs.throttle = padKeys.throttle;
-  while (dt > 0 && body.d < course.len) {
+  while (dt > 0 && body.d < finishAt) {
     const step = Math.min(0.01, dt);
     physics(step);
     dt -= step;
@@ -867,7 +898,7 @@ function loop(now) {
   }
   $("time").textContent = format(clock.elapsed);
   $("progress").firstChild.style.width =
-    T.MathUtils.clamp((100 * d) / course.len, 0, 100) + "%";
+    T.MathUtils.clamp((100 * d) / finishAt, 0, 100) + "%";
   shifter.update(body, drivetrains[vehicle]);
   const forward = v * Math.cos(body.angle + slip - course.yaw(d));
   if (forward < -2 && !clock.waiting) {
@@ -887,7 +918,7 @@ function loop(now) {
   if ($("noteQueue").textContent !== queued)
     $("noteQueue").textContent = queued;
   render(elapsed);
-  if (d >= course.len) finish();
+  if (d >= finishAt) finish();
   else frame = requestAnimationFrame(loop);
 }
 $("settings").onclick = () => {

@@ -65,6 +65,27 @@ function colorAt(flag, x, y) {
           : white;
     case 8:
       return x < 1 / 3 ? green : x < 2 / 3 ? white : red;
+    case 10:
+    case 11: {
+      if (x < 0.5 && y > 0.5) {
+        const u = Math.abs(x - 0.25),
+          v = Math.abs(y - 0.75);
+        if (u < 0.036 || v < 0.04) return red;
+        if (u < 0.057 || v < 0.07 || Math.abs(u - v) < 0.036) return white;
+      }
+      if (flag === 11 && Math.hypot((x - 0.25) * 1.45, y - 0.24) < 0.115)
+        return white;
+      const r = Math.min(
+        Math.hypot(x - 0.73, y - 0.2),
+        Math.hypot(x - 0.73, y - 0.79),
+        Math.hypot(x - 0.59, y - 0.54),
+        Math.hypot(x - 0.86, y - 0.61),
+      );
+      if (flag === 10 && r < 0.052) return red;
+      if (r < 0.074 || (flag === 11 && Math.hypot(x - 0.804, y - 0.43) < 0.041))
+        return white;
+      return 0x082b6f;
+    }
     case 9:
       return y < 1 / 3 ? gold : y < 2 / 3 ? red : 0x1b1716;
   }
@@ -103,6 +124,8 @@ const patterns = {
   7: pattern(7, 20, 12),
   8: pattern(8, 6, 1),
   9: pattern(9, 6, 3),
+  10: pattern(10, 26, 18),
+  11: pattern(11, 26, 18),
 };
 
 // Shared by the menu and the crowd. Rectangles use a top-left origin and
