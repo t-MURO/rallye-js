@@ -1,0 +1,44 @@
+.itineraryFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.itineraryFields label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  background: none;
+  color: #b6cadd;
+  font-size: 13px;
+  margin: 0;
+  padding: 0;
+}
+.itineraryFields select {
+  width: 100%;
+  font-size: 15px;
+  color: white;
+  padding: 8px;
+}
+.itineraryStops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.eventPanel .itineraryStops button {
+  padding: 9px;
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  background: #21394e;
+  font-size: 14px;
+}
+.eventPanel .itineraryStops button[aria-pressed="true"] {
+  border-color: #ff714d;
+  background: #603027;
+}
+@media (max-width: 500px) {
+  .itineraryFields {
+    grid-template-columns: 1fr;
+  }
+}

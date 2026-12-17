@@ -1,3 +1,5 @@
+import { createItinerary } from "./itinerary.js";
+import { createLobbyUI } from "./lobby-ui.js";
 import { createRoadEvents } from "./world-rally.js";
 import { challenge, describeRace } from "./competition.js";
 import { cars } from "./garage.js";
@@ -29,8 +31,23 @@ function challengeCard(race) {
 export function createEvents({ dialog, select, launch, quick, home, watch }) {
   const { show, back } = createPanels(dialog);
   const career = createCareerUI({ show, select, launch, hub, home, watch });
-  const explorer = createRoadEvents({ show, select, launch, hub, home, watch });
   const races = createBoards({ show, launch });
+  const explorer = createRoadEvents({
+    show,
+    select,
+    launch,
+    hub,
+    home,
+    watch,
+    board: races.board,
+  });
+  const lobby = createLobbyUI({ show, select, launch, hub, home, watch });
+  const builder = createItinerary({
+    show,
+    select,
+    hub,
+    startSeries: explorer.startSeries,
+  });
   function close() {
     document.getElementById("modal").close();
   }
@@ -70,6 +87,8 @@ export function createEvents({ dialog, select, launch, quick, home, watch }) {
        <button id="stageScores">Leaderboard <span>${open.country} · ${open.route}</span></button>
        ${hasDriverKey() ? '<button id="myTimes">My posted times</button>' : ""}
        <button id="explorerEvent">Stage explorer <span>World routes · Recce · Shakedown</span></button>
+       <button id="lobbyEvent">Live lobby</button>
+       <button id="builderEvent">Rally builder</button>
        <button id="importRace">Load ghost file</button>
        <input hidden type="file" accept=".json,application/json" data-import>
     </div>${statusLine}`,
@@ -88,6 +107,8 @@ export function createEvents({ dialog, select, launch, quick, home, watch }) {
         active.complete ? () => career.brief() : career.setup,
       );
     bind("explorerEvent", explorer.open);
+    bind("lobbyEvent", lobby.open);
+    bind("builderEvent", builder);
     bind("quickEvent", quick);
     bind("dailyEvent", () => races.challengePage(day, hub));
     bind("weeklyEvent", () => races.challengePage(week, hub));
@@ -100,7 +121,8 @@ export function createEvents({ dialog, select, launch, quick, home, watch }) {
     hub,
     back,
     editNotes: explorer.edit,
-    careerResults: career.results,
+    careerResults: (session) =>
+      session.lobby ? lobby.results(session) : career.results(session),
     board: races.board,
   };
 }

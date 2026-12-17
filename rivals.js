@@ -15,6 +15,19 @@ const benchmarks = [
   [239.8, 238.9, 327.4, 330.1, 756.7, 757.4],
   [214, 213.4, 251.4, 252.9, 743.4, 743.4],
 ];
+// Single-car reference runs for the mapped roads in dynamic weather.
+const worldBenchmarks = [
+  [258.85, 260.03],
+  [548.84, 548.16],
+  [445.33, 445.69],
+  [244.39, 245.55],
+  [326.12, 323.72],
+  [220.52, 221.07],
+  [195.7, 194.19],
+  [288.73, 288.81],
+  [299.15, 294.22],
+  [364.6, 364.4],
+];
 const carPace = [
   1.004, 1, 1.001, 0.997, 1.014, 1.016, 1, 1.004, 0.998, 0.999, 1.001, 1.008,
   0.999, 0.998, 0.996,
@@ -110,7 +123,10 @@ export function simulateRivals(season, index, difficulty, seed) {
   const { stage, variant, reverse, conditions, daylight } =
     season.rounds[index];
   const { surface, km } = stageInfo(stage, variant);
-  const reference = benchmarks[stage][variant * 2 + Number(reverse)];
+  const reference =
+    variant === 3
+      ? worldBenchmarks[stage][Number(reverse)]
+      : benchmarks[stage][variant * 2 + Number(reverse)];
   const pace =
     reference * speed[difficulty] * weather[conditions] * visibility[daylight];
   const random = generator(seed ^ Math.imul(index + 1, 0x9e3779b9));

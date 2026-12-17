@@ -362,3 +362,17 @@ dialog:has(.gallery) > button:hover {
     padding: 0 7px;
   }
 }
+.filters #inspectCar {
+  color: #ffcebb;
+  border-color: #ff856e99;
+  background: #fa482718;
+}
+.filters #inspectCar:hover {
+  background: #ff492d;
+  color: #fff;
+}
+@media (min-width: 981px) and (max-width: 1070px) {
+  .filters button {
+    padding-inline: 10px;
+  }
+}

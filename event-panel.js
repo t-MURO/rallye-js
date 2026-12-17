@@ -1,3 +1,4 @@
+import { stageInfo } from "./locations.js";
 import { describeRace } from "./competition.js";
 import { previewImage, flag } from "./gallery.js";
 import { format } from "./timing.js";
@@ -24,10 +25,15 @@ export const statusLine =
 export const seasonName = (cup) => cup.name + " · " + cup.era;
 export function raceStrip(setup, heading = "Stage") {
   const { country, route, distance, car, weather } = describeRace(setup);
+  const region = stageInfo(setup.stage, setup.variant).character.flag;
+  const image =
+    setup.variant === 3
+      ? previewImage("vehicle", setup.vehicle)
+      : previewImage("country", setup.stage);
   return `<div class="raceStrip">
-    <img alt="" src="${previewImage("country", setup.stage)}">
+    <img alt="" src="${image}">
     <div><small>${heading} · ${distance}</small>
-    <b>${flag(setup.stage)} ${country} <i>/</i> ${route}</b><span>${car} · ${weather}</span></div>
+    <b>${flag(region)} ${country} <i>/</i> ${route}</b><span>${car} · ${weather}</span></div>
   </div>`;
 }
 

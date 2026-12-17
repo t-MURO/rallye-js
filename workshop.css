@@ -1,0 +1,300 @@
+#workshop {
+  position: fixed;
+  inset: 0;
+  z-index: 16;
+  --accent: #ff5939;
+  color: #fff;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  background:
+    linear-gradient(
+      180deg,
+      #0710199c,
+      transparent 28%,
+      transparent 72%,
+      #06101888
+    ),
+    radial-gradient(ellipse at 50% 50%, transparent 48%, #07111d66);
+}
+#workshop.orbiting {
+  cursor: grabbing;
+}
+.wsTitle,
+.wsEngine,
+.wsHint {
+  pointer-events: none;
+}
+.wsTitle h2,
+.wsEngine b {
+  text-shadow:
+    0 2px 6px #07111c,
+    0 0 15px #07111c99;
+}
+.wsTitle {
+  position: absolute;
+  left: 5vw;
+  top: 6vh;
+  text-shadow: 0 2px 12px #080f17aa;
+}
+.wsKicker,
+.wsSpec,
+.wsHint,
+.wsPanel,
+.wsPanel button,
+.wsZoom,
+.wsZoom button,
+.wsClose {
+  display: flex;
+  align-items: center;
+}
+.wsKicker,
+.wsEngine > div {
+  color: #ced9e1;
+  gap: 0.8em;
+  font-size: clamp(11px, 1vw, 15px);
+  letter-spacing: 0.15em;
+  font-weight: 700;
+}
+.wsKicker span {
+  color: #8e9da9;
+}
+.wsKicker i {
+  width: 2em;
+  height: 0.24em;
+  background: var(--accent);
+  transform: skew(-20deg);
+}
+.wsTitle h2 {
+  transform-origin: left center;
+  font-size: clamp(31px, min(5.25vw, 7.2vh), 83px);
+  text-transform: uppercase;
+  letter-spacing: -0.03em;
+  line-height: 1.06;
+  margin: 0.14em 0 0.22em;
+  max-width: 76vw;
+}
+.wsSpec,
+.wsHint {
+  gap: 0.7em;
+  color: #dce7ee;
+  font-size: clamp(13px, 1.2vw, 18px);
+}
+.wsSpec i,
+.wsHint i {
+  display: block;
+  width: 3px;
+  height: 3px;
+  border-radius: 4px;
+  background: #a5b4c3;
+}
+.wsClose,
+.wsZoom,
+.wsPanel {
+  border: 1px solid #ffffff3b;
+  background: #0a1421c9;
+  backdrop-filter: blur(16px);
+  box-shadow: 0 4px 16px #080f1833;
+}
+.wsClose,
+.wsZoom button {
+  width: 46px;
+  height: 46px;
+  justify-content: center;
+}
+.wsClose {
+  position: absolute;
+  right: 5vw;
+  top: 5vh;
+  border-radius: 50%;
+}
+.wsZoom {
+  position: absolute;
+  right: 5vw;
+  top: 50%;
+  transform: translateY(-50%);
+  flex-direction: column;
+  border-radius: 25px;
+  overflow: hidden;
+}
+.wsZoom button + button {
+  border-top: 1px solid #ffffff26;
+}
+.wsEngine {
+  position: absolute;
+  right: 5vw;
+  top: 18vh;
+  text-align: right;
+  text-shadow: 0 2px 8px #081120;
+}
+.wsEngine > div {
+  text-transform: uppercase;
+}
+.wsEngine b {
+  font-size: clamp(19px, 2.4vw, 36px);
+  text-transform: uppercase;
+}
+.wsDock {
+  position: absolute;
+  bottom: max(4vh, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  max-width: 96vw;
+}
+.wsPanel {
+  padding: 5px;
+  border-radius: 12px;
+  gap: 3px;
+  white-space: nowrap;
+  justify-content: center;
+}
+.wsPanel button {
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: clamp(86px, 9vw, 136px);
+  height: clamp(57px, 8vh, 80px);
+  font-size: clamp(13px, 1vw, 17px);
+  font-weight: 700;
+  border-radius: 7px;
+}
+.wsPanel button[aria-pressed="true"] {
+  background: var(--accent);
+  color: white;
+}
+.wsPanel button[aria-pressed="true"]:hover {
+  background: #ff714f;
+}
+#workshop button:focus-visible {
+  outline: 2px solid #ffc8a4;
+  outline-offset: 3px;
+}
+.wsHint {
+  justify-content: center;
+  color: #c0cfde;
+  margin-top: 1.55vh;
+  font-size: clamp(12px, 1vw, 15px);
+}
+@media (max-width: 620px) {
+  .wsTitle {
+    top: 5vh;
+  }
+  .wsTitle h2 {
+    font-size: clamp(25px, 7.2vw, 42px);
+  }
+  .wsKicker {
+    font-size: 10px;
+  }
+  .wsSpec {
+    font-size: 13px;
+  }
+  .wsClose,
+  .wsZoom button {
+    width: 38px;
+    height: 38px;
+  }
+  .wsPanel button {
+    width: 17.5vw;
+    font-size: clamp(10px, 2.6vw, 14px);
+    height: 58px;
+  }
+  .wsPanel svg {
+    width: 21px;
+    height: 21px;
+  }
+  .wsEngine {
+    left: 5vw;
+    right: auto;
+    top: 22%;
+    text-align: left;
+  }
+  .wsEngine > div {
+    font-size: 10px;
+  }
+  .wsZoom {
+    right: 4vw;
+    top: auto;
+    bottom: 19%;
+    transform: none;
+    flex-direction: row;
+  }
+  .wsZoom button + button {
+    border-top: 0;
+    border-left: 1px solid #ffffff26;
+  }
+}
+@media (max-height: 550px) {
+  .wsTitle {
+    top: 4.5vh;
+    left: 4vw;
+  }
+  .wsTitle h2 {
+    font-size: clamp(23px, 6.6vh, 36px);
+  }
+  .wsClose {
+    top: 4vh;
+    right: 4vw;
+  }
+  .wsKicker {
+    font-size: 10px;
+  }
+  .wsSpec {
+    font-size: 12px;
+  }
+  .wsDock {
+    bottom: 3vh;
+  }
+  .wsPanel button {
+    font-size: 12px;
+    height: 45px;
+    gap: 2px;
+    width: clamp(70px, 13vw, 96px);
+  }
+  .wsPanel svg {
+    width: 18px;
+    height: 18px;
+  }
+  .wsHint {
+    display: none;
+  }
+  .wsZoom {
+    top: 49%;
+    right: 3.3vw;
+    bottom: auto;
+    flex-direction: column;
+    transform: translateY(-50%);
+  }
+  .wsClose,
+  .wsZoom button {
+    width: 36px;
+    height: 36px;
+  }
+  .wsEngine {
+    top: 5.7vh;
+    right: 12vw;
+    left: auto;
+    text-align: right;
+  }
+  .wsEngine > div {
+    font-size: 10px;
+  }
+  .wsEngine b {
+    font-size: 17px;
+  }
+}
+
+@media (max-height: 550px) and (max-width: 740px) {
+  .wsTitle:has(~ .wsEngine:not([hidden])) :is(h2, .wsSpec) {
+    display: none;
+  }
+  .wsEngine {
+    top: calc(4.5vh + 18px);
+    left: 4vw;
+    right: auto;
+    text-align: left;
+  }
+  .wsEngine > div {
+    display: none;
+  }
+}

@@ -31,7 +31,13 @@
     "hosted": "node hosted-smoke.mjs",
     "backup": "node backup-smoke.mjs",
     "hud": "node hud-smoke.mjs",
-    "bench:views": "node view-bench.mjs"
+    "bench:views": "node view-bench.mjs",
+    "explorer": "node explorer-smoke.mjs",
+    "broadcast": "node broadcast-smoke.mjs",
+    "tuning": "node tuning-smoke.mjs",
+    "graphics": "node graphics-smoke.mjs",
+    "lobby": "node lobby-smoke.mjs",
+    "workshop": "node workshop-smoke.mjs"
   },
   "keywords": [],
   "author": "",

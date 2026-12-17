@@ -1,0 +1,127 @@
+.lobbyForm,
+.lobbyJoin {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: end;
+  margin-top: 12px;
+}
+.lobbyPanel .lobbyJoin {
+  border-top: 1px solid #ffffff20;
+  padding-top: 14px;
+}
+.lobbyPanel label {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  background: none;
+  color: #b9c9d8;
+  font-size: 14px;
+}
+.lobbyPanel input,
+.lobbyPanel select {
+  background: #112235;
+  color: white;
+  border: 1px solid #ffffff44;
+  width: 100%;
+  min-width: 0;
+  border-radius: 5px;
+  padding: 10px;
+  height: 44px;
+  margin: 0;
+  font:
+    700 16px Barlow,
+    sans-serif;
+}
+.lobbyPanel #lobbyJoin {
+  height: 44px;
+}
+.lobbyPanel #lobbyCode {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.lobbyCode,
+.lobbyEntry {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px;
+}
+.lobbyCode {
+  background: #0b1525;
+  border-radius: 6px;
+  margin-bottom: 12px;
+}
+.lobbyCode strong {
+  font: 800 30px "Barlow Condensed";
+  letter-spacing: 0.13em;
+  color: #ffca87;
+}
+.lobbyCode span {
+  margin-left: auto;
+}
+.lobbyRows {
+  margin-top: 12px;
+}
+.lobbyEntry {
+  border-bottom: 1px solid #ffffff18;
+  font-size: 15px;
+}
+.lobbyEntry div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lobbyEntry span {
+  display: block;
+  font-size: 13px;
+  margin-top: 3px;
+}
+.lobbyEntry progress {
+  accent-color: #aec6e0;
+  width: 22%;
+  height: 9px;
+}
+.lobbyEntry.lobbyMine {
+  background: #ff492812;
+  border-left: 3px solid #ff4928;
+}
+.lobbyEntry.lobbyMine progress {
+  accent-color: #ff4928;
+}
+.lobbyPanel .eventActions button:disabled {
+  cursor: default;
+}
+.lobbyPanel .eventActions button[hidden] {
+  display: none;
+}
+@media (max-width: 480px) {
+  .lobbyForm {
+    grid-template-columns: 1fr;
+  }
+  .lobbyEntry,
+  .lobbyCode {
+    padding: 9px 6px;
+    gap: 8px;
+    font-size: 13px;
+  }
+  .lobbyEntry progress {
+    width: 14%;
+  }
+  .lobbyCode strong {
+    font-size: 23px;
+  }
+}
+.eventPanel.lobbyPanel .eventActions button[aria-pressed="true"] {
+  flex: 0 1 auto;
+  background: #263647;
+}
+.eventPanel.lobbyPanel
+  .eventActions
+  button[aria-pressed="true"]
+  + button:not([hidden]):enabled {
+  background: #f94427;
+  flex: 1;
+}

@@ -129,6 +129,18 @@ try {
       .locator("#modal")
       .evaluate((m) => m.scrollWidth <= m.clientWidth + 1),
   );
+  await page.selectOption("#worldMode", "0");
+  await button("Leaderboard");
+  assert.match(await page.innerText(".raceStrip"), /New Zealand/);
+  await button("Back");
+  await button("Start session");
+  await drive(false);
+  await page.click("#skip");
+  await button("Leaderboard & ghost");
+  await button("Post time");
+  await page.fill("#driverAlias", "Road Scout");
+  await button("Post time");
+  await page.waitForSelector(".onlineTimes .isPlayer");
   assert.deepEqual(errors, []);
   console.log(
     "Passed world previews, recce edits, short test, tuning and carry-over rally",

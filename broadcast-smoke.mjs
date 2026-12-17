@@ -1,0 +1,136 @@
+import { chromium } from "playwright";
+import { createServer } from "vite";
+import { driveLine } from "./test-driver.mjs";
+import { resolve } from "node:path";
+import assert from "node:assert/strict";
+process.env.RALLYE_DATABASE = ":memory:";
+const server = await createServer({
+  server: { host: "127.0.0.1", port: 0, hmr: false, watch: null },
+  logLevel: "error",
+});
+await server.listen();
+const browser = await chromium.launch({
+  channel: "chrome",
+  args: ["--enable-unsafe-swiftshader"],
+});
+try {
+  const page = await browser.newPage({ viewport: { width: 980, height: 630 } });
+  const errors = [];
+  page.on("pageerror", (err) => {
+    errors.push(err.message);
+    console.log(err.message.slice(0, 200));
+  });
+  page.on("console", (m) => {
+    if (m.type() === "error") errors.push(m.text().slice(0, 280));
+  });
+  await page.route("**/main.js*", async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({
+      response,
+      body:
+        (await response.text()) +
+        "\n" +
+        driveLine.toString() +
+        `
+ window.recce={
+  get state(){return state},
+  get name(){return course.country},
+  drive(early){
+   cancelAnimationFrame(frame); clock.advance(3);
+   let max=0,stuck=0;
+   for(let i=0;i<finishAt*60 && body.d<finishAt;i++){
+    const prev=body.d;
+    driveLine(course,body,inputs);
+    physics(.01);
+    max=Math.max(max,Math.abs(body.v)*3.6);
+    if(i%300===0)course.update(body.d,clock.elapsed);
+    if(early && body.d>375)break;
+    stuck=body.d-prev<.001?stuck+1:0;
+    if(stuck>120){recover();stuck=0}
+   }
+   if(!early && body.d<finishAt)throw Error('Failed to finish '+body.d);
+   const report={max,d:body.d,weather:conditions,wear:body.wear?.tires};
+   if(early)pause();else finish();
+   return report;
+  }
+ };`,
+    });
+  });
+  const shot = async (label) => {
+    if (process.env.SHOTS)
+      await page.screenshot({
+        path: resolve(process.env.SHOTS, label + ".jpg"),
+      });
+  };
+  const button = (name) =>
+    page.getByRole("button", { name, exact: true }).click();
+  const drive = async (early) => {
+    await page.waitForFunction(() => window.recce?.state === "race");
+    return page.evaluate((early) => recce.drive(early), early);
+  };
+  await page.goto(server.resolvedUrls.local[0]);
+  await page.waitForSelector("#menu:not([inert]) #start:enabled");
+  await page.click("#championship");
+  await page.click("#builderEvent");
+  await page.selectOption('[data-option="preset"]', "1");
+  assert.equal(await page.locator("[data-stop]").count(), 6);
+  assert.equal(await page.inputValue('[data-option="car"]'), "1");
+  await page.selectOption('[data-option="preset"]', "2");
+  assert.equal(await page.inputValue('[data-option="car"]'), "0");
+  await page.selectOption('[data-option="preset"]', "0");
+  await page.click("#appendStage");
+  assert.equal(await page.locator("[data-stop]").count(), 4);
+  await page.click("#removeStage");
+  await page.click("#removeStage");
+  assert.equal(await page.locator("[data-stop]").count(), 2);
+  await page.selectOption('[data-option="reverse"]', "1");
+  await shot("rally-builder");
+  await button("Start rally");
+  const reports = [await drive(false)];
+  await page.click("#tvHold");
+  await page.selectOption("#tvCamera", "Helicopter");
+  await page.fill("#tvSeek", "32.25");
+  await page.waitForFunction(
+    () => document.querySelector("#tvTime").value === "00:32.250",
+  );
+  await shot("helicopter");
+  await page.selectOption("#tvCamera", "Roadside");
+  await page.selectOption("#tvSpeed", ".25");
+  await page.click("#tvHold");
+  await page.waitForFunction(
+    () => Number(document.querySelector("#tvSeek").value) > 32.35,
+  );
+  await page.click("#photoMode");
+  await page.mouse.move(350, 240);
+  await page.mouse.down();
+  await page.mouse.move(510, 290, { steps: 5 });
+  await page.mouse.up();
+  await shot("photo-mode");
+  const [file] = await Promise.all([
+    page.waitForEvent("download"),
+    page.click("#photoSave"),
+  ]);
+  assert.match(file.suggestedFilename(), /Rallye-JS-.*png/);
+  const bytes = await (
+    await import("node:fs/promises")
+  ).readFile(await file.path());
+  assert.ok(bytes.length > 10000);
+  await page.click("#skip");
+  await page.click(".analysisReport summary");
+  assert.equal(await page.locator(".analysisReport tbody tr").count(), 4);
+  await shot("telemetry");
+  await button("Continue");
+  reports.push(await drive(false));
+  await page.click("#skip");
+  await page.click(".tourStandings summary");
+  assert.equal(await page.locator(".tourStandings li").count(), 8);
+  await shot("classification");
+  assert.deepEqual(errors, []);
+  console.log(
+    "Passed custom championship, classic calendars, photo, timeline, telemetry and rivals",
+    reports,
+  );
+} finally {
+  await browser.close();
+  await server.close();
+}

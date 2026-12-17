@@ -1,0 +1,146 @@
+#cinema:not([hidden]):has(.broadcast) {
+  touch-action: none;
+  padding: 3%;
+  align-items: start;
+}
+#cinema > div:first-child {
+  background: #0b1528dc;
+  padding: 8px 14px;
+  border-radius: 4px;
+  font-size: 16px;
+}
+#cinema #film {
+  display: none;
+}
+.broadcast {
+  position: absolute;
+  inset: auto 3% 3%;
+  padding: 14px 18px;
+  background: #0b1528e8;
+  letter-spacing: 0;
+  border-radius: 8px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  align-items: center;
+  font:
+    700 15px Barlow,
+    sans-serif;
+}
+.tvTools,
+.tvTimeline,
+.tvHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.tvHeader {
+  flex-direction: column;
+  align-items: start;
+  gap: 2px;
+}
+.tvHeader b {
+  font: 800 21px "Barlow Condensed";
+  text-transform: uppercase;
+}
+.tvHeader span,
+.broadcast p {
+  color: #c3d6e5;
+  font-size: 13px;
+  margin: 0;
+}
+.broadcast :is(button, select) {
+  border: 1px solid #fff3;
+  background: #20374c;
+  border-radius: 5px;
+  font: inherit;
+  color: white;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+.broadcast button:hover {
+  background: #354a60;
+}
+.broadcast #photoSave {
+  background: #f24429;
+}
+.tvTimeline,
+.broadcast p {
+  grid-column: 1 / -1;
+}
+.tvTimeline {
+  font-variant-numeric: tabular-nums;
+}
+.tvTimeline input {
+  flex: 1;
+  min-width: 50px;
+  height: 20px;
+}
+@media (max-width: 740px) {
+  .broadcast {
+    grid-template-columns: 1fr;
+    font-size: 13px;
+    gap: 8px;
+    padding: 10px;
+  }
+  .tvHeader {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .tvHeader b {
+    font-size: 16px;
+  }
+  .broadcast :is(button, select) {
+    padding: 6px;
+  }
+  .tvTools {
+    gap: 4px;
+  }
+}
+.analysisReport {
+  padding: 10px 0;
+  border-block: 1px solid #ffffff24;
+  font-variant-numeric: tabular-nums;
+}
+.analysisReport summary {
+  color: white;
+  font-size: 16px;
+  font-weight: 700;
+}
+.analysisReport svg {
+  display: block;
+  height: auto;
+  width: 100%;
+  margin-top: 10px;
+  background: repeating-linear-gradient(#20374c 0 1px, #0b1528 1px 24px);
+}
+.analysisReport table {
+  width: 100%;
+  text-align: right;
+  margin: 10px 0;
+}
+.analysisReport th:first-child {
+  text-align: left;
+}
+.analysisReport td,
+.analysisReport th {
+  padding: 3px;
+}
+.tourStandings summary {
+  background: #ffffff12;
+  padding: 10px;
+  font-weight: 700;
+  color: white;
+  border-radius: 4px;
+}
+#cameraHelp label {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 12px;
+  gap: 8px;
+}
+#cameraHelp input {
+  width: 98px;
+}

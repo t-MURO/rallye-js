@@ -1,3 +1,6 @@
+import { openWorkshop } from "./workshop.js";
+import { createBroadcast, introCamera } from "./broadcast.js";
+import { analysisReport } from "./telemetry.js";
 import { stageInfo } from "./locations.js";
 import {
   graphicsPicker,
@@ -78,7 +81,8 @@ let keys = {},
   splitTargets,
   splitUntil = 0,
   vehicleReady;
-let weather,
+let broadcast,
+  weather,
   replay,
   rally,
   startingDamage = 0,
@@ -180,7 +184,7 @@ function resize() {
   renderer.setPixelRatio(pixelRatio());
   renderer.setSize(innerWidth, innerHeight);
   camera.updateProjectionMatrix();
-  if (state !== "replay") render();
+  if (state !== "replay" && state !== "workshop") render();
 }
 function applyConditions() {
   weather.configure(conditions, daylight);
@@ -370,7 +374,7 @@ function reset(pos, recovering = false) {
   cameraRig.reset();
 }
 function render(dt = 0, cameraView = view) {
-  if (!car || state === "replay") return;
+  if (!car || state === "replay" || state === "workshop") return;
   const { X, d, v, steer, angle, height, pitch, roll } = body;
   const { scene, y, dome, mountains } = course;
   let menu = state === "menu",
@@ -418,6 +422,13 @@ function render(dt = 0, cameraView = view) {
       : 39;
   } else {
     cameraRig.update(cameraView, body, car, course, dt, cockpit.fov);
+    if (
+      cameraView === 0 &&
+      state === "race" &&
+      clock.waiting &&
+      !matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      introCamera(camera, course, car, clock.countdownElapsed);
   }
   camera.updateProjectionMatrix();
   dome.position.copy(camera.position);
@@ -507,6 +518,7 @@ async function enterEvent(setup, ghost, activeSeason) {
   start();
 }
 function raceCaption() {
+  if (season?.lobby) return season.caption();
   if (outing) return outing.caption;
   if (season)
     return `SS ${season.index + 1}/${season.rounds.length} · Target ${format(season.target)}`;
@@ -525,7 +537,7 @@ function start() {
   weather.reset();
   sampleConditions(0);
   finishAt = outing?.finishAt ?? course.len;
-  body.tune = readTune(vehicle, eventId);
+  body.tune = readTune(vehicle, season?.lobby ? "lobby" : eventId);
   reset(0);
   beginWear(
     body,
@@ -548,9 +560,10 @@ function start() {
     course.id + "-" + vehicle + scope,
     opponent,
   );
-  splitTargets = season
-    ? rivalTargets(course, season.target, conditions, stages[stage][4])
-    : replay.opponentSplits;
+  splitTargets =
+    season && !season.lobby
+      ? rivalTargets(course, season.target, conditions, stages[stage][4])
+      : replay.opponentSplits;
   clock = createTiming(
     stage,
     vehicle,
@@ -575,6 +588,7 @@ function start() {
   run();
 }
 function home() {
+  if (season?.lobby) season.leave();
   discardReplay();
   const saved = previousSelection;
   outing = season = opponent = previousSelection = finishedRun = undefined;
@@ -630,7 +644,7 @@ function pause() {
     (body.wear
       ? `<p>${cars[vehicle][0]} · +${clock.penalties}s penalties</p>
     <div class="wearReport">${condition}</div>
-    <p class="hint">Wear and damage remain after a reset. ${season ? "Your season saves after each stage. Leaving restarts this stage." : "Restart the stage for a fresh car."}</p>`
+    <p class="hint">Wear and damage remain after a reset. ${season?.lobby ? "The live clock continues while paused. Leaving retires your entry." : season ? "Your season saves after each stage. Leaving restarts this stage." : "Restart the stage for a fresh car."}</p>`
       : `<p>Damage ${body.damageEnabled ? Math.ceil(body.damage * 100) + "%" : "off"} · Reset penalties +${clock.penalties}s</p>
   ${body.damageEnabled ? '<p class="hint">Damage reduces power, steering and braking. Resetting keeps damage.</p>' : ""}${rally ? standings(rally, stages) : ""}`) +
       wheelReport(body),
@@ -648,7 +662,7 @@ function pause() {
             ],
           ]
         : []),
-      ["Restart stage", start],
+      ...(season?.lobby ? [] : [["Restart stage", start]]),
       [
         season
           ? "Exit to stage select"
@@ -724,16 +738,15 @@ function watchReplay() {
   state = "replay";
   car.userData.driver?.update(false, 0, 0);
   weather.reset(true);
+  broadcast = createBroadcast(replay, course, car, camera, renderer);
   const begin = performance.now();
   let prev = begin;
   function show(now) {
     if (state !== "replay") return;
-    const t = Math.max(0, (now - begin) / 1000);
-    if (!replay.play(t, camera)) return results();
-    $("film").value = t;
-    course.update(replay.playback.d, now / 1000);
+    if (!broadcast.update(Math.max(0, (now - prev) / 1000))) return results();
+    course.update(replay.playback.d, replay.playback.time);
     weather.update(
-      (now - prev) / 1000,
+      broadcast.delta,
       { ...body, ...replay.playback },
       car,
       camera,
@@ -751,11 +764,25 @@ function results() {
   state = "finished";
   cancelAnimationFrame(frame);
   $("cinema").hidden = true;
+  broadcast?.dispose();
+  broadcast = undefined;
   replay.restore();
   render();
   showResults();
 }
 function showResults() {
+  renderResults();
+  const panel = $("modal");
+  const controls =
+    panel.querySelector(".eventActions") ??
+    panel.querySelector(":scope > button");
+  if (controls && !panel.querySelector(".analysisReport"))
+    controls.insertAdjacentHTML(
+      "beforebegin",
+      analysisReport(replay.samples, finishAt, clock.sectors),
+    );
+}
+function renderResults() {
   if (outing) return outing.results();
   if (season) return events.careerResults(season);
   const options = [];
@@ -810,6 +837,7 @@ function physics(dt) {
   inputs.shift = 0;
   if (!body.airborne) landing = Math.max(landing, Math.min(1, falling / 6));
   impact = Math.max(impact, body.impact || 0);
+  body.brakeInput = inputs.KeyS || inputs.ArrowDown ? 1 : (inputs.brake ?? 0);
   const split = clock.update(dt, body.d);
   replay.record(clock.elapsed, body);
   if (!split) return;
@@ -833,7 +861,12 @@ function loop(now) {
   if (state !== "race") return;
   const elapsed = Math.max(0, (now - last) / 1000);
   last = now;
-  let dt = Math.min(0.1, clock.advance(elapsed));
+  let dt = Math.min(
+    0.1,
+    season?.lobby
+      ? season.advance(clock, elapsed, body.d)
+      : clock.advance(elapsed),
+  );
   for (const key of [
     "KeyA",
     "ArrowLeft",
@@ -1012,10 +1045,37 @@ $("countryPicker").onclick = () =>
   openGallery(dialog, "country", stage, (i) => {
     if (i !== stage) loadStage(i);
   });
-$("garage").onclick = () =>
+$("garage").onclick = () => {
   openGallery(dialog, "vehicle", vehicle, (i) => {
     if (i !== vehicle) changeCar(i);
   });
+  const button = document.createElement("button");
+  button.id = "inspectCar";
+  button.textContent = "Inspect car";
+  button.title = "Open " + cars[vehicle][0] + " in the 3D workshop";
+  $("modal").querySelector(".filters").append(button);
+  button.onclick = async () => {
+    button.disabled = true;
+    await vehicleReady;
+    if (!button.isConnected || !$("modal").open) return;
+    $("modal").close();
+    $("menu").hidden = true;
+    state = "workshop";
+    keys = {};
+    const restore = () => {
+      state = "menu";
+      $("menu").hidden = false;
+      resize();
+      $("garage").focus({ preventScroll: true });
+    };
+    try {
+      openWorkshop({ car, vehicle, renderer, onClose: restore });
+    } catch (error) {
+      restore();
+      throw error;
+    }
+  };
+};
 $("setup").onclick = $("track").onclick = stageSetup;
 $("lights").onclick = () => weather.toggleLights();
 $("wipers").onclick = () => weather.toggleWipers();
@@ -1054,7 +1114,7 @@ onkeydown = (e) => {
     if (!e.repeat) toggleFullscreen();
     return;
   }
-  if (!loading.hidden) return;
+  if (!loading.hidden || state === "workshop") return;
   if ($("modal").open) {
     if (
       moveInGallery(document.activeElement, e.key) ||
@@ -1064,6 +1124,11 @@ onkeydown = (e) => {
     return;
   }
   if (state === "replay") {
+    if (
+      e.code !== "Escape" &&
+      e.target.closest?.("#cinema :is(button,input,select)")
+    )
+      return;
     if (!e.repeat && ["Space", "Enter", "Escape"].includes(e.code)) {
       e.preventDefault();
       results();

@@ -1,3 +1,4 @@
+import { createLobbies } from "./lobby-server.js";
 import { DatabaseSync } from "node:sqlite";
 import { createHash, randomUUID } from "node:crypto";
 import { homedir } from "node:os";
@@ -162,6 +163,7 @@ export function createLeaderboard({
   file = process.env.RALLYE_DATABASE || homeDB,
   clock = Date.now,
 } = {}) {
+  const rooms = createLobbies(clock);
   let scores;
   const limits = new Map();
   function limit(req) {
@@ -181,6 +183,7 @@ export function createLeaderboard({
     if (!path.startsWith(apiPath + "/")) return next();
     try {
       sameOrigin(req);
+      if (path === apiPath + "/lobby") return await rooms.handle(req, res);
       limit(req);
       const owner = clientKey(req);
       const [, type, key, extra] = path.slice(apiPath.length).split("/");

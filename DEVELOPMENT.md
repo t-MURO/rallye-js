@@ -17,7 +17,7 @@ npm run build
 npm run smoke
 ```
 
-The smoke test uses Playwright with Google Chrome. It opens the standalone file by default. To test the running server, use `npm run smoke -- http://127.0.0.1:4173/`. To restart that server, run `npm run preview` from the project root.
+The smoke test uses Playwright with Google Chrome. It opens the standalone file by default. To test the running server, use `npm run smoke -- http://127.0.0.1:4173/`. To serve the new release with rankings and rooms, restart `npm run serve` from the project root.
 
 ## Driving and competition
 
@@ -51,6 +51,8 @@ The four original cars use selectable rally gearing and peak torque figures from
 The other eleven powertrains are documented in [Historic car powertrains](design/POWERTRAINS.md). Keep the car indices stable across garage entries, meshes, thumbnails, engine sounds, replay recordings and saved times. The garage can sort cards independently by year.
 
 ## Extended checks
+
+Run `npm run tuning` for the setup and wheel controls, `npm run graphics` for quality settings and `npm run workshop` for the interactive garage. Run `npm run explorer` for mapped roads, practice, a three-stage event and a leaderboard submission. Run `npm run broadcast` to test the rally builder, replay, photo download and analysis. Run `npm run lobby` for a staggered rally in two independent Chrome profiles.
 
 Run `npm run drive` against the built release to exercise manual shifting, touch input, the tachometer, gear selection, pause, recovery and reverse. Run `npm run bench` to compare each car's launch, 100 km/h braking distance and maximum speed over 45 seconds. This uses a flat test road, full throttle and automatic shifting. The stopping test starts with settled suspension and the gear reached at 100 km/h.
 

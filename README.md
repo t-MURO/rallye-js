@@ -30,8 +30,16 @@ Open **Events → Stage explorer** to try [ten real-world road sections](design/
 
 Choose **Reconnaissance** to scout at up to 80 km/h. Pause and choose **Edit pace notes** to add instructions to the next calls, then save to resume. **Shakedown** times the first 800 m and offers a setup adjustment between attempts. Practice runs leave stage records alone. **Three-stage rally** carries wear through three locations with changing weather.
 
+## Garage and replay
+
+Open **Garage → Inspect car** for the selected vehicle. Drag to orbit and scroll or pinch to zoom. Open either door, the hood or the rear engine cover. **Engine bay** moves in for a closer look. The engines are illustrative models based on each car’s layout. Some cut edges can show seams where the original mesh combined multiple panels.
+
+After a run, **Watch replay** starts with ten seconds of highlights. Drag the timeline to review the full run. Choose **Roadside**, **Helicopter** or **Free camera** and play at full, half or quarter speed. **Photo mode** pauses the replay. Drag to orbit, Shift-drag to pan and use **Save PNG** to capture the scene without the controls. Expand **Stage analysis** in the results for speed, braking, sliding time and sector comparisons.
+
 ## Events
 
+- **Live lobby** runs a [staggered time trial](design/LOBBIES.md) for two to eight drivers on the same server. Open two browser profiles on the local server to try it. Each driver sees progress and results on a separate road.
+- **Rally builder** lets you order two to twelve stages, choose the car, set direction, light and weather for each stage and compete against seven simulated rivals on total time. The [1985](https://www.motorsport.com/wrc/schedule/1985/) and [1997](https://www.juwra.com/calendar_1997.html) presets condense each calendar into six stages on adapted roads.
 - **Historic career** offers [four era-inspired calendars](design/SEASONS.md) with 31 stages, seven fictional rivals and three difficulty levels. Pick a period car and race for points. Compare splits with the fastest rival and manage the 20-minute service budget between stages. Wear and damage always apply. Changing tire compound alone keeps the existing wear.
 - **Championship** takes your chosen car through the first stage of all ten countries. With damage enabled, you can spend up to 20 seconds repairing it between stages.
 - **Daily and weekly challenges** put all drivers in the same car and conditions. Daily events change at midnight UTC. The weekly endurance stage changes on Mondays.

@@ -33,6 +33,9 @@ export function createTiming(
     get elapsed() {
       return elapsed;
     },
+    get countdownElapsed() {
+      return 3 - remaining;
+    },
     get waiting() {
       return remaining > 0;
     },

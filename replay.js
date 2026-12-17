@@ -75,7 +75,7 @@ function pose(samples, time, model, route, wheels) {
     });
     model.userData.driver?.update(false, mix("steer"), mix("v"));
   }
-  return { d, X, angle: heading, v: wheels ? mix("v") : 0 };
+  return { d, X, angle: heading, time, v: wheels ? mix("v") : 0 };
 }
 
 function celebration(course) {
@@ -166,6 +166,13 @@ export function createReplay(course, car, recordKey, opponent) {
       v,
       steer,
       spin,
+      slip: body.slip,
+      gear: body.gear,
+      brake: body.brakeInput,
+      brakeTemp: body.corners?.reduce(
+        (max, w) => Math.max(max, w.brakeTemp),
+        0,
+      ),
       wheelY: wheels.map((w) => w.position.y),
     });
     if (d > 40 && d < course.len - 260) {
@@ -226,7 +233,7 @@ export function createReplay(course, car, recordKey, opponent) {
     backup = null;
   }
 
-  function play(elapsed, camera) {
+  function play(elapsed, camera, seek) {
     if (elapsed >= 10 || !samples.length) {
       restore();
       return false;
@@ -249,13 +256,21 @@ export function createReplay(course, car, recordKey, opponent) {
     const end = samples.at(-1).time;
     const first = elapsed < 3.5,
       last = elapsed >= 7;
-    const time = first
-      ? Math.max(0, highlight - 1.6) + elapsed
-      : last
-        ? end - (10 - elapsed) * 0.31
-        : end - 4.43 + (elapsed - 3.5);
+    const time =
+      seek ??
+      (first
+        ? Math.max(0, highlight - 1.6) + elapsed
+        : last
+          ? end - (10 - elapsed) * 0.31
+          : end - 4.43 + (elapsed - 3.5));
     car.visible = true;
-    playback = pose(samples, Math.max(0, time), car, course.route, wheels);
+    playback = pose(
+      samples,
+      Math.min(end, Math.max(0, time)),
+      car,
+      course.route,
+      wheels,
+    );
     car.updateMatrixWorld(true);
     const { x, y, z } = car.position;
     const heading = car.rotation.y;
@@ -277,7 +292,7 @@ export function createReplay(course, car, recordKey, opponent) {
       x: course.x(eye.d) + lane,
       z: cz,
     };
-    const ground = course.ground(eye.d, course.x(eye.d) + lane);
+    const ground = course.ground(eye.d, lane);
     camera.position.set(
       target.x,
       Math.max(
@@ -319,6 +334,12 @@ export function createReplay(course, car, recordKey, opponent) {
     signature,
     opponentSplits:
       opponent?.signature === signature ? ghostTargets(best, course.len) : null,
+    get samples() {
+      return samples;
+    },
+    get duration() {
+      return samples.at(-1)?.time ?? 0;
+    },
     get playback() {
       return playback;
     },
