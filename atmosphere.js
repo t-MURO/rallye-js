@@ -25,7 +25,8 @@ float windNoise(vec2 p) { return texture2D(rallyNoise, p/128.).r; }
 export const skyShader = `
 varying vec3 v;
 uniform vec3 low, high;
-uniform float solar;
+uniform float solar, detailLevel;
+uniform sampler2D panorama;
 ${noise}
 void main() {
   vec3 p = normalize(v);
@@ -49,6 +50,10 @@ void main() {
     col = mix(col,low,veil*.19);
     col = mix(col,cloud,density*smoothstep(.005,.15,p.y));
   }
+  vec2 domeUV=vec2(atan(p.z,p.x)*.15915494+.5+windTime*.00041,asin(clamp(p.y,-1.,1.))*.31830989+.5);
+  vec3 skyPhoto=texture2D(panorama,domeUV).rgb;
+  float day = smoothstep(.18,.4,high.b) * (1.-cloudCover*.68);
+  col = mix(col,skyPhoto*mix(vec3(1.),low*1.35,.32),step(.99,detailLevel)*day*smoothstep(.018,.19,p.y)*.86);
   gl_FragColor=vec4(col,1.);
   #include <colorspace_fragment>
 }
@@ -75,6 +80,27 @@ const bankShader = `
 `;
 
 const wetShader = `
+vec3 underCar = (rallyInverse * vec4(rallyWorld,1.)).xyz;
+float shade = 1.-smoothstep(.48,1.25,length(underCar.xz/vec2(1.25,2.52)));
+outgoingLight *= 1.-.56*shade*(1.-smoothstep(.07,.58,abs(underCar.y)));
+if (detailLevel >= .99) {
+  float tuft = windNoise(rallyWorld.xz * 3.8) * .22 + windNoise(rallyWorld.xz * 17.) * .16;
+  outgoingLight *= mix(.81+tuft,1.,rallyLane);
+}
+// Integrate illuminated haze only up to the visible surface.
+if (rallyLampOn > .0 && detailLevel >= .99) {
+  vec3 ray = rallyWorld - cameraPosition;
+  float path = min(45.,length(ray));
+  vec3 stride = normalize(ray)*path/7.;
+  float haze=0.;
+  for(int j=0;j<7;j++){
+    vec3 q = cameraPosition - rallyLamp + stride*(float(j)+.5);
+    float z = dot(rallyAxis,q);
+    float cone = smoothstep(.928,.996,z*inversesqrt(max(.01,dot(q,q))));
+    haze+=cone*(1.-smoothstep(7.,44.,z))*smoothstep(0.,2.,z);
+  }
+  outgoingLight += vec3(1.,.84,.61)*haze*path*(.00024+.00045*bankDensity+.00022*rallyWet);
+}
 #ifdef USE_COLOR
 // The blue-green ford and lake faces in the terrain batch. Wind ripples
 // break up the reflection of the bright sky over the water.
@@ -150,7 +176,9 @@ function patchStage(material, uniforms, road) {
       varyings +
       noise +
       `
-      uniform float bankDensity, roadLevel, rallyWet;
+      uniform float bankDensity, roadLevel, rallyWet, detailLevel, rallyLampOn;
+      uniform vec3 rallyLamp, rallyAxis;
+      uniform mat4 rallyInverse;
       uniform vec3 rallyHorizon;
     ` +
       shader.fragmentShader.replace("#include <fog_fragment>", bankShader);
@@ -172,6 +200,11 @@ export function createAtmosphere(course, roads, props, lamp) {
   const sky = course.dome.material;
   const map = noiseTexture();
   const uniforms = {
+    panorama: { value: null },
+    detailLevel: { value: 1 },
+    liveReflection: { value: null },
+    probeOn: { value: 0 },
+    rallyInverse: { value: new T.Matrix4() },
     rallyNoise: { value: map },
     windTime: { value: 0 },
     cloudCover: { value: 0 },
@@ -191,6 +224,7 @@ export function createAtmosphere(course, roads, props, lamp) {
   return {
     uniforms,
     update(elapsed, climate, car, sheltered) {
+      uniforms.rallyInverse.value.copy(car.matrixWorld).invert();
       uniforms.rallyLampOn.value = lamp.intensity;
       if (lamp.intensity)
         uniforms.rallyAxis.value
@@ -202,7 +236,9 @@ export function createAtmosphere(course, roads, props, lamp) {
         ? 0
         : Math.min(0.76, (climate.fog - 0.007) * 28);
       uniforms.roadLevel.value = car.position.y;
-      uniforms.rallyWet.value = sheltered ? 0 : (climate.wetness ?? climate.rain);
+      uniforms.rallyWet.value = sheltered
+        ? 0
+        : (climate.wetness ?? climate.rain);
     },
     dispose() {
       map.dispose();
@@ -213,7 +249,7 @@ export function createAtmosphere(course, roads, props, lamp) {
 // Dirt is evaluated in car space so it stays stuck to the shell as the car
 // moves. Restrict it to body paint, decals, wheels and exposed trim.
 const exterior =
-  /clearcoat|rally mica|blue pearl|alpine white|vinyl|sunflower|dayglo|555 yellow|signal red|cast alloy|competition tyre|tread blocks|satin black trim|team blue|wing blue|competition blue|mica shadow/i;
+  /competition enamel|team accent|team stripe|competition numbers|graphite trim|clearcoat|rally mica|blue pearl|alpine white|vinyl|sunflower|dayglo|555 yellow|signal red|cast alloy|competition tyre|tread blocks|satin black trim|team blue|wing blue|competition blue|mica shadow/i;
 const deposits = `
 float coating = 0.;
 if (dirtLoad > .001) {
@@ -236,6 +272,10 @@ vec3 bodyView = normalize(vViewPosition);
 vec3 bodyReflect = inverseTransformDirection(reflect(-bodyView,normal),viewMatrix);
 float grazing = pow(1.-clamp(dot(normal,bodyView),0.,1.),3.);
 float strip = smoothstep(-.02,.08,bodyReflect.y)* (1.-.6*smoothstep(.22,.74,bodyReflect.y));
+vec2 panoUV=vec2(atan(bodyReflect.z,bodyReflect.x)*.15915494+.5,asin(clamp(bodyReflect.y,-1.,1.))*.31830989+.5);
+vec3 environment=texture2D(panorama,panoUV).rgb*rallyHorizon;
+if(probeOn>.5) environment=textureCube(liveReflection,bodyReflect).rgb;
+outgoingLight += environment*(.045+grazing*.36)*(1.-coating);
 outgoingLight += rallyHorizon*strip*(.018+.25*grazing)*(.42+rallyWet)*(1.-coating);
 `;
 
@@ -251,11 +291,17 @@ export function carFinish(car, atmosphere, biome, country) {
     dirtColor: { value: new T.Color() },
     dirtLoad: { value: 0 },
     carInverse: { value: new T.Matrix4() },
+    crush: { value: new T.Vector3() },
+    panorama: { value: null },
+    liveReflection: { value: null },
+    probeOn: { value: 0 },
   };
   finishes.set(car, uniforms);
   uniforms.dirtLoad.value = 0;
-  const soil={Greece:0xad936d, Portugal:0xad5d32, Wales:0x56391e};
-  uniforms.dirtColor.value.set(soil[country] ?? [0x96643a, 0x6b6660, 0xd4e1e9, 0xac5627][biome]);
+  const soil = { Greece: 0xad936d, Portugal: 0xad5d32, Wales: 0x56391e };
+  uniforms.dirtColor.value.set(
+    soil[country] ?? [0x96643a, 0x6b6660, 0xd4e1e9, 0xac5627][biome],
+  );
   uniforms.rallyNoise.value = atmosphere.uniforms.rallyNoise.value;
   uniforms.rallyHorizon.value = atmosphere.uniforms.rallyHorizon.value;
   car.traverse((o) => {
@@ -270,18 +316,35 @@ export function carFinish(car, atmosphere, biome, country) {
     const compile = mat.onBeforeCompile,
       key = mat.customProgramCacheKey;
     materials.set(mat, { compile, key });
-    const program = key.call(mat) + "-rally-finish";
+    const panel =
+      /enamel|team stripe|vinyl|clearcoat|rally mica|blue pearl|alpine white|sunflower|dayglo|signal red|team blue|wing blue|competition blue/i.test(
+        mat.name,
+      );
+    const program = key.call(mat) + "-rally-finish-" + panel;
     mat.customProgramCacheKey = () => program;
     mat.onBeforeCompile = (shader) => {
       compile.call(mat, shader);
       Object.assign(shader.uniforms, uniforms);
       shader.vertexShader =
-        "varying vec3 bodyPosition; uniform mat4 carInverse;\n" +
+        "varying vec3 bodyPosition; uniform mat4 carInverse; uniform vec3 crush;\n" +
         shader.vertexShader.replace(
           "#include <project_vertex>",
           `
+          mat4 localModel=carInverse*modelMatrix;
+          bodyPosition = (localModel*vec4(transformed,1.)).xyz;
+          ${
+            panel
+              ? `
+          vec3 q=bodyPosition;
+          float crumple = smoothstep(1.32,2.03,abs(q.z))*(q.z<0.?crush.x:crush.y);
+          float crease = sin(q.x*18.+q.y*25.)*cos(q.z*11.);
+          vec3 dent = vec3(-sign(q.x)*crush.z*smoothstep(.69,.95,abs(q.x))*.13,
+            (.048+.07*crease)*crumple, -sign(q.z)*crumple*(.21+.04*crease));
+          transformed+=inverse(mat3(localModel))*dent;
+          `
+              : ""
+          }
           #include <project_vertex>
-          bodyPosition = (carInverse*modelMatrix*vec4(transformed,1.)).xyz;
         `,
         );
       shader.fragmentShader =
@@ -289,7 +352,9 @@ export function carFinish(car, atmosphere, biome, country) {
         `
         varying vec3 bodyPosition;
         uniform vec3 dirtColor, rallyHorizon;
-        uniform float dirtLoad, rallyWet;
+        uniform float dirtLoad, rallyWet, probeOn;
+        uniform sampler2D panorama;
+        uniform samplerCube liveReflection;
       ` +
         shader.fragmentShader
           .replace(
@@ -312,6 +377,16 @@ export function carFinish(car, atmosphere, biome, country) {
   });
   return {
     update(dt, body, wet, water) {
+      for (const k of ["panorama", "liveReflection", "probeOn"])
+        uniforms[k].value =
+          atmosphere.uniforms[k]?.value ?? (k === "probeOn" ? 0 : null);
+      const damage = body.damage ?? 0;
+      const end = body.dentedEnd;
+      uniforms.crush.value.set(
+        !end || end === "front" ? damage : 0,
+        end === "rear" ? damage : 0,
+        end === "side" ? damage : 0,
+      );
       uniforms.carInverse.value.copy(car.matrixWorld).invert();
       uniforms.rallyWet.value = wet;
       const distance = Math.abs(body.v) * dt;

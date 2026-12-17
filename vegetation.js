@@ -118,8 +118,8 @@ export function tree(b, at, d, lane, h, color, n, rand, country) {
         ? 0.085 + rand() * 0.06
         : 0.103 + rand() * 0.102);
   const start = 0.1 + rand() * 0.25;
-  const tiers = close ? 5 : Math.abs(lane) > 29 ? 2 : 3;
-  const tips = close ? 8 : 5;
+  const tiers = close ? 6 : Math.abs(lane) > 29 ? 3 : 4;
+  const tips = close ? 10 : 6;
   for (let j = 0; j < tiers; j++) {
     const f = j / tiers;
     const level = start + f * (1 - start);
@@ -133,7 +133,7 @@ export function tree(b, at, d, lane, h, color, n, rand, country) {
     let last;
     for (let i = 0; i <= tips; i++) {
       const t = (2 * PI * i) / tips + turn;
-      const stretch = 0.9 + 0.23 * sin(4 * t + turn) + 0.13 * cos(3 * t);
+      const stretch = 0.94 + 0.27 * sin(4 * t + turn) + 0.17 * cos(3 * t);
       const u = Math.cos(t) * r * stretch,
         v = Math.sin(t) * r * stretch;
       const tip = [
@@ -146,7 +146,7 @@ export function tree(b, at, d, lane, h, color, n, rand, country) {
         const shade = (0.79 + 0.25 * cos(t) + f * 0.23) * tone;
         b.tri(last, tip, apex, dusted ? 0xe1ecf5 : color, shade);
       }
-      if (close && i % 4 === 2 && j < tiers - 1) {
+      if (close && i % 2 === 1 && j < tiers - 1) {
         // Thin drooping side shoots catch the light beneath the crown.
         const end = [
           x + lean * level + u * 1.18,
@@ -195,6 +195,22 @@ export function understory(b, at, d, lane, stage, rand) {
     );
   }
   if (stage === 2) return;
+  // Keep the collision and scenery random streams independent of extra detail.
+  for (let i = 0; i < 14; i++) {
+    const angle = i * 2.4 + d;
+    const dx = cos(angle),
+      dz = sin(angle);
+    const root = x + dx * size * 0.8,
+      depth = z + dz * size * 0.79;
+    const tip = y + 0.12 + size * (0.16 + 0.1 * sin(i * 1.71));
+    b.tri(
+      [root - 0.024, y, depth],
+      [root + 0.024, y, depth],
+      [root + dx * 0.13, tip, depth + dz * 0.13],
+      dry ? 0xc6ad64 : 0x819647,
+      0.87 + 0.27 * dx,
+    );
+  }
   // Wildflowers beside the ditch and little tufts of dry seed heads.
   const bloom = dry ? 0xe6bc68 : rand() < 0.56 ? 0xffdb71 : 0xe9e7d0;
   for (let i = 0; i < 4; i++) {

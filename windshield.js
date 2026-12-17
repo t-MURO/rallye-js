@@ -183,6 +183,8 @@ export function makeWindshield() {
     grit,
     damage = 0,
     car,
+    longitudinal = 0,
+    lateral = 0,
   ) {
     const fitted = mounted.show(car, visible);
     canvas.style.display = visible && !fitted ? "block" : "none";
@@ -198,8 +200,11 @@ export function makeWindshield() {
       high = Math.max(previous, now) + 0.03;
     drops = drops.filter((drop) => {
       drop.age += dt;
-      if (!drop.mud && !drop.snow)
-        drop.y += dt * (drop.size ** 2 * 0.34 - speed * 0.36);
+      if (!drop.mud && !drop.snow) {
+        const flow = speed * speed * 0.023;
+        drop.y += dt * (drop.size ** 2 * 0.34 - flow + longitudinal * 22);
+        drop.x += dt * (lateral * 38 + (drop.x / width - 0.5) * flow * 1.6);
+      }
       if (drop.y > base || drop.y < 46 || drop.age > (drop.mud ? 90 : 18))
         return false;
       if (moving)

@@ -3,9 +3,9 @@ import { CanvasTexture, RepeatWrapping } from "three";
 // One repeating strip covers the entire 18 m verge-to-verge cross section.
 // Keep the texture neutral so the road, rock and grass vertex colors still
 // respond to the stage palette, weather and light.
-export function createRoadTexture(stage, character = {}) {
-  const size = 1024,
-    length = 1536;
+export function createRoadTexture(stage, character = {}, detail = 1) {
+  const size = 1024 * detail,
+    length = 1536 * detail;
   const canvas = document.createElement("canvas");
   canvas.width = size;
   canvas.height = length;
@@ -36,11 +36,12 @@ export function createRoadTexture(stage, character = {}) {
   }
   ctx.putImageData(image, 0, 0);
 
+  ctx.scale(detail, detail);
   // Localized patches of stones, loose gravel, salt or snow ripples.
   for (let i = 0; i < 430; i++) {
-    const x = random() * size;
-    const edge = Math.abs(x / size - 0.5) * 18;
-    const y = random() * length;
+    const x = random() * 1024;
+    const edge = Math.abs(x / 1024 - 0.5) * 18;
+    const y = random() * 1536;
     for (let j = 0; j < (edge > 3.4 ? 55 : 18); j++) {
       const u = x + (random() - 0.5) * 65,
         v = y + (random() - 0.5) * 102;
@@ -77,7 +78,7 @@ export function createRoadTexture(stage, character = {}) {
     ctx.lineWidth = 1.2;
     for (let i = 0; i < 36; i++) {
       let x = 265 + 480 * random(),
-        y = random() * length;
+        y = random() * 1536;
       ctx.beginPath();
       ctx.moveTo(x, y);
       for (let j = 0; j < 11; j++)
@@ -90,8 +91,8 @@ export function createRoadTexture(stage, character = {}) {
     for (let i = 0; i < 45; i++) {
       const side = i % 2 ? 1 : -1;
       ctx.fillRect(
-        size / 2 + side * (42 + random() * 21),
-        random() * length,
+        1024 / 2 + side * (42 + random() * 21),
+        random() * 1536,
         3 + random() * 4,
         45 + random() * 115,
       );
@@ -100,8 +101,8 @@ export function createRoadTexture(stage, character = {}) {
   // Distant terrain clamps to the edge of the strip. A quiet edge avoids
   // stretching a single stone into a dark line across a hillside.
   ctx.fillStyle = "#e1e1e1";
-  ctx.fillRect(0, 0, 6, length);
-  ctx.fillRect(size - 6, 0, 6, length);
+  ctx.fillRect(0, 0, 6, 1536);
+  ctx.fillRect(1024 - 6, 0, 6, 1536);
   const map = new CanvasTexture(canvas);
   map.wrapT = RepeatWrapping;
   map.anisotropy = 8;

@@ -121,3 +121,7 @@ The other four cars use recordings. Five sections per recording were filtered, p
 - [Subaru WRX STI · Tomei exhaust](https://commons.wikimedia.org/wiki/File:Subaru_WRX_STI_with_Tomei_exhaust_-_engine_and_exhaust_sound_%28YouTube_t9X874j-g1E%29.opus) by Light Heart Media · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) · `sounds/wrx.wav`
 
 The engine mix follows the displayed gear, speed and throttle. Throttle attack, spool delay, timbre, shift cuts, wastegate flutter and overrun bursts vary between runs. Intake, road noise, boost and shift transients are synthesized. The cockpit filters the exterior mix.
+
+## Graphics
+
+**Settings → Graphics quality** offers Performance, Balanced and High. Performance reduces pixel density, shadow and road texture resolution. High uses 2048 × 3072 road textures and captures the surrounding stage for paint and window reflections. Balanced uses the sky panorama and weather lighting. All three show suspension travel, hot discs, boost-cut flames and impact damage when damage is enabled. Daylight uses a reduced copy of [Kloofendal 48d Partly Cloudy (Pure Sky)](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) by Greg Zaal and Jarod Guest, [CC0](https://polyhaven.com/license). Dusk and night lighting are procedural.

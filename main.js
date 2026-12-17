@@ -1,4 +1,12 @@
 import {
+  graphicsPicker,
+  pixelRatio,
+  bindGraphics,
+  applyGraphics,
+  reflectStage,
+  runningGearEffects,
+} from "./graphics.js";
+import {
   wheelSettings,
   sampleWheel,
   wheelPanel,
@@ -164,7 +172,7 @@ async function loadStage(index, variant = 0, reverse = false) {
 }
 function resize() {
   camera.aspect = innerWidth / innerHeight;
-  renderer.setPixelRatio(Math.min(1.7, devicePixelRatio));
+  renderer.setPixelRatio(pixelRatio());
   renderer.setSize(innerWidth, innerHeight);
   camera.updateProjectionMatrix();
   if (state !== "replay") render();
@@ -230,6 +238,7 @@ function changeStage(i, variant, reverse) {
   }
   course = makeStage(stage, variant, reverse);
   weather = createWeather(course, course.biome);
+  applyGraphics(course);
   notes = createNotes(course, radio);
 
   const { country, name: track, surface: type, km: len } = course;
@@ -417,6 +426,8 @@ function render(dt = 0, cameraView = view) {
     $("lights").ariaPressed = String(weather.lights);
   if ($("wipers").ariaPressed !== String(weather.wipers))
     $("wipers").ariaPressed = String(weather.wipers);
+  runningGearEffects(car, body, dt, state === "race");
+  if (!inside) reflectStage(renderer, course, car, performance.now());
   if (inside) driver?.mirror?.(renderer, scene);
   renderer.render(scene, camera);
 }
@@ -873,9 +884,15 @@ function loop(now) {
 $("settings").onclick = () => {
   dialog(
     "SETTINGS",
-    preferences + wheelPanel + modelCredits + soundCredits + radioCredits,
+    preferences +
+      graphicsPicker +
+      wheelPanel +
+      modelCredits +
+      soundCredits +
+      radioCredits,
     [["Done", () => $("modal").close()]],
   );
+  bindGraphics(course, resize);
   previewWheel = bindWheel(wheelConfig);
   $("ghost").checked = ghostEnabled;
   $("ghost").onchange = (e) => (ghostEnabled = e.target.checked);

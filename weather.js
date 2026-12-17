@@ -121,6 +121,9 @@ function makeSpray(stage, country) {
   );
   const ice = new T.Color(0xe1ecf5);
   const waterTint = new T.Color(0xbde4ef);
+  const litDust = new T.Color(),
+    local = new T.Vector3(),
+    inverse = new T.Matrix4();
   let next = 0,
     emit = 0;
   function reset() {
@@ -196,6 +199,7 @@ function makeSpray(stage, country) {
       }
     }
     cloud.count = 0;
+    if (body.night) inverse.copy(car.matrixWorld).invert();
     for (const particle of particles) {
       if (particle.age >= particle.life) continue;
       particle.age += dt;
@@ -210,7 +214,15 @@ function makeSpray(stage, country) {
           : Math.sin(fraction * Math.PI) ** 0.65);
       scale.set(radius, radius * (particle.droplet ? 2.2 : 0.82), 1);
       matrix.compose(particle.p, camera.quaternion, scale);
-      cloud.setColorAt(cloud.count, particle.color);
+      litDust.copy(particle.color);
+      if (body.night) {
+        local.copy(particle.p).applyMatrix4(inverse);
+        const beam =
+          body.lights && local.z < -1 && Math.abs(local.x) < -local.z * 0.54;
+        litDust.multiplyScalar(beam ? 1.32 : 1 - body.night * 0.77);
+        if (local.z > 1 && local.z < 5) litDust.r += 0.14 * (1 - fraction);
+      }
+      cloud.setColorAt(cloud.count, litDust);
       cloud.setMatrixAt(cloud.count++, matrix);
     }
     if (cloud.count) {
@@ -391,6 +403,8 @@ export function createWeather(course, stage) {
       grit,
       body.damage ?? 0,
       car,
+      body.longitudinalLoad,
+      body.lateralLoad,
     );
   }
   function dispose() {

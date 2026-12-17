@@ -202,6 +202,7 @@ export function resetVehicle(body, course, car, vehicle, pos, recover = false) {
     damage: body.wear?.damage ?? 0,
     impact: 0,
     impactEnd: null,
+    dentedEnd: recover ? body.dentedEnd : null,
     hitCooldown: 0,
     grip: 1,
     airborne: false,
@@ -411,6 +412,7 @@ export function stepVehicle(body, course, car, vehicle, keys, dt) {
   }
   moveVehicle(body, course, dt);
   resolveImpacts(body, course.obstacles, dt, course.route);
+  if (body.impact && body.impactEnd) body.dentedEnd = body.impactEnd;
   const recover = body.d < -5;
   // Catch the car on the outer bank. Keep the driver's heading, so they
   // can steer back on or reverse instead of jumping to the centre line.
