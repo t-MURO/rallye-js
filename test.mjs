@@ -16,6 +16,18 @@ try {
   const url = new URL("./dist/index.html", import.meta.url).href;
   await page.goto(url);
   await page.waitForSelector("[data-quality=detailed]");
+  async function checkFullscreen() {
+    await page.keyboard.down("f");
+    await page.waitForFunction(
+      () => document.fullscreenElement === document.documentElement,
+    );
+    await page.keyboard.down("f");
+    await page.keyboard.up("f");
+    assert.ok(await page.evaluate(() => !!document.fullscreenElement));
+    await page.keyboard.press("f");
+    await page.waitForFunction(() => !document.fullscreenElement);
+  }
+  await checkFullscreen();
   await page.screenshot({ path: "/tmp/rallye-menu.jpg" });
   for (const country of ["MONACO", "SWEDEN", "KENYA", "FINLAND"]) {
     await page.click("#next");
@@ -26,6 +38,7 @@ try {
       await page.click("#view");
       await page.click("#start");
       await page.waitForSelector("#hud.driver");
+      await checkFullscreen();
       await page.keyboard.down("w");
       await page.waitForFunction(
         () => parseInt(document.querySelector("#speed").innerText) > 8,
@@ -90,7 +103,7 @@ try {
   assert.ok(await page.isVisible("#hud"));
   assert.deepEqual(errors, []);
   console.log(
-    "Offline launch, stage and car selection, driving, cockpit, pause, restart, settings and shortened finish passed.",
+    "Offline launch, fullscreen, stage and car selection, driving, cockpit, pause, restart, settings and shortened finish passed.",
   );
 } finally {
   await browser.close();

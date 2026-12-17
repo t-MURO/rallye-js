@@ -558,3 +558,16 @@ dialog a {
     inset: 35% 1% 25%;
   }
 }
+
+#fullscreenNotice {
+  position: fixed;
+  z-index: 10;
+  top: 12%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #101923ed;
+  padding: 12px 18px;
+  border-radius: 8px;
+  text-align: center;
+  pointer-events: none;
+}

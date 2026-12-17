@@ -489,7 +489,33 @@ $("right").onclick = () => changeCar(vehicle + 1);
 $("view").onclick = $("swap").onclick = toggleView;
 $("pause").onclick = pause;
 $("start").onclick = start;
+let fullscreenNotice;
+async function toggleFullscreen() {
+  const root = document.documentElement;
+  try {
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      await (document.exitFullscreen ?? document.webkitExitFullscreen).call(
+        document,
+      );
+    } else {
+      await (root.requestFullscreen ?? root.webkitRequestFullscreen).call(root);
+    }
+    $("fullscreenNotice").hidden = true;
+  } catch {
+    $("fullscreenNotice").hidden = false;
+    clearTimeout(fullscreenNotice);
+    fullscreenNotice = setTimeout(
+      () => ($("fullscreenNotice").hidden = true),
+      4000,
+    );
+  }
+}
 onkeydown = (e) => {
+  if (e.code === "KeyF" && !e.metaKey && !e.ctrlKey && !e.altKey) {
+    e.preventDefault();
+    if (!e.repeat) toggleFullscreen();
+    return;
+  }
   if ($("modal").open) return;
   if (e.code === "Space" || e.code.startsWith("Arrow")) e.preventDefault();
   keys[e.code] = true;
