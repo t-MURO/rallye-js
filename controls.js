@@ -20,7 +20,7 @@ export function samplePad(pad, previous, steeringZone, pedalZone) {
   };
 }
 
-export function startController(onPad) {
+export function startController(onPad, wheel, preview) {
   if (!navigator.getGamepads) return;
   // Chromium suppresses :focus-visible after a tap, even if a controller
   // subsequently moves focus. Restore the ring until the next pointer input.
@@ -31,6 +31,7 @@ export function startController(onPad) {
     true,
   );
   let index,
+    wasWheel,
     previous = [];
   function poll() {
     let devices;
@@ -38,15 +39,16 @@ export function startController(onPad) {
       devices = navigator.getGamepads();
     } catch {
       // Embedding pages can disable gamepad access.
-      onPad(null, previous);
-      return;
+      devices = [];
     }
     requestAnimationFrame(poll);
-    const pad = Array.from(devices).find(
-      (p) => p?.connected && p.mapping === "standard",
-    );
+    const connected = Array.from(devices).filter((p) => p?.connected);
+    if (dialog?.open) preview?.(connected);
+    const selected = wheel?.id && connected.find((p) => p.id === wheel.id);
+    const pad = selected || connected.find((p) => p.mapping === "standard");
     if (!pad && index === undefined) return;
-    if (index !== pad?.index) previous = [];
+    if (index !== pad?.index || !!selected !== wasWheel) previous = [];
+    wasWheel = !!selected;
     index = pad?.index;
     if (
       dialog &&
@@ -55,7 +57,7 @@ export function startController(onPad) {
     ) {
       dialog.setAttribute("data-gamepad", "");
     }
-    previous = onPad(pad, previous);
+    previous = onPad(pad, previous, wasWheel);
   }
   requestAnimationFrame(poll);
 }

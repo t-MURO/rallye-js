@@ -1,3 +1,4 @@
+import { distributeDrive, wheelMotion, stock } from "./running-gear.js";
 const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
 const approach = (x, target, rate, dt) =>
   x + (target - x) * -Math.expm1(-rate * dt);
@@ -19,7 +20,7 @@ export function vehicleState(angle = 0) {
 
 // Normal load is relative to a quarter of the car's weight. A compression or
 // rebound impulse changes grip independently of the slower sprung mass transfer.
-function tireForces(car, drive, brake, frontShare, grip, contact) {
+function tireForces(car, drive, brake, frontShare, grip, contact, dt) {
   let front = 0,
     rear = 0,
     thrust = 0,
@@ -27,24 +28,38 @@ function tireForces(car, drive, brake, frontShare, grip, contact) {
     brakeMoment = 0;
   const direction = Math.sign(drive);
   const corners = car.corners;
+  const bias = (car.tune?.bias ?? stock.bias) / 100;
+  function capacityAt(nose, side, wheel) {
+    const weight =
+      1 + (nose ? -1 : 1) * car.longitudinalLoad + side * car.lateralLoad;
+    const load = Math.max(0, weight * (wheel?.contact ?? contact));
+    if (wheel) wheel.load = load;
+    return (wheel?.grip ?? grip) * (wheel?.condition ?? 1) * load ** 0.86;
+  }
+  if (corners) {
+    for (const wheel of corners) {
+      wheel.capacity = capacityAt(wheel.z < 0, Math.sign(wheel.x), wheel);
+      wheel.limit = 3.9 * wheel.capacity;
+    }
+    distributeDrive(car, Math.abs(drive), frontShare);
+  }
   for (let i = 0; i < 4; i++) {
     const wheel = corners?.[i];
     const nose = wheel ? wheel.z < 0 : i < 2;
     const side = wheel ? Math.sign(wheel.x) : i % 2 ? 1 : -1;
-    const weight =
-      1 + (nose ? -1 : 1) * car.longitudinalLoad + side * car.lateralLoad;
-    const load = Math.max(0, weight * (wheel?.contact ?? contact));
-    const surface = wheel?.grip ?? grip;
-    // Load sensitivity means that doubling a tyre's load less than doubles grip.
-    const capacity = surface * load ** 0.86;
+    const capacity = wheel?.capacity ?? capacityAt(nose, side);
     const traction =
       (Math.abs(drive) * (nose ? frontShare : 1 - frontShare)) / 2;
-    const braking = brake * (nose ? 0.315 : 0.185);
+    const braking =
+      brake * (nose ? bias : 1 - bias) * 0.5 * (1 - (wheel?.fade ?? 0));
     const lock = nose ? 0 : car.rearLock;
-    const force = Math.min(capacity * 3.9, traction) * (1 - lock);
-    // Four planted tyres can decelerate at 11.2 m/s² on dry asphalt.
-    // The limit applies independently so split-grip braking pulls to one side.
+    const force =
+      (wheel?.force ?? Math.min(capacity * 3.9, traction)) * (1 - lock);
     const retarding = Math.min(capacity * 2.8, braking);
+    if (wheel) {
+      wheel.retarding = retarding;
+      wheelMotion(car, wheel, drive, braking, dt);
+    }
     thrust += force;
     stopping += retarding;
     brakeMoment -= side * retarding;
@@ -54,14 +69,15 @@ function tireForces(car, drive, brake, frontShare, grip, contact) {
       0.98,
       Math.max(force, retarding) / Math.max(0.001, capacity * 4.65),
     );
-    const cornering = capacity * Math.sqrt(1 - used * used) * (1 - lock);
+    const sliding = wheel
+      ? clamp((Math.abs(wheel.slipRatio) - 0.12) * 0.45, 0, 0.28) +
+        clamp((Math.abs(wheel.slipAngle) - 0.16) * 0.28, 0, 0.14)
+      : 0;
+    const cornering =
+      capacity * Math.sqrt(1 - used * used) * (1 - lock) * (1 - sliding);
     if (nose) front += cornering * 0.5;
     else rear += cornering * 0.5;
-    if (wheel) {
-      wheel.load = load;
-      wheel.cornering = cornering;
-      wheel.spin = clamp((traction - force) / 4, 0, 0.7) * (1 - lock);
-    }
+    if (wheel) wheel.cornering = cornering;
   }
   return { front, rear, thrust: direction * thrust, stopping, brakeMoment };
 }
@@ -120,6 +136,7 @@ export function stepVehicle(
     frontShare,
     grip,
     contact,
+    dt,
   );
   const drag =
     speed * ((water ? 0.43 : off ? 0.54 : 0.012) * contact + speed * 0.0011);
@@ -172,7 +189,10 @@ export function stepVehicle(
   const brakeYaw =
     clamp(axles.brakeMoment * 0.08, -0.32, 0.32) * direction * Math.cos(travel);
   const yawTarget =
-    (lostGrip + oversteer) * clamp(rearSlip * 3.8, -1.12, 1.12) + brakeYaw;
+    (lostGrip * (1 + 0.3 * (1 - Math.min(1, Math.abs(travel) / 0.36))) +
+      oversteer) *
+      clamp(rearSlip * 3.8, -1.12, 1.12) +
+    brakeYaw;
   car.yawMomentum = approach(
     car.yawMomentum,
     yawTarget,
@@ -228,11 +248,12 @@ export function rollWheels(wheels, car, dt) {
     const wheel = wheels[i];
     const front = wheel.position.z < 0;
     const rolling = front ? 1 : 1 - car.rearLock;
-    const wheelspin = car.corners?.[i].spin ?? 0;
-    wheel.rotation.order = "YXZ";
+    const corner = car.corners?.[i];
+    wheel.rotation.order = "YZX";
     wheel.rotation.x -=
-      (car.v * Math.cos(car.slip) * (1 + wheelspin) * rolling * dt) /
+      ((corner?.treadSpeed ?? car.v * Math.cos(car.slip) * rolling) * dt) /
       (wheel.userData.radius || 0.36);
-    if (front) wheel.rotation.y = car.steer * 0.38;
+    if (front) wheel.rotation.y = corner?.steerAngle ?? car.steer * 0.38;
+    wheel.rotation.z = corner?.camber ?? 0;
   }
 }

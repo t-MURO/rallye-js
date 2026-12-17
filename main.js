@@ -1,3 +1,17 @@
+import {
+  wheelSettings,
+  sampleWheel,
+  wheelPanel,
+  bindWheel,
+  createWheelFeedback,
+} from "./wheel-input.js";
+import {
+  setupSheet,
+  bindTune,
+  readTune,
+  wheelReport,
+  thermalWarning,
+} from "./tuning.js";
 import "@fontsource/barlow/latin-600.css";
 import "@fontsource/barlow/latin-700.css";
 import "@fontsource/barlow-condensed/latin-800.css";
@@ -108,6 +122,9 @@ try {
   /* Storage is optional when opening the standalone file. */
 }
 const padKeys = {};
+const wheelConfig = wheelSettings();
+const feedback = createWheelFeedback();
+let previewWheel;
 const inputs = { shift: 0 };
 const shifter = createShifter((direction) => {
   if (state === "race" && !clock.waiting && body.manual)
@@ -167,11 +184,13 @@ function sampleConditions(distance) {
 function stageSetup() {
   dialog(
     "STAGE SETUP",
-    setupPanel(course, conditions, daylight, body.manual, body.tires),
+    setupPanel(course, conditions, daylight, body.manual, body.tires) +
+      setupSheet(vehicle, cars[vehicle][0]),
     [
       [
         "Apply",
         () => {
+          applyTune();
           conditions = $("weather").value;
           daylight = $("daylight").value;
           body.manual = $("gearbox").value === "Manual";
@@ -191,6 +210,7 @@ function stageSetup() {
     ],
   );
   bindSetup(course);
+  const applyTune = bindTune(vehicle);
 }
 const icon = (path) => '<svg viewBox="0 0 24 24">' + path + "</svg>";
 function changeStage(i, variant, reverse) {
@@ -327,11 +347,11 @@ function changeCar(i) {
     "#" + cars[vehicle][4].toString(16).padStart(6, "0"),
   );
 }
-function reset(pos) {
+function reset(pos, recovering = false) {
   inputs.shift = 0;
   landing = impact = 0;
   notes.cancel();
-  resetVehicle(body, course, car, vehicle, pos);
+  resetVehicle(body, course, car, vehicle, pos, recovering);
   cameraRig.reset();
 }
 function render(dt = 0, cameraView = view) {
@@ -484,6 +504,8 @@ function start() {
   if ($("start").disabled) return;
   discardReplay();
   weather.reset();
+  sampleConditions(0);
+  body.tune = readTune(vehicle, eventId);
   reset(0);
   beginWear(
     body,
@@ -567,6 +589,7 @@ function pause() {
   if (state !== "race") return;
   cancelAnimationFrame(frame);
   state = "paused";
+  feedback.stop();
   const condition = body.wear
     ? jobs
         .map(
@@ -577,12 +600,13 @@ function pause() {
     : "";
   dialog(
     "PAUSED",
-    body.wear
+    (body.wear
       ? `<p>${cars[vehicle][0]} · +${clock.penalties}s penalties</p>
     <div class="wearReport">${condition}</div>
     <p class="hint">Wear and damage remain after a reset. ${season ? "Your season saves after each stage. Leaving restarts this stage." : "Restart the stage for a fresh car."}</p>`
       : `<p>Damage ${body.damageEnabled ? Math.ceil(body.damage * 100) + "%" : "off"} · Reset penalties +${clock.penalties}s</p>
-  ${body.damageEnabled ? '<p class="hint">Damage reduces power, steering and braking. Resetting keeps damage.</p>' : ""}${rally ? standings(rally, stages) : ""}`,
+  ${body.damageEnabled ? '<p class="hint">Damage reduces power, steering and braking. Resetting keeps damage.</p>' : ""}${rally ? standings(rally, stages) : ""}`) +
+      wheelReport(body),
     [
       ["Resume", run],
       ["Restart stage", start],
@@ -729,7 +753,7 @@ function showResults() {
 }
 function recover() {
   const damage = body.damage;
-  reset(Math.max(0, body.d));
+  reset(Math.max(0, body.d), true);
   body.damage = damage;
   clock.penalty();
   replay.record(clock.elapsed, body);
@@ -815,7 +839,7 @@ function loop(now) {
     airborne: body.airborne,
   });
   landing = impact = 0;
-  $("damage").textContent = wearIndicator(body);
+  $("damage").textContent = thermalWarning(body) || wearIndicator(body);
   if (inside) {
     $("wheel").setAttribute("transform", "rotate(" + -steer * 94 + " 460 685)");
     $("digital").textContent =
@@ -847,9 +871,12 @@ function loop(now) {
   else frame = requestAnimationFrame(loop);
 }
 $("settings").onclick = () => {
-  dialog("SETTINGS", preferences + modelCredits + soundCredits + radioCredits, [
-    ["Done", () => $("modal").close()],
-  ]);
+  dialog(
+    "SETTINGS",
+    preferences + wheelPanel + modelCredits + soundCredits + radioCredits,
+    [["Done", () => $("modal").close()]],
+  );
+  previewWheel = bindWheel(wheelConfig);
   $("ghost").checked = ghostEnabled;
   $("ghost").onchange = (e) => (ghostEnabled = e.target.checked);
   function range(id, label, value, onChange) {
@@ -1019,51 +1046,70 @@ for (let b of document.querySelectorAll("[data-key]")) {
   };
   b.onlostpointercapture = () => (keys[b.dataset.key] = false);
 }
-startController((pad, previous) => {
-  if ($("padHelp").hidden !== !pad)
-    $("padHelp").hidden = $("padRace").hidden = !pad;
-  if (!pad) {
-    padKeys.axis = padKeys.throttle = padKeys.brake = 0;
-    padKeys.Space = false;
-    return [];
-  }
-  const { axis, throttle, brake, hand, pressed, buttons } = samplePad(
-    pad,
-    previous,
-    steeringZone,
-    pedalZone,
-  );
-  Object.assign(padKeys, { axis, throttle, brake, Space: hand });
-  if (!loading.hidden || !document.hasFocus()) return buttons;
-  if ($("modal").open) {
-    const dir = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].find(
-      (_, i) => pressed(i + 12),
-    );
-    if (!dir || !moveInGallery(document.activeElement, dir))
-      navigateDialog($("modal"), pressed, dir);
-  } else if (state === "menu") {
-    if (pressed(14)) loadStage(stage - 1);
-    else if (pressed(15)) loadStage(stage + 1);
-    else if (pressed(4)) changeCar(vehicle - 1);
-    else if (pressed(5)) changeCar(vehicle + 1);
-    else if (pressed(12)) $("countryPicker").click();
-    else if (pressed(13)) $("garage").click();
-    else if (pressed(2)) stageSetup();
-    else if (pressed(3)) openEvents();
-    else if (pressed(0) || pressed(9)) start();
-    else if (pressed(8)) $("settings").click();
-  } else if (state === "race") {
-    if (pressed(9)) pause();
-    else if (pressed(2)) toggleView();
-    else if (pressed(3) && !clock.waiting) recover();
-    else if (pressed(4)) weather.toggleLights();
-    else if (pressed(5)) weather.toggleWipers();
-    else if (pressed(12)) shifter.shift(1);
-    else if (pressed(13)) shifter.shift(-1);
-  } else if (state === "replay" && (pressed(0) || pressed(1) || pressed(9)))
-    results();
-  return buttons;
-});
+startController(
+  (pad, previous, isWheel) => {
+    const showPad = pad && !isWheel;
+    if ($("padHelp").hidden !== !showPad)
+      $("padHelp").hidden = $("padRace").hidden = !showPad;
+    if (
+      isWheel &&
+      wheelConfig.rumble &&
+      state === "race" &&
+      !clock.waiting &&
+      document.hasFocus() &&
+      !document.hidden
+    )
+      feedback.update(pad, body, performance.now());
+    else feedback.stop();
+    if (!pad) {
+      padKeys.axis = padKeys.throttle = padKeys.brake = 0;
+      padKeys.Space = false;
+      return [];
+    }
+    const { axis, throttle, brake, hand, pressed, buttons } = isWheel
+      ? sampleWheel(pad, previous, wheelConfig, pedalZone)
+      : samplePad(pad, previous, steeringZone, pedalZone);
+    Object.assign(padKeys, { axis, throttle, brake, Space: hand });
+    if (!loading.hidden || !document.hasFocus()) return buttons;
+    if (isWheel) {
+      if (state === "race" && pressed(12)) shifter.shift(1);
+      else if (state === "race" && pressed(13)) shifter.shift(-1);
+      return buttons;
+    }
+    if ($("modal").open) {
+      const dir = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].find(
+        (_, i) => pressed(i + 12),
+      );
+      if (!dir || !moveInGallery(document.activeElement, dir))
+        navigateDialog($("modal"), pressed, dir);
+    } else if (state === "menu") {
+      if (pressed(14)) loadStage(stage - 1);
+      else if (pressed(15)) loadStage(stage + 1);
+      else if (pressed(4)) changeCar(vehicle - 1);
+      else if (pressed(5)) changeCar(vehicle + 1);
+      else if (pressed(12)) $("countryPicker").click();
+      else if (pressed(13)) $("garage").click();
+      else if (pressed(2)) stageSetup();
+      else if (pressed(3)) openEvents();
+      else if (pressed(0) || pressed(9)) start();
+      else if (pressed(8)) $("settings").click();
+    } else if (state === "race") {
+      if (pressed(9)) pause();
+      else if (pressed(2)) toggleView();
+      else if (pressed(3) && !clock.waiting) recover();
+      else if (pressed(4)) weather.toggleLights();
+      else if (pressed(5)) weather.toggleWipers();
+      else if (pressed(12)) shifter.shift(1);
+      else if (pressed(13)) shifter.shift(-1);
+    } else if (state === "replay" && (pressed(0) || pressed(1) || pressed(9)))
+      results();
+    return buttons;
+  },
+  wheelConfig,
+  (devices) => {
+    if ($("wheelDevice")) previewWheel?.(devices, pedalZone);
+  },
+);
 onresize = resize;
 history.scrollRestoration = "manual";
 soundIcon();

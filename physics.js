@@ -5,7 +5,14 @@ import {
   stepVehicle as updateHandling,
   rollWheels,
 } from "./handling.js";
-import { resetDrivetrain, stepDrivetrain } from "./drivetrain.js";
+import {
+  prepareRunningGear,
+  tireCondition,
+  updateHeat,
+  cutRuts,
+  sampleRuts,
+} from "./running-gear.js";
+import { drivetrains, resetDrivetrain, stepDrivetrain } from "./drivetrain.js";
 import { resolveImpacts } from "./impacts.js";
 const clamp = (v, min, max) => Math.max(min, Math.min(v, max));
 const approach = (value, target, rate, dt) =>
@@ -91,7 +98,11 @@ function sampleTires(body, course, tireGrip = 1) {
     const ice = course.onIce?.(d);
     const water = course.inWater?.(d);
     wheel.surface = off ? "Verge" : ice ? "Ice" : water ? "Wet" : road;
+    const rutGrip = sampleRuts(body, wheel, laneOffset(wheel, course));
+    wheel.floor = wheel.ground - wheel.rut;
+    wheel.condition = tireCondition(body, wheel);
     wheel.grip =
+      rutGrip *
       course.grip *
       tireGrip *
       (off
@@ -162,16 +173,18 @@ function sampleRoad(body, course) {
       corner.d = body.d - dz;
       corner.X = body.X + dx;
     }
-    corner.floor = course.ground(corner.d, corner.X);
+    corner.ground = course.ground(corner.d, corner.X);
+    corner.floor = corner.ground - (corner.rut ?? 0);
   }
 }
 
-export function resetVehicle(body, course, car, vehicle, pos) {
+export function resetVehicle(body, course, car, vehicle, pos, recover = false) {
+  const previous = recover ? body.corners : null;
   const corners = car.userData.wheels.map((wheel) => {
     const rest = (wheel.userData.restY ??= wheel.position.y);
     wheel.position.y = rest;
     wheel.rotation.order = "YXZ";
-    wheel.rotation.x = wheel.rotation.y = 0;
+    wheel.rotation.x = wheel.rotation.y = wheel.rotation.z = 0;
     return {
       wheel,
       rest,
@@ -193,12 +206,16 @@ export function resetVehicle(body, course, car, vehicle, pos) {
     grip: 1,
     airborne: false,
     corners,
+    wheelbase:
+      Math.max(...corners.map((w) => w.z)) -
+      Math.min(...corners.map((w) => w.z)),
     heave: 0,
     pitchRate: 0,
     rollRate: 0,
     pitchMoment: corners.reduce((sum, c) => sum + c.arm ** 2, 0),
     rollMoment: corners.reduce((sum, c) => sum + c.x ** 2, 0),
   });
+  prepareRunningGear(body, course, previous);
   resetDrivetrain(body, vehicle);
   sampleRoad(body, course);
   sampleTires(body, course);
@@ -227,7 +244,9 @@ function poseWheels(body, car, dt) {
   for (const c of body.corners) {
     const travel = compression(body, c);
     const wheel = c.wheel;
-    wheel.position.y = c.rest + clamp(travel, -droop, bumpStop) / car.scale.y;
+    c.travel = clamp(travel, -droop, bumpStop);
+    wheel.position.y = c.rest + c.travel / car.scale.y;
+    c.camber = Math.sign(c.x) * (0.014 + c.travel * 0.26);
 
     c.contact = clamp((travel + droop) / 0.09, 0, 1);
     load += c.contact;
@@ -257,6 +276,16 @@ function suspension(
   // Aero load builds with speed. The progressive springs take up part of
   // this load, letting the chassis settle slightly at high speed.
   const downforce = 0.0045 * body.v ** 2;
+  const spring =
+    (setup.spring * condition.spring * (body.tune?.springs ?? 100)) / 100;
+  const damper =
+    (setup.damping * condition.damping * (body.tune?.damping ?? 100)) / 100;
+  for (const [a, b] of body.axles) {
+    // The anti-roll bar only resists a difference in travel across its axle.
+    const twist = (compression(body, a) - compression(body, b)) * spring * 0.12;
+    a.bar = twist;
+    b.bar = -twist;
+  }
   let lift = 0,
     pitch = 0,
     roll = 0;
@@ -272,8 +301,10 @@ function suspension(
     const force = clamp(
       gravity +
         downforce * 0.8 +
-        setup.spring * condition.spring * (travel - dive * c.arm - lean * c.x) +
-        setup.damping * condition.damping * relativeSpeed,
+        spring * (travel - dive * c.arm - lean * c.x) +
+        c.bar +
+        4200 * Math.max(0, travel - 0.074) ** 2 +
+        damper * (relativeSpeed < 0 ? 1.12 : 0.91) * relativeSpeed,
       0,
       6 * gravity,
     );
@@ -366,6 +397,9 @@ export function stepVehicle(body, course, car, vehicle, keys, dt) {
     },
     dt,
   );
+  body.yawRate = rate;
+  updateHeat(body, course, drivetrains[vehicle].mass, dt);
+  cutRuts(body, dt);
   if (course.route?.grade) {
     // Gravity acts along the track, even when the car is pointing back uphill.
     // Fade to a hold at walking speed so the starting grid and stops are stable.

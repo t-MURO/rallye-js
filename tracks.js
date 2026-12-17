@@ -168,7 +168,7 @@ export function createTracks(course, biome) {
         Math.max(
           body.rearLock || 0,
           Math.abs(body.slip) * 3.1,
-          wheel.spin || 0,
+          Math.abs(wheel.slipRatio ?? wheel.spin ?? 0),
         ),
       );
       const loose = biome !== 1 || wheel.surface === "Verge";
@@ -194,16 +194,21 @@ export function createTracks(course, biome) {
       const now = {
         x: p.x,
         z: p.z,
-        y: wheel.floor + 0.016,
+        y: (wheel.ground ?? wheel.floor) + 0.016,
         leftX: p.x - dx * w,
         leftZ: p.z - dz * w,
         rightX: p.x + dx * w,
         rightZ: p.z + dz * w,
       };
       if (linked) {
-        const opacity = loose ? 0.22 + 0.46 * skid : 0.77 * skid;
+        const opacity = loose
+          ? 0.22 + 0.46 * skid + (wheel.rut ?? 0) * 6
+          : 0.77 * skid;
         segment(old, now, opacity);
-        if (loose && (skid > 0.27 || Math.random() < 0.3)) {
+        if (
+          loose &&
+          (skid > 0.27 || Math.random() < 0.12 + (wheel.loose ?? 0.3) * 0.6)
+        ) {
           const s = side ? 1 : -1;
           gravel.eject(
             p.x,

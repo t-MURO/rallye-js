@@ -16,6 +16,14 @@ Drive with WASD or the arrow keys. Hold S or Down at a stop to reverse. Turn int
 
 **Tires** default to Auto. Choose Gravel, Tarmac, Wet or Snow to override the recommendation. Brake before a bend to load the front wheels. Lifting off the throttle or flicking the wheel from one side to the other can rotate the rear. A long handbrake pull can spin the car completely around. The chase camera follows the car through the spin. Steering remains fully manual.
 
+## Tuning and wheel controls
+
+Open **Stage setup → Car setup**. Softer springs and damping help the wheels follow rough roads. Increase the final drive for shorter gearing, or reduce it for a faster straight. More differential lock sends drive to the tire that has grip when the other is slipping. Front brake bias changes the balance under braking. Adjust cold pressure to suit the stage and watch the pressure rise as the tires warm up.
+
+Choose **Apply** to save for the selected car. **Cancel** discards edits, including a pending restore. Daily and weekly challenges use factory settings. **Pause → Wheel telemetry** shows individual tire and brake temperatures, pressure and longitudinal slip. Repeated hard braking can cause fade. Loose surfaces develop grooves as you drive. Recovery keeps heat and the grooves on the road. Restarting resets both. The thermal and suspension values are game estimates. Tires stay rigid.
+
+For a USB wheel exposed by the browser, press a wheel button, then open **Settings → Steering wheel** and pick the device. Match the axes and travel to the live readout. Use opposite halves of one axis for combined pedals. Check that the pedals read zero at rest before starting. Map the handbrake and paddles if available. Experimental vibration uses compatible dual-rumble actuators. Directional force feedback is unavailable.
+
 ## Events
 
 - **Historic career** offers [four era-inspired calendars](design/SEASONS.md) with 31 stages, seven fictional rivals and three difficulty levels. Pick a period car and race for points. Compare splits with the fastest rival and manage the 20-minute service budget between stages. Wear and damage always apply. Changing tire compound alone keeps the existing wear.

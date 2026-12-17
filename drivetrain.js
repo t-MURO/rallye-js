@@ -181,8 +181,8 @@ export function stepDrivetrain(
   // limiter. Let the clutch slip as the car pulls in the selected direction.
   const rolling = body.v * Math.cos(body.slip ?? 0);
   const wheelSpeed = Math.max(0, reversing ? -rolling : rolling);
-  const shaftRpm =
-    (wheelSpeed * spec.finalDrive * 60) / (2 * Math.PI * spec.radius);
+  const finalDrive = spec.finalDrive * ((body.tune?.gearing ?? 100) / 100);
+  const shaftRpm = (wheelSpeed * finalDrive * 60) / (2 * Math.PI * spec.radius);
   const braking = reversing ? gas : brake;
   body.throttle = braking ? 0 : reversing ? brake : gas;
   const gear = selectGear(body, spec, shaftRpm, shift);
@@ -240,8 +240,7 @@ export function stepDrivetrain(
     torqueAt(spec.torque, body.rpm) *
     (spec.offBoost + (1 - spec.offBoost) * body.boost);
   // Transfer crank torque to the tyre, allowing for driveline losses.
-  const accelPerNm =
-    (ratio * spec.finalDrive * 0.86) / (spec.radius * spec.mass);
+  const accelPerNm = (ratio * finalDrive * 0.86) / (spec.radius * spec.mass);
   const drive =
     shifting || body.limiter ? 0 : throttle * engineTorque * accelPerNm;
   const accel = reversing ? -Math.min(5, drive) : drive;

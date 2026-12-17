@@ -1562,3 +1562,149 @@ dialog:has(.preferenceGroups) > button {
     width: 100%;
   }
 }
+
+dialog :is(.tune, .wheelReport, .wheelSetup) {
+  border-block: 1px solid #ffffff24;
+  margin: 0 0 14px;
+  min-width: 0;
+  text-align: left;
+}
+dialog :is(.tune, .wheelReport, .wheelSetup) summary {
+  padding: 11px 1px;
+  color: white;
+  font-weight: 700;
+  font-size: 16px;
+}
+dialog :is(.tune, .wheelReport) summary span {
+  color: #adc2d4;
+  font-size: 13px;
+  float: right;
+}
+.tuneGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 8px;
+}
+.tuneGrid label {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  padding: 10px;
+  color: #fff;
+  font-size: 14px;
+}
+.tuneGrid output,
+.wheelReport .fading {
+  color: #ffba99;
+}
+.tuneGrid input[type="range"] {
+  width: 100%;
+  grid-column: 1/-1;
+  margin: 3px 0;
+  height: 24px;
+}
+.tuneGrid small,
+.tuneFooter,
+.wheelReport small {
+  font-size: 12px;
+  color: #adc2d4;
+}
+.tuneGrid small:last-child,
+.tuneGrid output {
+  text-align: right;
+}
+.tuneFooter {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 0;
+}
+dialog .tuneFooter #factoryTune {
+  width: auto;
+  flex: none;
+  padding: 8px;
+  background: #ffffff14;
+  font:
+    700 14px Barlow,
+    sans-serif;
+}
+dialog .tuneFooter #factoryTune:hover {
+  background: #ffffff25;
+}
+.wheelReport table {
+  width: 100%;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  border-collapse: collapse;
+}
+.wheelReport th:first-child {
+  text-align: left;
+}
+.wheelReport tr {
+  border-bottom: 1px solid #ffffff14;
+}
+.wheelReport td {
+  padding: 5px 0;
+  color: white;
+}
+.wheelReport small {
+  display: block;
+  padding: 8px 0;
+}
+@media (min-width: 560px) and (max-height: 740px) {
+  dialog:has(.setupFields) .profile {
+    grid-row: 3 / span 4;
+    align-self: start;
+  }
+  dialog:has(.setupFields) .tune {
+    grid-column: 2 / -1;
+  }
+}
+.wheelSetup select {
+  max-width: 62%;
+  min-width: 0;
+  padding: 6px;
+}
+.wheelGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+  gap: 2px 10px;
+}
+.wheelSetup label {
+  gap: 6px;
+  min-width: 0;
+}
+.wheelSetup output {
+  color: #ffba99;
+  font-variant-numeric: tabular-nums;
+}
+#wheelPreview {
+  display: block;
+  background: #0c1521;
+  padding: 12px;
+  margin-top: 8px;
+  border-radius: 4px;
+  position: sticky;
+  top: 0;
+}
+@media (min-width: 560px) and (max-height: 600px) {
+  dialog[open]:has(.setupFields) {
+    padding: 14px 18px;
+  }
+  dialog:has(.setupFields) h2 {
+    margin-bottom: 6px;
+    font-size: 30px;
+  }
+  dialog:has(.setupFields) .tune {
+    margin-bottom: 8px;
+  }
+  dialog:has(.setupFields) .tune summary {
+    padding-block: 7px;
+  }
+  dialog:has(.setupFields) .hint {
+    margin-block: 7px;
+  }
+  dialog:has(.setupFields) > button {
+    padding: 9px;
+  }
+}

@@ -389,3 +389,76 @@ test("changing weather progressively affects the fitted compound", () => {
   body.tires = "Auto";
   assert.equal(grip(0.3), 1);
 });
+
+test("differential lock transfers drive across a split surface and RWD leaves the front free", () => {
+  function accelerate(lock) {
+    const { body, course, run } = setup(undefined, 4);
+    course.surface = "Tarmac";
+    body.X = 3.9;
+    body.tune = { lock };
+    run(60, { KeyW: true });
+    const [fl, fr, rl, rr] = body.corners;
+    assert.equal(fl.force + fr.force, 0);
+    if (lock === 0) {
+      assert.ok(rr.slipRatio > rl.slipRatio);
+      assert.equal(rl.force, rr.force);
+    } else {
+      assert.ok(Math.abs(rr.slipRatio - rl.slipRatio) < 0.01);
+      assert.ok(rl.force > rr.force);
+    }
+    assert.ok(rl.force <= rl.limit && rr.force <= rr.limit);
+    return body.v;
+  }
+  assert.ok(accelerate(85) > accelerate(0));
+});
+
+test("wheel paths, brake bias and cold inflation change per-wheel forces", () => {
+  const { body, run } = setup();
+  body.v = 22;
+  body.tune = { bias: 70, pressure: 155 };
+  run(20, { KeyA: true, brake: 0.25 });
+  const [fl, fr, rl] = body.corners;
+  assert.ok(fl.steerAngle > fr.steerAngle && fr.roadSpeed > fl.roadSpeed);
+  assert.ok(fl.slipAngle !== fr.slipAngle && fl.retarding > 2 * rl.retarding);
+  assert.ok(fl.pressure > 155 && fl.pressure < 165);
+  assert.ok(fl.brakeTemp > rl.brakeTemp);
+});
+
+test("successive high-speed stops produce brake fade and cooling restores bite", () => {
+  const { body, course, run } = setup();
+  course.grip = 1;
+  course.surface = "Tarmac";
+  const stop = () => {
+    body.v = 42;
+    body.gear = 5;
+    const start = body.d;
+    for (let i = 0; i < 800 && body.v > 0.1; i++) run(1, { KeyS: true });
+    assert.ok(body.v <= 0.1);
+    return body.d - start;
+  };
+  const cold = stop();
+  for (let i = 0; i < 9; i++) stop();
+  const hot = stop();
+  assert.ok(body.corners[0].fade > 0);
+  assert.ok(hot > cold + 3);
+  body.v = 0;
+  run(20000);
+  assert.equal(body.corners[0].fade, 0);
+  assert.ok(stop() < hot);
+});
+
+test("loose-road wear persists during recovery but a fresh run clears grooves and heat", () => {
+  const { body, course, run, wheels } = setup();
+  const car = { userData: { wheels }, scale: { x: 1, y: 1, z: 1 } };
+  course.surface = "Gravel";
+  body.v = 18;
+  run(60, { KeyS: true });
+  assert.ok(body.ruts.size > 0 && body.corners.some((w) => w.rut > 0));
+  const temp = body.corners[0].brakeTemp;
+  resetVehicle(body, course, car, 0, 1, true);
+  assert.equal(body.corners[0].brakeTemp, temp);
+  assert.ok(body.corners[0].rut > 0);
+  resetVehicle(body, course, car, 0, 0);
+  assert.equal(body.ruts.size, 0);
+  assert.equal(body.corners[0].brakeTemp, body.ambient);
+});
