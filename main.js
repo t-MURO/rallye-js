@@ -37,7 +37,7 @@ import { modelCredits } from "./credits";
 import { soundCredits, radioCredits } from "./soundCredits";
 import { cars } from "./garage.js";
 import { flag, openGallery, moveInGallery } from "./gallery.js";
-import { moveEventFocus } from "./event-navigation.js";
+import { moveMenuFocus } from "./event-navigation.js";
 import { buildCar } from "./car";
 import { drivetrains, gearLabel } from "./drivetrain.js";
 import { stages, makeStage } from "./stage";
@@ -52,7 +52,12 @@ import { beginWear, snapshotWear, wearIndicator, jobs } from "./service.js";
 import { createChampionship } from "./championship";
 import { createReplay } from "./replay";
 import { createWeather } from "./weather";
-import { samplePad, startController, navigateDialog } from "./controls";
+import {
+  samplePad,
+  startController,
+  navigateDialog,
+  moveDialogFocus,
+} from "./controls";
 import { createShifter } from "./shifting";
 import {
   preferences,
@@ -93,6 +98,7 @@ let conditions = "Clear",
   pedalZone = 0.05;
 let landing = 0,
   impact = 0;
+let damagePreference = false;
 const body = { damageEnabled: false, manual: false, tires: "Auto" };
 let outing,
   finishAt,
@@ -158,6 +164,9 @@ const nextPaint = () =>
     requestAnimationFrame(() => requestAnimationFrame(resolve)),
   );
 async function loadStage(index, variant = 0, reverse = false) {
+  const previous = $("menu").contains(document.activeElement)
+    ? document.activeElement
+    : null;
   $("menu").inert = true;
   loading.hidden = false;
   loading.classList.remove("ready");
@@ -178,6 +187,7 @@ async function loadStage(index, variant = 0, reverse = false) {
   );
   loading.hidden = true;
   $("menu").inert = false;
+  previous?.focus({ preventScroll: true });
 }
 function resize() {
   camera.aspect = innerWidth / innerHeight;
@@ -537,6 +547,7 @@ function start() {
   weather.reset();
   sampleConditions(0);
   finishAt = outing?.finishAt ?? course.len;
+  if (!rally) body.damageEnabled = damagePreference;
   body.tune = readTune(vehicle, season?.lobby ? "lobby" : eventId);
   reset(0);
   beginWear(
@@ -606,12 +617,16 @@ function home() {
   render();
 }
 
-function dialog(title, content, options) {
+function dialog(title, content, options, cancel = cancelDialog) {
   inputs.shift = 0;
   keys = {};
   audio.stop();
   notes.cancel();
   const m = $("modal");
+  m.oncancel = (e) => {
+    e.preventDefault();
+    cancel();
+  };
   m.innerHTML = "<h2>" + title + "</h2>" + content;
   options.forEach(([label, action]) => {
     let b = document.createElement("button");
@@ -631,6 +646,9 @@ function pause() {
   cancelAnimationFrame(frame);
   state = "paused";
   feedback.stop();
+  pauseMenu();
+}
+function pauseMenu() {
   const condition = body.wear
     ? jobs
         .map(
@@ -650,6 +668,7 @@ function pause() {
       wheelReport(body),
     [
       ["Resume", run],
+      ["Settings", openSettings],
       ...(outing?.recce
         ? [
             [
@@ -673,6 +692,7 @@ function pause() {
       ],
     ],
   );
+  $("modal").querySelector("button").focus();
 }
 function championshipIntro() {
   if ($("start").disabled) return;
@@ -681,11 +701,12 @@ function championshipIntro() {
     "CHAMPIONSHIP",
     `<p>${cars[vehicle][0]} · ${conditions} · ${daylight}</p>
    ${standings(entry, stages)}
-   <p class="hint">${stages.length} stages, one car. ${body.damageEnabled ? "Damage carries over. Between stages, repair for up to 20 seconds or keep your time and drive with reduced performance." : "Vehicle damage is off."}</p>`,
+   <p class="hint">${stages.length} stages, one car. ${damagePreference ? "Damage carries over. Between stages, repair for up to 20 seconds or keep your time and drive with reduced performance." : "Vehicle damage is off."}</p>`,
     [
       [
         "Start championship",
         () => {
+          body.damageEnabled = damagePreference;
           rally = entry;
           nextRound(false);
         },
@@ -960,7 +981,13 @@ function loop(now) {
   if (d >= finishAt) finish();
   else frame = requestAnimationFrame(loop);
 }
-$("settings").onclick = () => {
+$("settings").onclick = openSettings;
+function openSettings() {
+  function done() {
+    previewWheel = undefined;
+    if (state === "paused") pauseMenu();
+    else $("modal").close();
+  }
   dialog(
     "SETTINGS",
     preferences +
@@ -969,7 +996,8 @@ $("settings").onclick = () => {
       modelCredits +
       soundCredits +
       radioCredits,
-    [["Done", () => $("modal").close()]],
+    [["Done", done]],
+    done,
   );
   bindGraphics(course, resize);
   previewWheel = bindWheel(wheelConfig);
@@ -1021,27 +1049,28 @@ $("settings").onclick = () => {
       save();
     };
   }
-  $("damageEnabled").checked = body.damageEnabled;
-  $("damageEnabled").onchange = (e) => (body.damageEnabled = e.target.checked);
+  const damage = $("damageEnabled");
+  if (state === "paused") damage.before("· next run ");
+  damage.checked = damagePreference;
+  damage.onchange = () => (damagePreference = damage.checked);
   $("sound").checked = sound;
   $("sound").onchange = (e) => {
     sound = e.target.checked;
     soundIcon();
   };
-};
+}
 $("audio").onclick = () => {
   sound = !sound;
   soundIcon();
 };
-$("modal").oncancel = (e) => {
-  e.preventDefault();
+function cancelDialog() {
   if (events.back()) return;
   if (state === "menu" && $("modal").querySelector(".rounds"))
     return events.hub();
   if (state === "paused") run();
   else if (state === "finished") home();
   else $("modal").close();
-};
+}
 $("skip").onclick = results;
 function openEvents() {
   if (!$("start").disabled && loading.hidden) events.hub();
@@ -1114,19 +1143,33 @@ async function toggleFullscreen() {
   }
 }
 onkeydown = (e) => {
-  if (e.target.matches?.("input[type=text]")) return;
-  if (e.code === "KeyF" && !e.metaKey && !e.ctrlKey && !e.altKey) {
+  if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+  const arrow = e.key.startsWith("Arrow");
+  if (
+    e.target.matches?.("input[type=text]") &&
+    !["ArrowUp", "ArrowDown"].includes(e.key)
+  )
+    return;
+  if (e.code === "KeyF") {
     e.preventDefault();
     if (!e.repeat) toggleFullscreen();
     return;
   }
   if (!loading.hidden || state === "workshop") return;
   if ($("modal").open) {
-    if (
-      moveInGallery(document.activeElement, e.key) ||
-      moveEventFocus($("modal"), e.key)
-    )
+    if (arrow) {
       e.preventDefault();
+      if (!moveInGallery(document.activeElement, e.key))
+        moveDialogFocus($("modal"), e.key);
+    } else if (e.key === "Enter" && e.target.type === "checkbox") {
+      e.preventDefault();
+      if (!e.repeat) e.target.click();
+    }
+    return;
+  }
+  if (state === "menu" && arrow) {
+    e.preventDefault();
+    moveMenuFocus($("menu"), e.key);
     return;
   }
   if (state === "replay") {

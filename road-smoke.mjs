@@ -78,7 +78,7 @@ try {
         if(!car.userData.detailed)throw Error("Fallback car "+index);
       },
       enter(){
-        body.damageEnabled=${wear};
+        damagePreference=${wear};
         conditions=${JSON.stringify(conditions)};daylight=${JSON.stringify(daylight)};sound=false;applyConditions();start();
         cancelAnimationFrame(frame);
         clock.advance(3);

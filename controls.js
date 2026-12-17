@@ -62,6 +62,35 @@ export function startController(onPad, wheel, preview) {
   requestAnimationFrame(poll);
 }
 
+// Keyboard and D-pad share the same focus order. Up/down moves between
+// fields and left/right edits a value without opening a native picker.
+export function moveDialogFocus(dialog, direction) {
+  const current = document.activeElement;
+  const horizontal = direction === "ArrowLeft" || direction === "ArrowRight";
+  const step = direction === "ArrowUp" || direction === "ArrowLeft" ? -1 : 1;
+  if (horizontal && current.tagName === "SELECT") {
+    const n = current.options.length;
+    if (n > 1) {
+      current.selectedIndex = (current.selectedIndex + step + n) % n;
+      current.dispatchEvent(new Event("input", { bubbles: true }));
+      current.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    return;
+  }
+  if (horizontal && current.type === "range") {
+    current.stepUp(step);
+    current.dispatchEvent(new Event("input", { bubbles: true }));
+    return;
+  }
+  if (moveEventFocus(dialog, direction)) return;
+  const items = dialogControls(dialog);
+  const i = items.indexOf(current);
+  const start = i < 0 && step < 0 ? 0 : i;
+  const target = items[(start + items.length + step) % items.length];
+  target?.focus();
+  target?.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+
 export function navigateDialog(
   dialog,
   pressed,
@@ -69,28 +98,9 @@ export function navigateDialog(
     (_, index) => pressed(index + 12),
   ),
 ) {
-  if (!direction && !pressed(0) && !pressed(1) && !pressed(9)) return;
-  if (moveEventFocus(dialog, direction, true)) return;
-  const items = dialogControls(dialog);
-  const current = document.activeElement;
-  const i = items.indexOf(current);
-  if (pressed(12) || pressed(13)) {
-    const start = i < 0 && pressed(12) ? 0 : i;
-    items[
-      (start + items.length + (pressed(12) ? -1 : 1)) % items.length
-    ]?.focus();
-  } else if (pressed(14) || pressed(15)) {
-    const dir = pressed(14) ? -1 : 1;
-    if (current.tagName === "SELECT") {
-      current.selectedIndex =
-        (current.selectedIndex + dir + current.options.length) %
-        current.options.length;
-      current.dispatchEvent(new Event("change"));
-    } else if (current.type === "range") {
-      current.stepUp(dir);
-      current.dispatchEvent(new Event("input"));
-    }
-  } else if (pressed(0) && i >= 0) current.click();
+  if (direction) return moveDialogFocus(dialog, direction);
+  if (pressed(0) && dialogControls(dialog).includes(document.activeElement))
+    document.activeElement.click();
   else if (pressed(1) || pressed(9))
     dialog.dispatchEvent(new Event("cancel", { cancelable: true }));
 }

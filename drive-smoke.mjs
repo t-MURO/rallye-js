@@ -81,6 +81,23 @@ try {
   await page.keyboard.up("w");
   await page.keyboard.press("Escape");
   await page.keyboard.press("q");
+  const pausedTime = await page.textContent("#time");
+  await page.getByRole("button", { name: "Settings", exact: true }).tap();
+  assert.equal(await page.isChecked("#sound"), false);
+  await page.fill("#fov", "82");
+  await page.check("#damageEnabled");
+  await button("Done");
+  assert.match(await page.innerText("#modal"), /PAUSED[\s\S]*Damage off/);
+  await page.keyboard.press("ArrowDown");
+  assert.equal(await page.innerText(":focus"), "Settings");
+  await page.keyboard.press("Enter");
+  assert.equal(await page.inputValue("#fov"), "82");
+  assert.equal(await page.isChecked("#damageEnabled"), true);
+  await page.keyboard.press("Escape");
+  await page.getByText("PAUSED", { exact: true }).waitFor();
+  assert.equal(await page.textContent("#time"), pausedTime);
+  assert.equal(await page.textContent("#gear"), "2");
+  await shot("pause-settings");
   await button("Resume");
   await page.waitForFunction(
     () => Number(document.getElementById("speed").textContent) < 34,
@@ -116,6 +133,12 @@ try {
   await page.keyboard.down("w");
   await gear(2);
   await page.keyboard.up("w");
+  await page.click("#pause");
+  await page.waitForSelector("#modal .wearReport");
+  await button("Settings");
+  await button("Done");
+  await page.keyboard.press("Escape");
+  await page.waitForSelector("#modal", { state: "hidden" });
   assert.deepEqual(errors, []);
   console.log(
     "Passed manual keyboard and touch, muted instruments, reverse, recovery and automatic upshift",

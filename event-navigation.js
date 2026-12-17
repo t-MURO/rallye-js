@@ -6,7 +6,9 @@ export function dialogControls(dialog) {
     ),
   ].filter(
     (field) =>
-      !field.closest("[hidden], [inert]") && field.getClientRects().length,
+      !field.closest(
+        "[hidden], [inert], details:not([open]) > :not(summary)",
+      ) && field.getClientRects().length,
   );
 }
 
@@ -51,16 +53,30 @@ function neighbor(items, current, vertical, step) {
   return nearest;
 }
 
-export function moveEventFocus(dialog, key, controller = false) {
-  if (!key?.startsWith("Arrow")) return false;
+// Use the rendered rows, since Start moves to its own row in portrait.
+export function moveMenuFocus(menu, key) {
+  const items = dialogControls(menu);
+  const current = items.includes(document.activeElement)
+    ? document.activeElement
+    : (menu.querySelector("#start:enabled") ?? items[0]);
+  if (!current) return;
+  const vertical = key === "ArrowUp" || key === "ArrowDown";
+  const step = key === "ArrowUp" || key === "ArrowLeft" ? -1 : 1;
+  let target = neighbor(items, current, vertical, step);
+  if (!target) {
+    // At an edge, wrap to the opposite end of the row or column.
+    target = current;
+    let next;
+    while ((next = neighbor(items, target, vertical, -step))) target = next;
+  }
+  target.focus({ preventScroll: true });
+}
+
+export function moveEventFocus(dialog, key) {
   const panel = dialog.querySelector(".eventPanel");
   if (!panel) return false;
   const current = document.activeElement;
   const vertical = key === "ArrowUp" || key === "ArrowDown";
-  // Arrow presses edit native selects, ranges and aliases. The pad uses
-  // left/right to adjust a field and up/down to move to another control.
-  if (current.matches("input, select") && (!controller || !vertical))
-    return false;
   const items = dialogControls(panel);
   const i = items.indexOf(current);
   const step = key === "ArrowUp" || key === "ArrowLeft" ? -1 : 1;

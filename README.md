@@ -6,9 +6,11 @@ Build once with `npm ci` and `npm run build`. Open `dist/index.html` in a WebGL 
 
 ## Start a stage
 
+Use **arrow keys** to move through menus, **Enter** to choose and **Escape** to go back. In settings and setup, use **↑ ↓** to move between controls and **← →** to adjust values. **Enter** or **Space** toggles a checkbox.
+
 Choose **Stage setup** for the route, elevation profile, weather, time of day, tires and gearbox. Select the grid counter between the arrows for a gallery of all ten countries, then select the stage name to pick a route. Each country offers a classic stage, a second route and a longer endurance stage. Each has a reverse direction with its own records. Clear, rain, snow and fog work with day, dusk and night. Dynamic weather brings in a front during the run, then clears again. Use **L** for lights and **V** for wipers.
 
-Drive with WASD or the arrow keys. Hold S or Down at a stop to reverse. Turn into a tight bend, tap Space (H/B on touchscreens) to lock the rear wheels, then release and countersteer as grip returns. Short pulls keep more speed. Snow takes longer to regain grip than tarmac. Use F to toggle fullscreen, C to switch views, R to recover and Escape to pause. Recovery adds three seconds. On touchscreens, use the on-screen buttons. A lower pace-note number means a tighter turn.
+Drive with WASD or the arrow keys. Hold S or Down at a stop to reverse. Turn into a tight bend, tap Space (H/B on touchscreens) to lock the rear wheels, then release and countersteer as grip returns. Short pulls keep more speed. Snow takes longer to regain grip than tarmac. Use F to toggle fullscreen, C to switch views, R to recover and Escape to pause. Choose **Pause → Settings** to adjust controls, sound, graphics and cockpit preferences mid-stage. **Done** or Escape returns to the pause menu. Vehicle damage changes apply to the next run. Recovery adds three seconds. On touchscreens, use the on-screen buttons. A lower pace-note number means a tighter turn.
 
 **Co-driver** shows a corner grade, distance and up to two following notes. Enable **Spoken pace notes** in Settings to hear linked directions, distances and hazard calls, including cuts beside rocks. Choose a lead time of 1.5 to 5.5 seconds. At high speed a severe hazard can trigger an earlier warning. The recorded English words play offline, independently of engine sound. See [recording credits and the call vocabulary](sounds/CODRIVER.md).
 

@@ -61,7 +61,60 @@ try {
   const ready = () => page.waitForSelector("#menu:not([inert]) #start:enabled");
   await page.goto(server.resolvedUrls.local[0]);
   await ready();
-  await page.tap("#championship");
+  const key = (name) => page.keyboard.press(name);
+  await key("ArrowLeft");
+  await focus("#view");
+  await key("ArrowRight");
+  await focus("#start");
+  await key("ArrowUp");
+  await focus("#setup");
+  await key("Enter");
+  await focus("#route");
+  await key("ArrowDown");
+  await focus("#direction");
+  await key("ArrowRight");
+  assert.equal(await page.inputValue("#direction"), "Reverse");
+  await key("Escape");
+  await focus("#setup");
+  await key("ArrowLeft");
+  await focus("#next");
+  await key("Enter");
+  await ready();
+  await focus("#next");
+  await key("ArrowUp");
+  await focus("#track");
+  await key("ArrowUp");
+  await focus("#championship");
+  await key("ArrowRight");
+  await focus("#audio");
+  await key("ArrowRight");
+  await focus("#settings");
+  await key("Enter");
+  await focus("#damageEnabled");
+  await key("ArrowDown");
+  await focus("#ghost");
+  const checked = await page.isChecked("#ghost");
+  await key("Enter");
+  assert.equal(await page.isChecked("#ghost"), !checked);
+  await key("ArrowDown");
+  await focus("#steerZone");
+  const zone = Number(await page.inputValue("#steerZone"));
+  await key("ArrowRight");
+  assert.equal(Number(await page.inputValue("#steerZone")), zone + 1);
+  // Closed steering-wheel controls must not trap focus before Done.
+  await page.focus(".wheelSetup summary");
+  for (
+    let i = 0;
+    i < 10 && !(await page.locator("#modal > button:focus").count());
+    i++
+  )
+    await key("ArrowDown");
+  await focus("#modal > button");
+  await key("Enter");
+  await focus("#settings");
+  await key("ArrowRight");
+  await focus("#championship");
+  await key("Enter");
   await press(15);
   await focus("#quickEvent");
   assert.notEqual(
@@ -99,7 +152,7 @@ try {
   await focus("#entryCar");
   await press(13);
   await focus("#levelChoice");
-  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("ArrowLeft");
   assert.equal(await page.inputValue("#levelChoice"), "Easy");
   await press(13);
   await press(0);

@@ -1059,6 +1059,11 @@ dialog button:hover {
 dialog button:first-of-type:hover {
   background: #ff694e;
 }
+#menu button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px #091523c9;
+}
 dialog button:focus-visible,
 dialog[data-gamepad] :focus,
 dialog :focus-visible {
