@@ -1,0 +1,696 @@
+dialog:has(.eventPanel) {
+  width: min(725px, 94vw);
+  background: linear-gradient(130deg, #1c2d40 0%, #101e2c 60%, #0b1725 100%);
+  padding: clamp(16px, 2.1vw, 30px);
+  font-variant-numeric: tabular-nums;
+  scroll-padding: 16px;
+  scrollbar-color: #597089 transparent;
+  scrollbar-width: thin;
+}
+dialog:has(.eventHome),
+dialog:has(.newSeason) {
+  width: min(900px, 95vw);
+}
+dialog:has(.eventPanel) h2 {
+  margin-bottom: 20px;
+  letter-spacing: -0.02em;
+}
+.eventPanel h3 {
+  margin: 18px 0 10px;
+  font:
+    800 21px/1 "Barlow Condensed",
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.015em;
+}
+.eventPanel p {
+  margin: 12px 0 0;
+  line-height: 1.35;
+}
+.eventPanel .quiet,
+.eventPanel span {
+  font-size: 14px;
+  color: #c1cfdf;
+  line-height: 1.3;
+}
+.eventPanel .notice:empty {
+  display: none;
+}
+.eventPanel .notice {
+  font-size: 14px;
+  color: #ffce85;
+}
+.eventPanel .success {
+  font-size: 14px;
+  color: #8ee4bf;
+}
+.eventPanel small {
+  color: #b6cadd;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font:
+    700 11px/1.3 Barlow,
+    sans-serif;
+}
+.eventPanel button:not(.servicePark button) {
+  width: auto;
+  margin: 0;
+  padding: 12px 16px;
+  display: inline-flex;
+  align-items: center;
+  text-align: left;
+  justify-content: center;
+  line-height: 1.1;
+  background: #ffffff0e;
+  color: #f6f9fc;
+  border: 1px solid #ffffff23;
+  font:
+    700 15px/1.18 Barlow,
+    sans-serif;
+  border-radius: 6px;
+  touch-action: manipulation;
+}
+.eventPanel button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.eventPanel .eventActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 21px;
+}
+.eventPanel .eventActions button:first-child,
+.eventPanel .standTabs [aria-pressed="true"],
+.eventPanel .scoreActions button[data-share] {
+  background: #f94427;
+  border-color: transparent;
+}
+.eventPanel .eventActions button:first-child {
+  flex: 1;
+}
+.eventPanel
+  :is(.eventLinks, .eventActions, .scoreActions, .standTabs)
+  button:hover {
+  background: #405972;
+}
+.eventPanel .standTabs button[aria-pressed="true"]:hover,
+.eventPanel .eventActions button:first-child:hover,
+.eventPanel .scoreActions [data-share]:hover {
+  background: #ff6347;
+}
+.eventPanel .eventGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.eventPanel .eventGrid .eventTile {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  min-height: clamp(162px, 22vh, 212px);
+  padding: 19px;
+  background: linear-gradient(145deg, #344a61, #203449 68%, #162639);
+  border: 1px solid #ffffff27;
+}
+.eventTile img {
+  position: absolute;
+  z-index: -2;
+  pointer-events: none;
+  transition: transform 0.28s ease;
+}
+.eventTile.vehicle img {
+  right: 1%;
+  width: 70%;
+  height: 64%;
+  top: 3%;
+  object-fit: contain;
+  object-position: 100% center;
+  filter: drop-shadow(0 8px 6px #05111db0);
+}
+.eventTile.country img {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.eventTile::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(0deg, #071321e8, transparent 58%);
+}
+.eventTile.country::before {
+  background:
+    linear-gradient(0deg, #05121afc 0%, #0713217d 60%, transparent),
+    linear-gradient(90deg, #05182977, transparent);
+}
+.eventTile small {
+  position: absolute;
+  top: 15px;
+  left: 16px;
+  padding: 5px 8px;
+  border-radius: 3px;
+  color: #fff;
+  background: #091b2bde;
+}
+#careerEvent small {
+  background: #eb4025;
+}
+.eventTile b {
+  font:
+    italic 800 clamp(26px, 3vw, 34px)/1 "Barlow Condensed",
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: -0.012em;
+}
+.eventTile span {
+  margin-top: 5px;
+  font-weight: 600;
+  color: #e3edf8;
+}
+.eventPanel .eventGrid .eventTile:hover {
+  border-color: #ff603f;
+}
+.eventTile:hover img {
+  transform: scale(1.035);
+}
+.eventLinks {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-top: 13px;
+}
+.eventPanel .eventLinks button {
+  flex: 1;
+  flex-direction: column;
+  min-width: 110px;
+  padding: 10px;
+  font-size: 14px;
+}
+.eventLinks button span {
+  display: block;
+  font-weight: 600;
+  font-size: 12px;
+  margin-top: 3px;
+}
+.eventPanel .eventLinks #stageScores {
+  flex: 1.7;
+}
+.eventHome .eventActions {
+  position: absolute;
+  right: clamp(16px, 2.1vw, 30px);
+  top: clamp(16px, 2.1vw, 30px);
+  margin: 0;
+}
+.eventHome .eventActions button:first-child {
+  background: #ffffff10;
+  border: 1px solid #fff3;
+  padding: 10px 17px;
+}
+.raceStrip {
+  display: grid;
+  grid-template-columns: 125px 1fr;
+  gap: 16px;
+  align-items: center;
+  padding: 11px;
+  background: #ffffff0a;
+  border: 1px solid #ffffff19;
+  border-radius: 7px;
+}
+.raceStrip > img {
+  width: 100%;
+  border-radius: 3px;
+  aspect-ratio: 1.62;
+  object-fit: cover;
+}
+.raceStrip b {
+  display: block;
+  font:
+    800 clamp(20px, 2.1vw, 26px)/1.07 "Barlow Condensed",
+    sans-serif;
+  margin: 3px 0;
+}
+.raceStrip b i {
+  color: #ff5939;
+  margin: 0 2px;
+}
+.raceStrip .nation {
+  display: inline-block;
+  width: 25px;
+  height: 17px;
+  margin-right: 3px;
+}
+.eventMetrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 12px 0;
+}
+.eventMetrics > div,
+.medals > div {
+  background: #ffffff0b;
+  border-radius: 5px;
+  padding: 12px 14px;
+  min-width: 0;
+  flex: 1 1 80px;
+}
+.eventMetrics strong,
+.personalTime strong {
+  font:
+    800 clamp(22px, 2vw, 29px)/1.1 "Barlow Condensed",
+    sans-serif;
+  display: block;
+  margin-top: 4px;
+}
+.medals {
+  display: grid;
+  gap: 7px;
+  grid-template-columns: 1fr 1fr;
+}
+.medals > div {
+  border-left: 3px solid #465767;
+}
+.medals .unlocked {
+  border-color: #6edba7;
+  color: #9cf4c6;
+  background: #68dca414;
+}
+.medals span,
+.timingRow div span,
+.calendar div span,
+.personalTime span {
+  display: block;
+  font-size: 13px;
+  margin-top: 3px;
+}
+.bestSeason,
+.personalTime,
+.scoreHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 9px 0;
+}
+.bestSeason {
+  border-bottom: 1px solid #ffffff1a;
+}
+.seasonForm {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.seasonForm h3 {
+  margin: 0 0 10px;
+}
+.seasonChoice label,
+.eventPanel .alias {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+  background: none;
+  padding: 0;
+  margin: 0 0 14px;
+  color: #b9c9d8;
+  font-size: 13px;
+}
+.eventPanel .alias {
+  margin: 12px 0;
+}
+.eventPanel :is(select, input[type="text"]) {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  height: 42px;
+  font:
+    600 16px Barlow,
+    sans-serif;
+  border: 1px solid #fff3;
+  background: #152536;
+  color: #fff;
+  border-radius: 5px;
+  padding: 0 10px;
+}
+.entryPhoto {
+  display: block;
+  width: 94%;
+  height: min(138px, 17vh);
+  object-fit: contain;
+  margin: 0 auto;
+  filter: drop-shadow(0 9px 5px #020e1fb0);
+}
+#entryStats {
+  text-align: center;
+  margin-top: 4px;
+}
+.calendar {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.calendar li {
+  display: grid;
+  grid-template-columns: 22px 24px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 7px 8px;
+  border-bottom: 1px solid #ffffff1c;
+  font-size: 14px;
+}
+.calendar .nation {
+  height: 16px;
+  width: 24px;
+}
+.calendar li div:last-child {
+  text-align: right;
+}
+.calendar div span {
+  margin: 0;
+  font-size: 12px;
+}
+.calendar .nextRound,
+.eventPanel .isPlayer {
+  background: #ff492d26;
+  border-radius: 4px;
+  box-shadow: inset 3px 0 #ff5939;
+}
+.standTabs,
+.scoreActions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.standTabs {
+  margin-top: 15px;
+}
+.eventPanel .standTabs button {
+  flex: 1;
+  font-size: 14px;
+  padding: 10px;
+}
+.timingRow,
+.scoreRow {
+  display: grid;
+  grid-template-columns: 40px 1fr 105px 38px;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-bottom: 1px solid #ffffff16;
+  font-size: 15px;
+}
+.timingRow > :is(:last-child, :nth-last-child(2)) {
+  text-align: right;
+}
+.timingRow div span {
+  margin: 1px 0;
+  font-size: 12px;
+}
+.timingRow > span:nth-last-child(2) {
+  color: #fff;
+  font-weight: 700;
+}
+.timingRow:first-child {
+  padding-top: 12px;
+}
+.scoreRow {
+  grid-template-columns: 24px minmax(0, 1fr) 90px auto;
+  gap: 10px;
+  padding: 10px;
+}
+.scoreRow b {
+  overflow-wrap: anywhere;
+}
+.scoreHeading h3 {
+  margin: 12px 0 0;
+}
+.eventPanel .scoreActions button {
+  padding: 8px 11px;
+  font-size: 13px;
+}
+.eventPanel .scoreHeading span {
+  margin-top: 10px;
+}
+.personalRecord {
+  padding: 0 0 10px;
+  border-bottom: 1px solid #ffffff23;
+}
+.eventPanel .onlineTimes .quiet {
+  margin: 2px 0 12px;
+}
+@media (max-width: 680px) {
+  .eventPanel .eventGrid {
+    gap: 7px;
+  }
+  .eventPanel .eventGrid .eventTile {
+    min-height: 154px;
+    padding: 11px;
+  }
+  .eventTile small {
+    top: 9px;
+    left: 8px;
+    font-size: 9px;
+    padding: 4px 5px;
+  }
+  .eventTile.vehicle img {
+    width: 91%;
+    height: 45%;
+    top: 13%;
+    right: 4%;
+  }
+  .eventTile b {
+    font-size: 21px;
+  }
+  .eventTile span {
+    font-size: 12px;
+    line-height: 1.12;
+  }
+  .eventPanel .eventLinks button {
+    font-size: 13px;
+    min-width: 36%;
+  }
+  .eventPanel .eventLinks #stageScores {
+    flex: 1;
+  }
+  .eventPanel .eventActions button {
+    padding: 11px;
+    font-size: 14px;
+  }
+  .seasonForm {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .eventPanel .eventMetrics > div {
+    padding: 9px;
+  }
+  .eventPanel .eventMetrics strong {
+    font-size: 19px;
+  }
+  .raceStrip {
+    grid-template-columns: 76px 1fr;
+    gap: 10px;
+    padding: 8px;
+  }
+  .raceStrip > img {
+    height: 100%;
+    object-fit: cover;
+  }
+  .raceStrip span,
+  .eventMetrics small,
+  .eventPanel .quiet {
+    font-size: 12px;
+  }
+  .raceStrip .nation {
+    width: 20px;
+    height: 14px;
+  }
+  .timingRow {
+    grid-template-columns: 22px minmax(0, 1fr) 76px 25px;
+    padding: 6px;
+    font-size: 13px;
+    gap: 5px;
+  }
+  .timingRow span,
+  .timingRow div span {
+    font-size: 11px;
+  }
+  .timingRow small {
+    font-size: 9px;
+  }
+  .scoreRow {
+    grid-template-columns: 24px 1fr auto;
+  }
+  .scoreRow .scoreActions {
+    grid-column: 2/-1;
+  }
+  .eventPanel .standTabs button {
+    font-size: 13px;
+    padding: 9px 6px;
+  }
+  .medals > div {
+    padding: 10px;
+    font-size: 14px;
+  }
+  .medals span {
+    font-size: 12px;
+  }
+  .eventPanel .calendar li {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .calendar div span {
+    font-size: 11px;
+  }
+}
+@media (max-height: 500px) {
+  .eventPanel .eventGrid .eventTile {
+    min-height: 136px;
+    padding: 12px;
+  }
+  .eventTile small {
+    top: 8px;
+    left: 10px;
+  }
+  .eventTile b {
+    font-size: 23px;
+  }
+  .eventTile span {
+    font-size: 12px;
+  }
+  .eventPanel .eventActions {
+    margin-top: 12px;
+  }
+  .eventHome .eventActions {
+    margin-top: 0;
+  }
+}
+.eventPanel
+  :is(.timingRow, .calendar, .medals, .bestSeason, .scoreRow, .personalTime)
+  b {
+  font:
+    700 15px/1.1 Barlow,
+    sans-serif;
+  letter-spacing: normal;
+  white-space: normal;
+}
+.eventPanel .timingRow b,
+.eventPanel .calendar b {
+  font-size: 14px;
+}
+.eventPanel:not(.eventHome) .eventActions {
+  position: sticky;
+  z-index: 2;
+  bottom: calc(-1 * clamp(16px, 2.1vw, 30px));
+  background: linear-gradient(0deg, #101d2c 80%, transparent);
+  padding: 15px 0 clamp(16px, 2.1vw, 30px);
+  margin: 6px 0 calc(-1 * clamp(16px, 2.1vw, 30px));
+}
+.eventPanel .eventActions button {
+  background: #263647;
+}
+.eventPanel .eventActions button:first-child {
+  background: #f94427;
+}
+.eventPanel.eventHome .eventActions button:first-child {
+  background: #ffffff10;
+}
+.eventPanel .timingRow :is(div, span) {
+  min-width: 0;
+}
+@media (max-width: 680px) {
+  .eventPanel :is(.calendar, .timingRow, .scoreRow) b {
+    font-size: 13px;
+  }
+  .eventPanel .eventActions button {
+    padding: 10px 8px;
+    white-space: nowrap;
+  }
+  .eventPanel .timingRow div span {
+    line-height: 1.13;
+  }
+}
+.wearReport {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.wearReport span {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 10px;
+  background: #ffffff0b;
+  border-radius: 4px;
+}
+.ghostGap {
+  font-variant-numeric: tabular-nums;
+  color: #c7e9f9;
+}
+@media (max-width: 425px) {
+  .wearReport span {
+    font-size: 13px;
+  }
+}
+@media (max-width: 380px) {
+  .eventPanel .eventGrid .eventTile {
+    padding: 9px 8px;
+    min-height: 145px;
+  }
+  .eventTile b {
+    font-size: clamp(16px, 5.25vw, 20px);
+  }
+  .eventTile small {
+    font-size: 8px;
+    letter-spacing: 0.04em;
+  }
+  .eventTile span {
+    font-size: 11px;
+  }
+  .eventPanel .eventActions {
+    gap: 5px;
+  }
+  .eventPanel .eventActions button {
+    font-size: 12px;
+    padding: 10px 7px;
+  }
+}
+.historyRows {
+  margin-top: 16px;
+}
+.postedRun {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(85px, 24%) auto;
+  gap: 12px;
+  align-items: center;
+  border-top: 1px solid #ffffff23;
+  padding: 12px 0;
+  overflow-wrap: anywhere;
+}
+.postedRun small,
+.postedRun span,
+.postedRun b {
+  display: block;
+}
+.postedRun small {
+  margin-bottom: 5px;
+}
+.postedRun span {
+  margin-top: 3px;
+}
+.postedRun strong {
+  font: 800 21px "Barlow Condensed";
+}
+@media (max-width: 580px) {
+  .postedRun {
+    grid-template-columns: minmax(0, 1fr) 85px;
+  }
+  .postedRun .scoreActions {
+    grid-column: 1/-1;
+  }
+}

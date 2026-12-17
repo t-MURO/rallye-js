@@ -1,6 +1,6 @@
 # Rallye JS development
 
-Build from this repository root. The generated offline release is `dist/index.html`. Run `npm run preview` to serve that build.
+Build from this repository root. The generated offline release is `dist/index.html`. Run `npm run preview` for the Vite preview or `npm run serve` for the compressed release with persistent rankings. See [server configuration](design/COMPETITION.md).
 
 Run from this directory using Node.js and npm.
 
@@ -36,11 +36,13 @@ Choose **Stage setup** to inspect the route and elevation. The schematic shows t
 | Skip replay | Escape, Space or Enter | A, B or Start |
 | Fullscreen | F | Browser controls |
 
-Hold the brake at a stop to reverse. On touchscreens use the HUD buttons. In the stage menu use controller left/right to pick a country, bumpers to change car, D-pad up for the country gallery, D-pad down for the garage, X for setup, Y for championship, View for settings and A to start. Use up/down in dialogs, left/right for values and A to confirm. Calibrate steering and trigger dead zones separately in Settings.
+Hold the brake at a stop to reverse. On touchscreens use the HUD buttons. In the stage menu use controller left/right to pick a country, bumpers to change car, D-pad up for the country gallery, D-pad down for the garage, X for setup, Y for Events, View for settings and A to start. Use up/down in dialogs, left/right for values and A to confirm. Calibrate steering and trigger dead zones separately in Settings.
 
-A championship starts in Finland with the selected car and conditions, then continues through Monaco, Sweden, Kenya, Greece, Portugal, Japan, Wales, Italy and Germany. Vehicle damage is off by default. Collisions still slow the car. Enable **Vehicle damage** in Settings to apply lasting damage during a run. Damage reduces engine power, braking and steering response. Recovery keeps damage. Between stages, continuing without service carries damage forward. A repair restores full performance and adds one second for each started five percent of damage, up to 20 seconds. Stage times already include reset penalties. Leaving the championship ends the current run.
+Under **Events**, the quick championship starts in Finland with the selected car and conditions, then continues through Monaco, Sweden, Kenya, Greece, Portugal, Japan, Wales, Italy and Germany. Vehicle damage is off by default. Collisions still slow the car. Enable **Vehicle damage** in Settings to apply lasting damage during a run. Damage reduces engine power, braking and steering response. Recovery keeps damage. Between stages, continuing without service carries damage forward. A repair restores full performance and adds one second for each started five percent of damage, up to 20 seconds. Stage times already include reset penalties. Leaving the championship ends the current run.
 
 At the finish, a ten-second replay shows a driving highlight and the final approach. Skip it to view sector times and standings, or watch it again from the results. The translucent ghost appears when your best run is close enough to compare and fades as the cars overlap.
+
+In **Events → Historic career**, the 20-minute repair budget is separate from race time. Entering a stage stores the chosen work and remaining wear. Restarting restores the last departure. Results, driver achievements and queued work persist in the current browser. Use **Driver record** to back up and restore your career. See [season scoring](design/SEASONS.md).
 
 ## Vehicle tuning
 
@@ -53,11 +55,32 @@ The other eleven powertrains are documented in [Historic car powertrains](design
 Run `npm run drive` against the built release to exercise manual shifting, touch input, the tachometer, gear selection, pause, recovery and reverse. Run `npm run bench` to compare each car's launch, 100 km/h braking distance and maximum speed over 45 seconds. This uses a flat test road, full throttle and automatic shifting. The stopping test starts with settled suspension and the gear reached at 100 km/h.
 
 
-Run `npm run roads` to test settings, representative routes, scene streaming, hazards, grip changes and the finish. Set `MATRIX=1` for every course and direction. Set `GARAGE=1` to repeat each stage across the fleet or `CAR=4,5` to specify garage indices. For example, `MATRIX=1 ONLY=0-2-r,5-2-r CAR=4,5 CONDITIONS=Rain DAYLIGHT=Night npm run roads` runs two cars on two reverse endurance stages. Each reported recovery includes its location and last contact. The test drives via the same steering and pedal inputs as the player in 10 ms substeps. It renders selected checkpoints, not every physics step. Use `npm run weather` to render and check skies, precipitation, tracks, spray and the cockpit in Chrome.
+Run `npm run roads` to test settings, representative routes, scene streaming, hazards, grip changes and the finish. Set `MATRIX=1` for every course and direction. Set `GARAGE=1` to repeat each stage across the fleet or `CAR=4,5` to specify garage indices. For example, `MATRIX=1 ONLY=0-2-r,5-2-r CAR=4,5 CONDITIONS=Rain DAYLIGHT=Night npm run roads` runs two cars on two reverse endurance stages. Set `WEAR=1` for component wear and `GHOSTS=1` to have Node validate every recorded browser trajectory. Each reported recovery includes its location and last contact. The test drives via the same steering and pedal inputs as the player in 10 ms substeps. It renders selected checkpoints, not every physics step. Use `npm run weather` to render and check skies, precipitation, tracks, spray and the cockpit in Chrome.
 
 Run `npm run event` for the accelerated full-route championship test with mobile and gamepad emulation. It uses a test driver injected into the development server by Playwright. Run `npm run audio` for 30 offline Web Audio mixes. Both checks start and stop their own temporary Vite servers. Set `SHOTS` to an existing directory to save browser screenshots during event or smoke tests.
 
 Run `npm run gallery` and `npm run cabins` on a fresh build to check vehicle and country selection, phone layouts and every driving camera. Run `npm run instruments` to check line of sight from the seat positions, warning lights and gauges. Run `npm run radio` to check spoken pace notes and independent volume settings. Use `npm run previews` after changing car meshes or the locations used for the country gallery.
+
+Run `npm run bench:views` to measure the start and first change from chase to cockpit for all 15 cars. Each run uses a fresh page. The first draw prepares the rear view, gauges and windshield before starting the countdown.
+
+## Competition checks
+
+Build before running checks that use the release. All leaderboard writes in the test suite use disposable storage.
+
+| Command | Coverage |
+| --- | --- |
+| `npm run career` | Full Group 4 season, points, replay scoring, repairs, setup and resume. Set `MATRIX=1` for all 31 rounds |
+| `npm run service:bench` | Normal and hard-impact seasons with and without service. Set `GARAGE=1` for all cars |
+| `npm run service:smoke` | Repair costs, availability, keyboard, controller and small screens |
+| `npm run hud` | High-contrast timing, long aliases and warnings on 13 touchscreen layouts |
+| `npm run navigation` | D-pad and keyboard dialogs, focus, back actions and standings |
+| `npm run competition` | Two drivers, daily and weekly challenges, posting, rankings, removal and offline imports |
+| `npm run hosted` | Release server, gzip, cache validation, persistent SQLite data and loss of connection |
+| `npm run backup` | Transfer an offline career to the hosted release and keep existing data on a failed or canceled restore |
+| `npm run ghost:compat` | Compare Node, Chrome, Firefox and WebKit recordings across all roads, then race an imported file. Install the two extra browsers with `npx playwright install firefox webkit` |
+| `npm run endurance` | Real-time championship with rendering, replays, camera changes, memory and frame times |
+
+The endurance test applies steering and pedals only in its own browser. It takes tens of minutes. Use `ROUNDS=1` for a single stage, or choose `EVENT=group4`, `groupb`, `groupa` or `wrc` for a career. To exercise manual shifts in Kenya on the 16.4 km endurance route, run `EVENT=trial CAR=1 MANUAL=1 CONDITIONS=Rain DAYLIGHT=Night npm run endurance`. This trial also posts to a temporary server and reloads the ghost. Use `COUNTRY` to change the zero-based stage index. Select `EVENT=daily` or `EVENT=weekly` for the current challenge and an isolated upload to its board. Start with enough time left in the UTC window to finish and submit the run.
 
 ## Source map
 
@@ -73,7 +96,11 @@ Run `npm run gallery` and `npm run cabins` on a fresh build to check vehicle and
 | `impacts.js`, `footprint.js` | Tree and barrier contacts, impact forces and damage |
 | `weather.js`, `windshield.js` | Lighting, precipitation, spray, dust, glass and wipers |
 | `championship.js`, `event-ui.js`, `preview.js` | Standings, service costs, stage setup and profiles |
-| `controls.js` | Gamepad input and calibration |
+| `events.js`, `event-panel.js`, `event-navigation.js`, `controls.js` | Event hub, keyboard focus, controller input and calibration |
+| `career.js`, `career-ui.js`, `career-files.js`, `seasons.js`, `rivals.js` | Season saves, backup, standings, rival stage times and incidents |
+| `service.js`, `service-ui.js` | Wear, mechanical effects and service choices |
+| `competition.js`, `board-client.js`, `board-ui.js`, `split-targets.js` | Fixed events, leaderboards, sharing and live comparisons |
+| `leaderboard.js`, `verify-run.js`, `serve.mjs`, `vite-leaderboard.js` | Run checks, SQLite and same-origin HTTP timing service |
 | `replay.js` | Personal-best recording, playback, finish camera and confetti |
 | `camera.js` | Chase, cockpit, hood and bumper views |
 | `notes.js`, `timing.js` | Co-driver cues, countdown, sector times and personal bests |

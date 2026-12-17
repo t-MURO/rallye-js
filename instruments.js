@@ -2,10 +2,10 @@ import * as T from "three";
 
 const unit = (value) => Math.max(0, Math.min(1, value));
 
-// The physics model tracks overall damage, not individual engine circuits.
+// Engine wear drives the warning lamps. Legacy events use crash damage.
 // These secondary readings are estimates for the original instrument faces.
 export function readInstruments(spec, rpm, gear, boost, body = {}) {
-  const damage = unit(body.damage ?? 0);
+  const damage = unit(body.wear?.engine ?? body.damage ?? 0);
   const load = unit((rpm - spec.idle) / (spec.redline - spec.idle));
   const oil = (1.65 + 3.65 * unit(load * 2.7)) * (1 - 0.87 * damage);
   const water = 84 + 6 * boost + 29 * damage;

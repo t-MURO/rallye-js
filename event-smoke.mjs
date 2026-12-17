@@ -113,6 +113,7 @@ try {
   await page.check("#damageEnabled");
   await page.getByText("Done", { exact: true }).click();
   await page.click("#championship");
+  await page.click("#quickEvent");
   await shot("intro");
   await page.getByText("Start championship", { exact: true }).click();
   for (let stage = 0; stage < stages.length; stage++) {

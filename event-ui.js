@@ -1,3 +1,4 @@
+import { signedGap } from "./split-targets.js";
 import { format } from "./timing.js";
 import { stageChoices, previewRoute } from "./locations.js";
 import { routeProfile } from "./preview.js";
@@ -74,10 +75,22 @@ export function standings(rally, stages) {
     <div class="summary"><span>${rally.complete ? "Final time" : "Total time"}</span><strong>${format(rally.total)}</strong></div>`;
 }
 
-export function resultsPanel(clock, damage) {
+export function sectorGrid(sectors, targets) {
+  return `<div class="sectorGrid">${sectors
+    .map((time, i) => {
+      const goal = targets && targets[i] - (targets[i - 1] ?? 0);
+      const delta = time - goal;
+      const change = targets
+        ? `<span class="sectorGap" data-delta="${Math.abs(delta) < 0.005 ? "level" : delta < 0 ? "ahead" : "behind"}">${signedGap(delta)} s</span>`
+        : "";
+      return `<div><small>S${i + 1}</small>${format(time)}${change}</div>`;
+    })
+    .join("")}</div>`;
+}
+export function resultsPanel(clock, damage, targets) {
   return `<div class="summary"><span>Time <strong>${format(clock.elapsed)}</strong></span>
    <span>Best <strong>${format(clock.best)}</strong></span></div>
-   <div class="sectorGrid">${clock.sectors.map((time, i) => `<div><small>S${i + 1}</small>${format(time)}</div>`).join("")}</div>
+   ${sectorGrid(clock.sectors, targets)}
    <p class="hint">Reset penalties +${clock.penalties}s included · Damage ${damage === null ? "off" : Math.ceil(damage * 100) + "%"}</p>`;
 }
 
@@ -105,5 +118,5 @@ export const preferences = `
 <p class="hint">Use WASD or arrows. Hold brake to reverse. In manual, Q shifts down and E shifts up. Space pulls the handbrake. R resets with a 3 s penalty. C changes camera, L toggles lights and V toggles wipers. Lower pace note numbers mean tighter corners.</p>
 <details><summary>Controller layout</summary>
 <p>Left stick steers. RT accelerates, LT brakes. Use D-pad up and down to shift in manual. A pulls the handbrake, X changes camera, Y resets, LB toggles lights, RB toggles wipers and Start pauses.</p>
-<p>In menus use D-pad up for countries, down for the garage and left or right to change country. Use bumpers to change car, X for setup, Y for championship, A to confirm and B to go back.</p>
+<p>In menus use D-pad up for countries, down for the garage and left or right to change country. Use bumpers to change car, X for setup, Y for Events, A to confirm and B to go back.</p>
 </details>`;

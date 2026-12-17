@@ -103,3 +103,17 @@ export function loadGhost(key, signature, decode, receive) {
       /* The old trace remains usable if migration failed. */
     });
 }
+
+// A board has a separate best for each fixed weather and light combination.
+// Keep this independent from the all-conditions personal ghost.
+export async function boardRecording(board, run) {
+  if (!available()) return null;
+  try {
+    const entry = run
+      ? { signature: run.signature, time: run.timeMs / 1000, run }
+      : undefined;
+    return (await transact("event-" + board, entry))?.run ?? null;
+  } catch {
+    return null;
+  }
+}

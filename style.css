@@ -757,9 +757,22 @@ dialog a {
 }
 #split {
   top: 31%;
-  font-size: clamp(20px, 3.8vh, 34px);
+  font-size: min(6.6vw, clamp(20px, 3.8vh, 34px));
   white-space: nowrap;
   padding: 0.25em 0.6em;
+}
+/* Portrait phones need a dedicated row below the timer. A centred
+   split would cover the event name and mechanical warnings. */
+@media (max-width: 560px) and (orientation: portrait) {
+  #hud #progress {
+    top: 13.6%;
+  }
+  #split {
+    top: calc(3% + 31px);
+    left: 4%;
+    transform: skew(-9deg);
+    font-size: min(5vw, 3vh, 20px);
+  }
 }
 #split[data-delta="ahead"] {
   color: #83ffb7;
@@ -881,6 +894,7 @@ dialog input[type="range"] {
 }
 #damage:not(:empty),
 #round:not(:empty) {
+  overflow-wrap: anywhere;
   border-radius: 4px;
   padding: 6px 9px;
   margin: 3px 0;
@@ -1046,6 +1060,7 @@ dialog button:first-of-type:hover {
   background: #ff694e;
 }
 dialog button:focus-visible,
+dialog[data-gamepad] :focus,
 dialog :focus-visible {
   outline: 2px solid #ffb999;
   outline-offset: 1px;
@@ -1102,6 +1117,17 @@ dialog details {
   font: 700 clamp(13px, 3.8vw, 17px) "Barlow Condensed";
   margin: 14px 0 8px;
 }
+.sectorGap {
+  display: block;
+  margin-top: 3px;
+  white-space: nowrap;
+}
+.sectorGap[data-delta="ahead"] {
+  color: #83ffb7;
+}
+.sectorGap[data-delta="behind"] {
+  color: #ff937d;
+}
 .sectorGrid small {
   margin-bottom: 3px;
 }
@@ -1131,15 +1157,14 @@ dialog details {
   margin-top: 2px;
 }
 @media (max-width: 760px) {
-  #championship span,
   #padRace {
     display: none;
   }
   #championship {
-    width: 42px;
     height: 42px;
-    padding: 0;
-    border-radius: 50%;
+    padding: 0 10px;
+    gap: 6px;
+    font-size: 14px;
   }
   .tools {
     gap: 7px;
@@ -1204,7 +1229,13 @@ dialog details {
   #stats svg {
     display: none;
   }
-  #championship,
+  #championship {
+    height: 36px;
+    padding: 0 8px;
+  }
+  #championship svg {
+    display: none;
+  }
   .tools button {
     width: 36px;
     height: 36px;
@@ -1217,11 +1248,6 @@ dialog details {
   }
 }
 @media (max-width: 760px) {
-  #championship {
-    padding: 0;
-    gap: 0;
-    border-radius: 50%;
-  }
   #championship svg {
     flex: none;
   }

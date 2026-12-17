@@ -1,3 +1,4 @@
+import { ghostTargets } from "./split-targets.js";
 import * as T from "three";
 
 import { encode, decode, routeSignature } from "./trace.js";
@@ -131,13 +132,16 @@ function celebration(course) {
   };
 }
 
-export function createReplay(course, car, recordKey) {
+export function createReplay(course, car, recordKey, opponent) {
   const key = "rallye-ghost-" + recordKey;
   const signature = routeSignature(course);
-  let best = [];
-  loadGhost(key, signature, decode, (samples) => {
-    best = samples;
-  });
+  let best = [],
+    encoded;
+  if (opponent?.signature === signature) best = decode(opponent.trace);
+  else
+    loadGhost(key, signature, decode, (samples) => {
+      best = samples;
+    });
   const samples = [],
     wheels = car.userData.wheels;
   let rival,
@@ -189,12 +193,15 @@ export function createReplay(course, car, recordKey) {
     rival.group.visible = distance > 2.5 && distance < 140;
     rival.tint.opacity = 0.36 * T.MathUtils.smoothstep(distance, 2.5, 5);
   }
+  function trace() {
+    return (encoded ??= encode(samples));
+  }
   function finish(isBest) {
     ghost(0, false);
     if (isBest && samples.length >= 2) {
       return saveGhost(key, {
         signature,
-        trace: encode(samples),
+        trace: trace(),
         time: samples.at(-1).time,
       });
     }
@@ -303,12 +310,15 @@ export function createReplay(course, car, recordKey) {
   }
   return {
     record,
+    trace,
     ghost,
     finish,
     play,
     restore,
     dispose,
     signature,
+    opponentSplits:
+      opponent?.signature === signature ? ghostTargets(best, course.len) : null,
     get playback() {
       return playback;
     },

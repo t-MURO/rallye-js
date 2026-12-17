@@ -1,11 +1,16 @@
-import { chromium } from "playwright";
+import { chromium, firefox, webkit } from "playwright";
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-const browser = await chromium.launch({
-  channel: "chrome",
-  args: ["--enable-unsafe-swiftshader"],
-});
+const name = process.env.BROWSER ?? "chrome";
+const engines = { chrome: chromium, firefox, webkit };
+assert.ok(Object.hasOwn(engines, name), "Use chrome, firefox or webkit");
+const browser = await engines[name].launch(
+  name === "chrome"
+    ? { channel: "chrome", args: ["--enable-unsafe-swiftshader"] }
+    : {},
+);
+console.log("Testing", name, browser.version());
 const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
 page.setDefaultTimeout(15000);
 const errors = [];
@@ -14,7 +19,10 @@ page.on("pageerror", (err) => {
   console.error(err.message.slice(0, 200));
 });
 page.on("console", (msg) => {
-  if (msg.type() === "error") errors.push(msg.text().slice(0, 200));
+  if (msg.type() === "error") {
+    errors.push(msg.text().slice(0, 200));
+    console.error(msg.text().slice(0, 200));
+  }
 });
 const shot = async (label) => {
   if (process.env.SHOTS)

@@ -1,3 +1,5 @@
+import { dialogControls, moveEventFocus } from "./event-navigation.js";
+
 function rescale(value, deadZone) {
   const magnitude = Math.max(0, Math.min(1, Math.abs(value)) - deadZone);
   return magnitude ? (Math.sign(value) * magnitude) / (1 - deadZone) : 0;
@@ -20,6 +22,14 @@ export function samplePad(pad, previous, steeringZone, pedalZone) {
 
 export function startController(onPad) {
   if (!navigator.getGamepads) return;
+  // Chromium suppresses :focus-visible after a tap, even if a controller
+  // subsequently moves focus. Restore the ring until the next pointer input.
+  const dialog = document.getElementById("modal");
+  document.addEventListener(
+    "pointerdown",
+    () => dialog?.removeAttribute("data-gamepad"),
+    true,
+  );
   let index,
     previous = [];
   function poll() {
@@ -38,21 +48,35 @@ export function startController(onPad) {
     if (!pad && index === undefined) return;
     if (index !== pad?.index) previous = [];
     index = pad?.index;
+    if (
+      dialog &&
+      !dialog.hasAttribute("data-gamepad") &&
+      pad?.buttons.some((button, i) => button.pressed && !previous[i])
+    ) {
+      dialog.setAttribute("data-gamepad", "");
+    }
     previous = onPad(pad, previous);
   }
   requestAnimationFrame(poll);
 }
 
-export function navigateDialog(dialog, pressed) {
-  const items = Array.from(
-    dialog.querySelectorAll(
-      "input:enabled, select, button:enabled:not([hidden]), summary",
-    ),
-  );
+export function navigateDialog(
+  dialog,
+  pressed,
+  direction = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].find(
+    (_, index) => pressed(index + 12),
+  ),
+) {
+  if (!direction && !pressed(0) && !pressed(1) && !pressed(9)) return;
+  if (moveEventFocus(dialog, direction, true)) return;
+  const items = dialogControls(dialog);
   const current = document.activeElement;
   const i = items.indexOf(current);
   if (pressed(12) || pressed(13)) {
-    items[(i + items.length + (pressed(12) ? -1 : 1)) % items.length]?.focus();
+    const start = i < 0 && pressed(12) ? 0 : i;
+    items[
+      (start + items.length + (pressed(12) ? -1 : 1)) % items.length
+    ]?.focus();
   } else if (pressed(14) || pressed(15)) {
     const dir = pressed(14) ? -1 : 1;
     if (current.tagName === "SELECT") {

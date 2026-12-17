@@ -1,8 +1,8 @@
 # Rallye JS roadmap
 
-The standalone release includes the features listed below. Open [the local game](http://127.0.0.1:4173/) while the server is running. See [development and test instructions](DEVELOPMENT.md) to reproduce the release.
+The offline release includes driving, career and file exchange. Shared rankings use the [timing server](design/COMPETITION.md). Open [the local game](http://127.0.0.1:4173/) while the server is running. See [development and test instructions](DEVELOPMENT.md) to reproduce the release.
 
-Choose **Stage setup** for the route, elevation profile, weather and light. Choose **Championship** to drive all ten countries in one car. **Settings** includes spoken calls, cockpit field of view, personal-best ghost and controller calibration.
+Choose **Stage setup** for the route, elevation profile, weather and light. Choose **Events → Championship** to drive all ten countries in one car. **Settings** includes spoken calls, cockpit field of view, personal-best ghost and controller calibration.
 
 ## 1. Handling and the build
 
@@ -77,6 +77,12 @@ The stages use fictional routes inspired by their locations. Each country has th
 - [x] Combine all ten countries into a championship with cumulative times, penalties and repairs.
 - [x] Support controllers with analog steering, throttle and braking, configurable dead zones and clear button prompts.
 
+- [x] Race four historic careers against seven persistent rivals, with stage points, standings, titles and driver records.
+- [x] Save career progress, setup, wear and pending repairs. Transfer a backup between offline and served play.
+- [x] Model mechanical wear and limp mode. Budget 20 service minutes between career stages.
+- [x] Compare live splits against a rival or downloaded ghost and review each sector at the finish.
+- [x] Offer daily and weekly fixed setups and opt-in per-server rankings. Download, load, race and remove public ghosts.
+
 ## 7. Cameras and presentation
 
 - [x] Add hood and bumper views, adjustable cockpit field of view and a damped chase camera.
@@ -90,6 +96,8 @@ The stages use fictional routes inspired by their locations. Each country has th
 
 - Automated tests cover controls, damage, vehicle dynamics, road geometry, timing, weather, speech, ghosts and replays.
 - Chrome loaded every car and country from the standalone HTML and the localhost release. Checks included fullscreen, view changes, the countdown, pause, recovery and restart controls.
-- A simulated driver completed the ten championship stages in rain at dusk. The separate driving test exercised all 900 car, route and direction combinations under changing weather. Automated driving checks use simulated inputs, with recoveries allowed after a crash. The event check exercised repair costs, replay playback and skipping, all ten ghost saves and the final standings.
-- The mobile check used Chrome touch emulation with a simulated standard gamepad. Rendering cost varies with stage, weather and view. Actual phone frame rates and physical controller compatibility remain unverified.
+- A simulated driver completed the ten championship stages in rain at dusk. A separate driving test ran each of the 900 car and route pairings with mechanical wear in five weather modes. Node accepted all 4,500 resulting ghosts, covering 34,504.5 km. The automated driver finished that set without using recovery. The event check exercised repair costs, replay playback and skipping, all ten ghost saves and the final standings.
+- The mobile check used Chrome touch emulation with a simulated standard gamepad. The timing overlay and header were checked at 13 viewport sizes. Rendering cost varies with stage, weather and view. Actual phone frame rates and physical controller compatibility remain unverified.
 - Offline Web Audio rendered 30 mixes across 15 cars in both exterior and cockpit views. All stayed below digital clipping. Spoken directions use the offline audio bank. Saved records depend on the browser’s storage quota.
+- Career tests cover all 31 rounds plus changes to setup and repair choices. Competition tests exchange runs between two browser profiles on an isolated server. Chrome, WebKit and Firefox validate all 60 route signatures before importing a recording in the release build.
+- Real-time tests use the same frame loop as the game. A Ford Focus completed the 38.41 km quick championship, a manual Stratos completed the Group 4 career, and a manual Quattro finished a 16.4 km rainy night trial in Kenya. The test server accepted the Quattro recording and loaded it as an opponent.

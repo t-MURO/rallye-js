@@ -37,6 +37,7 @@ function worldSegment(item, route) {
 const defaultShape = { arms: [-1.12, 0, 1.12], radius: 0.91 };
 export function resolveImpacts(body, obstacles, dt, route) {
   body.impact = 0;
+  body.impactEnd = null;
   body.hitCooldown = Math.max(0, body.hitCooldown - dt);
   const local = obstacles?.near(body.d);
   if (!local) return;
@@ -72,7 +73,17 @@ export function resolveImpacts(body, obstacles, dt, route) {
       cx += nx * (limit - length);
       cd += nd * (limit - length);
       touched = true;
-      hit = Math.max(hit, -(vx * nx + vd * nd));
+      const speedIntoObject = -(vx * nx + vd * nd);
+      if (speedIntoObject > hit) {
+        hit = speedIntoObject;
+        const direction = nx * forwardX + nd * forwardD;
+        body.impactEnd =
+          Math.abs(direction) < 0.55
+            ? "side"
+            : direction < 0
+              ? "front"
+              : "rear";
+      }
     }
   }
   if (touched) {
@@ -93,7 +104,7 @@ export function resolveImpacts(body, obstacles, dt, route) {
   body.v *= Math.max(0.05, 1 - 0.96 * (hit / Math.abs(body.v)) ** 2);
   if (hit < 2) return;
   body.impact = Math.min(1, hit / 24);
-  if (body.damageEnabled)
+  if (body.damageEnabled || body.wear)
     body.damage = Math.min(
       1,
       body.damage + Math.min(0.48, (hit - 2) ** 1.35 * 0.006),

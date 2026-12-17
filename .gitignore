@@ -9,3 +9,8 @@ __pycache__/
 /models/evo.glb
 /models/impreza.glb
 /models/wrx.glb
+
+# Private timing data if a local database path is explicitly selected
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm

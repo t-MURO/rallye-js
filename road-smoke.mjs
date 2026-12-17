@@ -1,3 +1,4 @@
+import { verifyRun } from "./verify-run.js";
 import { cars } from "./garage.js";
 import { chromium } from "playwright";
 import { createServer } from "vite";
@@ -6,6 +7,8 @@ import { stages, stageChoices } from "./locations.js";
 import { resolve } from "node:path";
 import assert from "node:assert/strict";
 
+const ghosts = process.env.GHOSTS === "1";
+const wear = process.env.WEAR === "1";
 const conditions = process.env.CONDITIONS ?? "Dynamic";
 const daylight = process.env.DAYLIGHT ?? "Day";
 assert.ok(["Clear", "Rain", "Snow", "Fog", "Dynamic"].includes(conditions));
@@ -75,6 +78,7 @@ try {
         if(!car.userData.detailed)throw Error("Fallback car "+index);
       },
       enter(){
+        body.damageEnabled=${wear};
         conditions=${JSON.stringify(conditions)};daylight=${JSON.stringify(daylight)};sound=false;applyConditions();start();
         cancelAnimationFrame(frame);
         clock.advance(3);
@@ -123,9 +127,12 @@ try {
             stuck=0;
           }
           steps++;
+          if(${ghosts})replay.record(steps/100+3*recoveries.length,b);
         }
         render(.01);
-        return {id:course.id,car:vehicle,d:Math.floor(b.d),length:course.len,seconds:steps/100,peakOffset:+peakOffset.toFixed(2),resets:recoveries.length,recoveries,hits,flying,maxChunks,daylight,weather:[...across].join("/")};
+        const run=${ghosts}?{...selection(),version:1,name:"Test",timeMs:steps*10+recoveries.length*3000,
+          penalties:recoveries.length*3,signature:replay.signature,trace:replay.trace()}:undefined;
+        return {run,id:course.id,car:vehicle,d:Math.floor(b.d),length:course.len,seconds:steps/100,peakOffset:+peakOffset.toFixed(2),resets:recoveries.length,recoveries,hits,flying,maxChunks,daylight,weather:[...across].join("/")};
       },
     };`,
     });
@@ -228,6 +235,27 @@ try {
         }, vehicle);
       }
       const result = await page.evaluate(() => courseTest.drive());
+      if (ghosts) {
+        try {
+          verifyRun(result.run);
+          result.ghostBytes = result.run.trace.length;
+        } catch (e) {
+          throw new Error(
+            "Rejected ghost " +
+              label +
+              " car " +
+              vehicle +
+              " " +
+              conditions +
+              " " +
+              daylight +
+              ": " +
+              e.message,
+            { cause: e },
+          );
+        }
+        delete result.run;
+      }
       driven++;
       console.log(JSON.stringify(result));
       assert.equal(result.car, vehicle);

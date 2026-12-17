@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { gzipSync } from "node:zlib";
+import { leaderboardPlugin } from "./vite-leaderboard.js";
 import { defineConfig } from "vite";
 import { viteSingleFile } from "vite-plugin-singlefile";
 
@@ -21,4 +22,6 @@ const inlineCars = {
     );
   },
 };
-export default defineConfig({ plugins: [inlineCars, viteSingleFile()] });
+export default defineConfig({
+  plugins: [inlineCars, viteSingleFile(), leaderboardPlugin()],
+});

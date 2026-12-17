@@ -1,0 +1,252 @@
+.servicePark {
+  container-type: inline-size;
+  color: #eef5fb;
+  margin: 14px 0;
+  font-variant-numeric: tabular-nums;
+}
+.servicePark .serviceTime span,
+.servicePark .serviceName,
+.servicePark .serviceState span,
+.servicePark .serviceCost {
+  font: inherit;
+  color: inherit;
+}
+.serviceTime {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: 7px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.serviceTime output {
+  font-size: 18px;
+  font-weight: 800;
+}
+.serviceTrack,
+.serviceState i {
+  display: block;
+  background: #ffffff22;
+  border-radius: 2px;
+  overflow: hidden;
+  height: 4px;
+}
+.serviceTrack i {
+  display: block;
+  background: #ff6549;
+  height: 100%;
+}
+.serviceList {
+  display: grid;
+  gap: 5px;
+  margin-top: 12px;
+}
+.servicePark .serviceList button {
+  --indicator: #bed2e0;
+  display: grid;
+  grid-template-columns: 19px minmax(0, 1fr) 84px 58px;
+  align-items: center;
+  font:
+    700 16px/1.1 Barlow,
+    sans-serif;
+  text-align: left;
+  letter-spacing: normal;
+  text-transform: none;
+  gap: 10px;
+  min-height: 53px;
+  padding: 8px 11px;
+  margin: 0;
+  color: inherit;
+  background: #ffffff0e;
+  border: 1px solid #ffffff18;
+  border-radius: 5px;
+}
+.servicePark .serviceList button[data-severity="high"] {
+  --indicator: #ffbf78;
+}
+.servicePark .serviceList button[data-severity="critical"] {
+  --indicator: #ff8168;
+}
+.servicePark .serviceList button[aria-pressed="false"]:enabled:hover {
+  background: #ffffff1f;
+}
+.servicePark .serviceList button[aria-pressed="true"] {
+  --indicator: #79e1b4;
+  background: #144138;
+  border-color: #57c39a;
+}
+.servicePark .serviceList button:disabled {
+  color: #afc1cf;
+  background: #ffffff05;
+  cursor: default;
+  opacity: 1;
+}
+.servicePark .serviceCheck {
+  width: 18px;
+  height: 18px;
+  border: 1px solid #95acbe;
+  color: #082920;
+  border-radius: 4px;
+  text-align: center;
+  font-size: 15px;
+  line-height: 16px;
+}
+.servicePark button[aria-pressed="true"] .serviceCheck {
+  background: var(--indicator);
+  border-color: transparent;
+}
+.servicePark button:disabled .serviceCheck {
+  border-color: #5a6876;
+}
+.servicePark .serviceName small {
+  display: block;
+  margin-top: 3px;
+  color: #b6c8d6;
+  letter-spacing: normal;
+  text-transform: none;
+  font:
+    600 13px/1.15 Barlow,
+    sans-serif;
+}
+.servicePark .serviceState {
+  font-size: 13px;
+  line-height: 1.15;
+  color: var(--indicator);
+}
+.serviceState i {
+  margin-top: 5px;
+  background: linear-gradient(
+    to right,
+    var(--indicator) var(--wear),
+    #ffffff24 var(--wear)
+  );
+}
+.servicePark .serviceCost {
+  text-align: right;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.servicePark .serviceHint {
+  margin: 9px 0;
+  color: #c1cfde;
+  font-size: 14px;
+  line-height: 1.25;
+}
+@media (max-width: 425px), (max-height: 570px) {
+  .servicePark {
+    margin: 10px 0;
+  }
+  .servicePark .serviceList button {
+    grid-template-columns: 17px minmax(0, 1fr) 77px 44px;
+    min-height: 44px;
+    padding: 6px;
+    gap: 7px;
+    font-size: 14px;
+  }
+  .servicePark .serviceName small {
+    font-size: 12px;
+  }
+  .servicePark .serviceCost {
+    font-size: 13px;
+  }
+  .servicePark .serviceState {
+    font-size: 12px;
+  }
+  .servicePark .serviceCheck {
+    width: 16px;
+    height: 16px;
+    line-height: 14px;
+  }
+  .serviceTime output {
+    font-size: 16px;
+  }
+}
+@media (max-width: 360px) {
+  .servicePark .serviceList button {
+    grid-template-columns: 16px minmax(0, 1fr) 73px 42px;
+    gap: 4px;
+    padding-inline: 5px;
+  }
+}
+@media (max-width: 360px), (max-height: 460px) {
+  .servicePark .serviceName small {
+    display: none;
+  }
+}
+
+@media (max-height: 570px) {
+  @container (min-width: 580px) {
+    .serviceList {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .servicePark .serviceName small {
+      display: none;
+    }
+  }
+}
+
+/* Keep workshop choices above the action row on small phones and short,
+   landscape windows. The time budget stays visible beside the jobs. */
+@media (max-width: 425px) {
+  .eventPanel.parkPanel .eventActions {
+    gap: 5px;
+  }
+  .eventPanel.parkPanel .eventActions button {
+    flex: 1;
+    min-width: 0;
+    padding-inline: 5px;
+    font-size: 13px;
+  }
+}
+@media (max-height: 600px) {
+  dialog[open]:has(.parkPanel) {
+    padding: 12px;
+    max-height: 96dvh;
+  }
+  dialog[open]:has(.parkPanel) h2 {
+    margin-bottom: 6px;
+    font-size: 25px;
+  }
+  .parkPanel .raceStrip {
+    display: block;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .parkPanel .raceStrip > img {
+    display: none;
+  }
+  .parkPanel .raceStrip > div {
+    display: flex;
+    gap: 3px 11px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .parkPanel .raceStrip b {
+    margin: 0;
+    font-size: 17px;
+  }
+  .parkPanel .raceStrip span {
+    font-size: 12px;
+  }
+  .parkPanel .servicePark,
+  .parkPanel .serviceHint,
+  .parkPanel .quiet {
+    margin: 6px 0 0;
+  }
+  .parkPanel .serviceTime {
+    padding-bottom: 4px;
+  }
+  .parkPanel .serviceList {
+    margin-top: 7px;
+  }
+  .parkPanel .quiet {
+    font-size: 12px;
+  }
+  .eventPanel.parkPanel:not(.eventHome) .eventActions {
+    position: static;
+    background: none;
+    padding: 0;
+    margin: 10px 0 0;
+  }
+}

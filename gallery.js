@@ -9,6 +9,9 @@ const photos = import.meta.glob("./previews/*.webp", {
   query: "?inline",
   import: "default",
 });
+export function previewImage(kind, index) {
+  return photos["./previews/" + kind + "-" + index + ".webp"];
+}
 export function flag(index) {
   return `<svg class="nation" viewBox="0 0 300 200" shape-rendering="crispEdges" aria-hidden="true">${flagStrips(
     index,
@@ -25,7 +28,7 @@ const tile = (
   active,
   body,
 ) => `<button type="button" class="tile" data-entry="${i}" aria-pressed="${active === i}">
-<img alt="" src="${photos["./previews/" + kind + "-" + i + ".webp"]}" draggable="false">${body}</button>`;
+<img alt="" src="${previewImage(kind, i)}" draggable="false">${body}</button>`;
 
 function garage(active) {
   const groups = ["All", "Group 4", "Group B", "Group A", "WRC"];

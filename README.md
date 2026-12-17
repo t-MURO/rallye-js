@@ -1,8 +1,12 @@
 # Rallye JS
 
-Run `npm ci` and `npm run build`, then open `dist/index.html` in a WebGL 2 browser to play offline. The time trials use original routes and stylized models inspired by historic rally cars. The displayed specifications are gameplay values.
+Drive 15 rally cars from 1975 to 2004 across 10 countries. Each of the 30 original stages runs in both directions, for 60 timed routes and 460.06 km of driving. The stylized cars and handling are inspired by historic rally machines. Displayed specifications are gameplay values.
 
-Choose **Stage setup** for the route, elevation profile, weather, time of day, tires and gearbox. Select the grid counter between the arrows for a gallery of all ten countries, then select the stage name to pick a route. Each country offers a classic stage, a second route and a longer endurance stage. Each has a reverse direction with its own records. Clear, rain, snow and fog work with day, dusk and night. Dynamic weather brings in a front during the run, then clears again. Use **L** for lights and **V** for wipers. Choose **Championship** to race the opening stage in all ten countries.
+Build once with `npm ci` and `npm run build`. Open `dist/index.html` in a WebGL 2 browser for offline play. For shared leaderboards, run `npm run serve` and open [Rallye JS](http://127.0.0.1:4173/). The server needs Node with `node:sqlite`. See [hosting, privacy and ghost exchange](design/COMPETITION.md).
+
+## Start a stage
+
+Choose **Stage setup** for the route, elevation profile, weather, time of day, tires and gearbox. Select the grid counter between the arrows for a gallery of all ten countries, then select the stage name to pick a route. Each country offers a classic stage, a second route and a longer endurance stage. Each has a reverse direction with its own records. Clear, rain, snow and fog work with day, dusk and night. Dynamic weather brings in a front during the run, then clears again. Use **L** for lights and **V** for wipers.
 
 Drive with WASD or the arrow keys. Hold S or Down at a stop to reverse. Turn into a tight bend, tap Space (H/B on touchscreens) to lock the rear wheels, then release and countersteer as grip returns. Short pulls keep more speed. Snow takes longer to regain grip than tarmac. Use F to toggle fullscreen, C to switch views, R to recover and Escape to pause. Recovery adds three seconds. On touchscreens, use the on-screen buttons. A lower pace-note number means a tighter turn.
 
@@ -11,6 +15,16 @@ Drive with WASD or the arrow keys. Hold S or Down at a stop to reverse. Turn int
 **Manual gearbox** uses E to shift up and Q to shift down. On a controller use D-pad up and down. On touchscreens use + and −. Shift when the lamp lights. The gearbox holds the selected gear at the limiter and rejects downshifts that would over-rev the engine. Holding the brake at rest still engages reverse. The boost gauge shows the fraction of available boost.
 
 **Tires** default to Auto. Choose Gravel, Tarmac, Wet or Snow to override the recommendation. Brake before a bend to load the front wheels. Lifting off the throttle or flicking the wheel from one side to the other can rotate the rear. A long handbrake pull can spin the car completely around. The chase camera follows the car through the spin. Steering remains fully manual.
+
+## Events
+
+- **Historic career** offers [four era-inspired calendars](design/SEASONS.md) with 31 stages, seven fictional rivals and three difficulty levels. Pick a period car and race for points. Compare splits with the fastest rival and manage the 20-minute service budget between stages. Wear and damage always apply. Changing tire compound alone keeps the existing wear.
+- **Championship** takes your chosen car through the first stage of all ten countries. With damage enabled, you can spend up to 20 seconds repairing it between stages.
+- **Daily and weekly challenges** put all drivers in the same car and conditions. Daily events change at midnight UTC. The weekly endurance stage changes on Mondays.
+- **Leaderboard** compares runs on the same server. Choose **Post time** to share an alias, time and ghost. Download a recording or select **Load ghost file** to race a friend offline. Find past submissions under **My posted times**.
+- **Driver record** shows achievements and best seasons. The browser saves one active career, including your service selections. Use **Save backup** and **Restore backup** to take it between devices or between offline and hosted play.
+
+## Development
 
 For development, run `npm ci` and `npm run dev`. Run `npm run build` to regenerate the standalone file. Run `npm test` for the unit tests and `npm run smoke` for the offline browser checks. See [development instructions](DEVELOPMENT.md) for championship, gamepad, replay and audio tests.
 
@@ -69,7 +83,7 @@ The standalone cockpit scenes open on the overview camera and include Instrument
 - **1999 Lancer Evolution VI** — [FIA A-5585, page 18](https://historicdb.fia.com/sites/default/files/car_attachment/1601044202/homologation_form_number_5585_group_a.pdf#page=18) and [Tamiya 24220, page 6](https://cdn.simba-dickie-group.de/downloads/300024220/300024220_Mistubishi_Lancer_Evo_VI_WRC.pdf#page=6) informed the fascia and competition layout. A [competition Evo VI photograph](https://images.collectingcars.com/004244/DSC00862.jpg?q=75&w=1080) shows a different, right-hand-drive build. The works car’s exact event configuration remains unverified. See `design/evo-cockpit.blend`.
 - **2004 Impreza** — [Girardo’s WT53 SRT gallery](https://girardo.com/car/2004-subaru-impreza-wrc-2004/) shows the amber display, Sparco steering wheel and carbon switch console. This chassis also competed in 2005. See `design/wrx-cockpit.blend`.
 
-With Blender 4.3's bpy installed, run `python design/impreza.py`, `python design/evo.py` or `python design/wrx.py` from the project root. Each generator uses `design/cabin.py` and overwrites that car's native scene and GLB. Keep manual edits separately. The game uses Steering and Display pivots, plus Needle on the Evo. After building, `node checkCabins.mjs` drives all four cars offline and captures each dashboard at rest and in motion.
+With Blender 4.3's bpy installed, run `python design/impreza.py`, `python design/evo.py` or `python design/wrx.py` from the project root. Each generator uses `design/cabin.py` and overwrites that car's native scene and GLB. Keep manual edits separately. The game uses Steering and Display pivots, plus Needle on the Evo. After building, `node checkCabins.mjs` drives all 15 cars offline and captures each dashboard at rest and in motion.
 
 ## 1985 Sport quattro S1 E2
 

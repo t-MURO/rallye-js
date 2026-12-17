@@ -1,0 +1,170 @@
+.careerSetup {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  gap: 8px 18px;
+  align-items: center;
+  margin: 14px 0;
+}
+.careerSetup label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  color: #b9c9d8;
+  font:
+    600 14px/1.2 Barlow,
+    sans-serif;
+}
+.eventPanel .careerSetup label select {
+  width: 108px;
+  padding: 0 7px;
+}
+.careerSetup strong,
+.careerSetup span {
+  display: block;
+  font-size: 13px;
+  line-height: 1.3;
+}
+.careerSetup strong {
+  color: #9ce8ca;
+}
+
+@media (max-width: 650px) and (min-height: 481px), (max-width: 540px) {
+  .careerSetup {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 10px;
+  }
+  .careerSetup label {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    font-size: 13px;
+  }
+  .eventPanel .careerSetup label select {
+    width: 100%;
+  }
+  .careerSetup > div {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-height: 600px) {
+  .careerSetup {
+    gap: 5px 10px;
+    margin: 7px 0;
+  }
+  .eventPanel .careerSetup label select {
+    height: 36px;
+  }
+  .careerSetup strong,
+  .careerSetup span {
+    font-size: 12px;
+  }
+}
+
+/* Short desktop windows and landscape phones keep all service jobs and
+   the two setup fields above the action row. */
+@media (min-width: 651px) and (min-height: 601px) and (max-height: 860px) {
+  dialog[open]:has(.parkPanel) {
+    padding: 18px;
+  }
+  dialog[open]:has(.parkPanel) h2 {
+    margin-bottom: 12px;
+    font-size: 36px;
+  }
+  .parkPanel .raceStrip {
+    grid-template-columns: 90px 1fr;
+    padding: 7px;
+  }
+  .parkPanel .servicePark .serviceList button {
+    min-height: 46px;
+    padding-block: 5px;
+  }
+  .parkPanel .servicePark,
+  .parkPanel .careerSetup,
+  .parkPanel .quiet {
+    margin: 9px 0;
+  }
+  .eventPanel.parkPanel:not(.eventHome) .eventActions {
+    bottom: -18px;
+    padding-block: 8px 18px;
+    margin-bottom: -18px;
+  }
+}
+@media (max-height: 440px), (max-width: 360px) and (max-height: 600px) {
+  dialog[open]:has(.parkPanel) {
+    padding-block: 8px;
+  }
+  .parkPanel .servicePark .serviceList button {
+    min-height: 38px;
+    padding-block: 4px;
+  }
+  .parkPanel .servicePark .serviceHint,
+  .parkPanel .quiet,
+  .parkPanel .careerSetup,
+  .eventPanel.parkPanel:not(.eventHome) .eventActions {
+    margin: 4px 0 0;
+  }
+  .eventPanel.parkPanel .eventActions button {
+    padding-block: 9px;
+  }
+}
+
+@media (max-height: 480px) and (min-width: 541px), (max-width: 360px) {
+  dialog[open]:has(.briefPanel) h2 {
+    margin-bottom: 8px;
+    font-size: 25px;
+  }
+  .briefPanel .raceStrip {
+    grid-template-columns: 72px 1fr;
+    gap: 8px;
+    padding: 6px;
+  }
+  .briefPanel .eventMetrics {
+    margin: 7px 0;
+    gap: 5px;
+  }
+  .eventPanel.briefPanel .eventMetrics > div {
+    padding: 7px;
+    flex-basis: 60px;
+  }
+  .briefPanel .eventMetrics > div:first-child {
+    flex-basis: 85px;
+  }
+  .briefPanel .eventMetrics small {
+    font-size: 10px;
+  }
+  .briefPanel .eventMetrics strong {
+    font-size: 18px;
+  }
+}
+@media (min-width: 541px) and (max-height: 380px) {
+  .briefPanel .raceStrip {
+    display: block;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .briefPanel .raceStrip > img {
+    display: none;
+  }
+  .briefPanel .raceStrip > div {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0 8px;
+  }
+  .eventPanel .careerSetup label select {
+    width: 92px;
+  }
+  .parkPanel .serviceList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .parkPanel .servicePark .serviceList button {
+    grid-template-columns: 16px minmax(0, 1fr) 68px 39px;
+    gap: 4px;
+    padding-inline: 5px;
+  }
+}
