@@ -1,4 +1,5 @@
 import { chromium } from "playwright";
+import { driveLine } from "./test-driver.mjs";
 import { createServer } from "vite";
 import { resolve } from "node:path";
 import assert from "node:assert/strict";
@@ -52,6 +53,7 @@ try {
         (await response.text()) +
         "\n" +
         `
+   ${driveLine.toString()}
    window.testRace={
     get state(){return state},
     get body(){return body},
@@ -71,13 +73,8 @@ try {
       let resets=0,stuck=0;
       for(let i=0;i<100000&&body.d<course.len;i++){
         const d=body.d;
-        const target=Math.max(3,body.v*.38);
-        const dir=-Math.atan2(course.x(d+target)-body.X,target);
-        inputs.axis=Math.max(-1,Math.min(1,(dir-body.angle)*4));
-        const bend=Math.max(...[5,10,15,20].map(t=>Math.abs(course.yaw(d+t)-course.yaw(d))));
-        const speed=Math.max(6,23/(1+bend*1.7));
-        inputs.throttle=body.v<speed?1:0;
-        inputs.brake=body.v>speed+1?.75:0;
+        driveLine(course,body,inputs);
+        if(i%300===0)course.update(d,clock.elapsed);
         physics(.01);
         stuck=body.d-d<.002?stuck+1:0;
         if(stuck>120){recover();resets++;stuck=0;}

@@ -1,8 +1,8 @@
 # Rallye JS
 
-Open `dist/index.html` in a WebGL 2 browser to play offline. The four time trials use original routes and stylized models inspired by historic rally cars. The displayed specifications are gameplay values.
+Open `dist/index.html` in a WebGL 2 browser to play offline. The time trials use original routes and stylized models inspired by historic rally cars. The displayed specifications are gameplay values.
 
-Choose **Stage setup** for the route, elevation profile, weather, time of day, tires and gearbox. Clear, rain, snow and fog work with day, dusk and night. Use **L** for lights and **V** for wipers. Choose **Championship** to drive all four stages.
+Choose **Stage setup** for the route, elevation profile, weather, time of day, tires and gearbox. Choose a country with the arrows and select the stage name to pick a route. Each country offers a classic stage, a second route and a longer endurance stage. Each has a reverse direction with its own records. Clear, rain, snow and fog work with day, dusk and night. Dynamic weather brings in a front during the run, then clears again. Use **L** for lights and **V** for wipers. Choose **Championship** to drive all four stages.
 
 Drive with WASD or the arrow keys. Hold S or Down at a stop to reverse. Turn into a tight bend, tap Space (H/B on touchscreens) to lock the rear wheels, then release and countersteer as grip returns. Short pulls keep more speed. Snow takes longer to regain grip than tarmac. Use F to toggle fullscreen, C to switch views, R to recover and Escape to pause. Recovery adds three seconds. On touchscreens, use the on-screen buttons. A lower pace-note number means a tighter turn.
 

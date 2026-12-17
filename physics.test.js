@@ -1,3 +1,4 @@
+import { createRoute } from "./routes.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { resetVehicle, stepVehicle } from "./physics.js";
@@ -270,4 +271,120 @@ test("wet, loose and snowy roads require earlier braking from 100 km/h", () => {
   assert.ok(gravel > dry + 4 && gravel < 45);
   assert.ok(wet > dry + 6 && wet < 45);
   assert.ok(snow > 60 && snow < 80);
+});
+
+function switchbacks(dt = 0.01, reverse = false) {
+  const race = setup(undefined, 0, dt);
+  const route = createRoute({ len: 540, biome: 1, reverse });
+  Object.assign(race.course, {
+    route,
+    yaw: route.yaw,
+    ground: route.y,
+    surface: "Tarmac",
+    grip: 1,
+  });
+  race.reset();
+  return { ...race, route };
+}
+
+test("unsteered driving is straight in the world across a hairpin apex", () => {
+  const { body, route, run, reset } = switchbacks();
+  reset(route.hairpins[0]);
+  const start = route.point(body.d, body.X);
+  const heading = body.angle;
+  body.v = 12;
+  run(32);
+  const end = route.point(body.d, body.X);
+  assert.equal(body.angle, heading);
+  assert.ok(body.X > 0.35);
+  assert.ok(
+    Math.abs(
+      (end.x - start.x) * Math.cos(heading) -
+        (end.z - start.z) * Math.sin(heading),
+    ) < 1e-6,
+  );
+  for (const c of body.corners) {
+    const p = route.point(c.d, c.X);
+    const dx = Math.cos(heading) * c.x + Math.sin(heading) * c.z;
+    const dz = Math.cos(heading) * c.z - Math.sin(heading) * c.x;
+    assert.ok(Math.abs(p.x - end.x - dx) < 1e-6);
+    assert.ok(Math.abs(p.z - end.z - dz) < 1e-6);
+  }
+});
+
+test("a driver can follow both legs of a hairpin pair in either direction at 100 and 200 Hz", () => {
+  for (const reverse of [false, true])
+    for (const dt of [0.01, 0.005]) {
+      const { body, route, run, reset } = switchbacks(dt, reverse);
+      const [first, second] = route.hairpins;
+      reset(first - 62);
+      body.v = 10;
+      let peak = 0;
+      for (let i = 0; i < 32 / dt && body.d < second + 55; i++) {
+        const target = route.point(body.d + 4),
+          from = route.point(body.d, body.X);
+        const delta =
+          -Math.atan2(target.x - from.x, from.z - target.z) - body.angle;
+        const axis = 4 * Math.atan2(Math.sin(delta), Math.cos(delta));
+        const d = body.d;
+        run(1, {
+          axis,
+          throttle: body.v < 10 ? 1 : 0,
+          brake: body.v > 11 ? 0.4 : 0,
+        });
+        assert.ok(body.d > d && Math.abs(body.X) < 2);
+        peak = Math.max(peak, Math.abs(body.angle));
+      }
+      assert.ok(peak > 3 && body.d >= second + 55);
+      assert.ok(Math.abs(body.angle) < 0.1);
+    }
+});
+
+test("the same hill speeds up a coasting car downhill and slows it uphill", () => {
+  const { body, route, run, reset } = switchbacks();
+  const top = route.crests[0];
+  const coast = (angle) => {
+    reset(top + 9);
+    body.angle += angle;
+    run(5);
+    assert.equal(body.v, 0);
+    body.v = 12;
+    run(20);
+    return body.v;
+  };
+  assert.ok(coast(0) > coast(Math.PI) + 0.1);
+});
+
+test("narrow sections affect the outside wheels before the driver reaches the verge", () => {
+  const { body, course, run, reset } = switchbacks();
+  course.halfWidth = () => 3.15;
+  reset(55);
+  body.X = 2.7;
+  run(2);
+  assert.deepEqual(
+    body.corners.map((c) => c.surface),
+    ["Tarmac", "Verge", "Tarmac", "Verge"],
+  );
+});
+
+test("changing weather progressively affects the fitted compound", () => {
+  const { body, course, run } = setup();
+  course.surface = "Tarmac";
+  course.grip = 1;
+  body.tires = "Tarmac";
+  function grip(wetness, snowfall = 0) {
+    Object.assign(course, { wetness, snowfall });
+    run(1);
+    return body.corners[0].grip;
+  }
+  const dry = grip(0),
+    damp = grip(0.5),
+    wet = grip(1),
+    slush = grip(0, 0.5),
+    snow = grip(0, 1);
+  assert.ok(dry > damp && damp > wet);
+  assert.ok(dry > slush && slush > snow);
+  assert.ok(Math.abs(damp - (dry + wet) / 2) < 1e-6);
+  body.tires = "Auto";
+  assert.equal(grip(0.3), 1);
 });

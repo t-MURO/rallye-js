@@ -26,14 +26,13 @@ export function makeWindshield() {
     c.clearRect(0, 0, width, height);
   }
   function sprinkle(dt, speed, rain, snow, grit) {
-    pending +=
-      dt * ((rain ? 30 : snow ? 12 : 0) * (1 + speed / 22) + speed * grit);
+    pending += dt * ((rain * 30 + snow * 12) * (1 + speed / 22) + speed * grit);
     while (pending >= 1) {
       pending--;
       const mud =
         grit > 0 &&
         Math.random() <
-          (speed * grit) / (speed * grit + (rain ? 45 : snow ? 16 : 0));
+          (speed * grit) / (speed * grit + (rain * 45 + snow * 16));
       const size = 1.1 + Math.random() ** 2 * (mud ? 7 : 3.8);
       const x = 70 + Math.random() * 960,
         y = 55 + Math.random() * 280;
@@ -58,7 +57,7 @@ export function makeWindshield() {
     const previous = angle(phase);
     const moving = enabled || phase > 0;
     if (moving) {
-      phase += dt * (rain ? 6.4 : 4.7);
+      phase += dt * (4.7 + rain * 1.7);
       if (phase >= 2 * Math.PI) phase = enabled ? phase % (2 * Math.PI) : 0;
     }
     const now = angle(phase);

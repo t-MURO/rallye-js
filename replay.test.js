@@ -165,3 +165,34 @@ test("saved ghosts retain heading after many full spins and cross the yaw seam s
   assert.ok(Math.abs(Math.sin(ghost.rotation.y) + Math.sin(0.1)) < 0.001);
   next.dispose();
 });
+
+test("endurance ghosts retain height and lane past 16 km and project onto the active route", (t) => {
+  const { course, scene, start } = setup(t);
+  course.len = 16400;
+  course.route = {
+    point: (d, lane) => ({ x: d - 16300, z: lane + 6 }),
+    yaw: () => -Math.PI / 2,
+  };
+  const run = start();
+  for (let i = 0; i < 3; i++)
+    run.record(i * 0.05, {
+      X: 1.75,
+      d: 16391 + i,
+      height: -407.6,
+      angle: -Math.PI / 2,
+      pitch: 0,
+      roll: 0,
+      v: 20,
+      steer: 0,
+      slip: 0,
+    });
+  run.finish(true);
+  run.dispose();
+  const next = start();
+  next.ghost(0.05, true);
+  const ghost = scene.children[1];
+  assert.ok(Math.abs(ghost.position.x - 92) < 0.01);
+  assert.ok(Math.abs(ghost.position.z - 7.75) < 0.01);
+  assert.ok(Math.abs(ghost.position.y + 407.588) < 0.001);
+  next.dispose();
+});

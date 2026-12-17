@@ -1,47 +1,80 @@
-// Compact circular switchbacks with tangent run-outs; preserve a moving
-// distance coordinate even when the road points nearly across the valley.
-export function switchbackRoute(base) {
-  const radius = 13,
-    angle = (70 * Math.PI) / 180,
-    run = 19;
-  const tip = radius * Math.sin(angle),
-    slope = Math.tan(angle);
-  const height = radius * (1 - Math.cos(angle)) + run * slope * 0.5;
-  return (d) => {
-    const i = Math.round((d - 144) / 520);
-    if (i < 0 || i >= 7) return base(d);
-    const center = 144 + i * 520;
-    const u = Math.abs(d - center);
-    if (u >= 76) return base(d);
-    const t = Math.max(0, (u - tip - run) / (76 - tip - run));
-    const blend = t * t * (3 - 2 * t);
-    const turn =
-      u < tip
-        ? height - radius + Math.sqrt(radius * radius - u * u)
-        : u < tip + run
-          ? (slope * (run + tip - u) ** 2) / (2 * run)
-          : 0;
-    return (
-      base(d) * blend + base(center) * (1 - blend) + (i % 2 ? -1 : 1) * turn
-    );
-  };
-}
-
-export function stageFeatures(stage, len) {
+export function stageFeatures(stage, len, character = {}) {
   const windowAt = (d, first, spacing, half) => {
     const center = first + spacing * Math.round((d - first) / spacing);
     return center >= first && center < len - 50 && Math.abs(center - d) < half;
   };
+  const inTunnel = (d) => stage === 1 && windowAt(d, 272, 1040, 32);
+  const inWater = (d) => stage === 3 && windowAt(d, 160, 720, 6);
+  const onIce = (d) => stage === 2 && windowAt(d, 95, 246, 11);
+  const sites = [];
+  let seed = (character.seed ?? 1979) + stage;
+  const random = () =>
+    (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+  // Always leave a transition to open terrain before the next hazard.
+  function place(type, center, span) {
+    for (let offset = 0; offset < 270; offset += 20) {
+      const start = center + offset - span / 2,
+        end = start + span;
+      if (end > len - 48) return;
+      if (sites.some((s) => start < s.end + 30 && end > s.start - 30)) continue;
+      let clear = true;
+      for (let d = start - 12; d < end + 12; d++) {
+        if (inWater(d) || inTunnel(d) || onIce(d)) {
+          clear = false;
+          break;
+        }
+      }
+      if (!clear) continue;
+      sites.push({ type, start, end, center: start + span / 2 });
+      break;
+    }
+  }
+  // Each region has its own sequence of railways, bridges and villages.
+  const layout =
+    character.landmarks ??
+    [
+      [78, 188, 398],
+      [528, 798, 376],
+      [164, 258, 484],
+      [274, 498, 92],
+    ][stage];
+  random();
+  for (let at = 0; at < len; at += 1080) {
+    const shift = at + 2 * Math.floor(random() * (at ? 95 : 14));
+    const [rail, bridge, village] = layout;
+    place("crossing", shift + rail, 16);
+    place("bridge", shift + bridge, 32);
+    place("village", shift + village, stage === 3 ? 60 : 80);
+    if (at + 840 < len && stage !== 1) place("bridge", shift + 746, 28);
+  }
+  sites.sort((a, b) => a.start - b.start);
+  const siteAt = (d) => sites.find((s) => d >= s.start && d < s.end);
+  const halfWidth = (d) => {
+    for (const s of sites) {
+      if (d < s.start - 14) break;
+      if (s.type === "crossing" || d > s.end + 14) continue;
+      const t = Math.max(0, s.start - d, d - s.end) / 14;
+      const inset = s.type === "bridge" ? 0.98 : 1.17;
+      return 4.35 - inset * (1 - t * t * (3 - 2 * t));
+    }
+    return 4.35;
+  };
   return {
-    inTunnel: (d) => stage === 1 && windowAt(d, 272, 1040, 32),
-    inWater: (d) => stage === 3 && windowAt(d, 160, 720, 6),
-    onIce: (d) => stage === 2 && windowAt(d, 95, 246, 11),
+    inTunnel,
+    inWater,
+    onIce,
+    sites,
+    siteAt,
+    halfWidth,
+    inVillage: (d) => siteAt(d)?.type === "village",
+    onBridge: (d) => siteAt(d)?.type === "bridge",
+    onCrossing: (d) => siteAt(d)?.type === "crossing",
   };
 }
 
 // Small solid shapes go into the existing 80 m scenery batch, keeping the
 // number of draw calls independent of the number of people and signs.
-function box(b, [x, y, z], w, h, depth, color) {
+export function box(b, [x, y, z], w, h, depth, color) {
   const edges = [
     [x - w / 2, z - depth / 2],
     [x + w / 2, z - depth / 2],
@@ -56,9 +89,9 @@ function box(b, [x, y, z], w, h, depth, color) {
   }
   b.quad(...top, color, 1.08);
 }
-function spectator(b, p, side, id, stage) {
+function spectator(b, p, side, id, stage, props) {
   const at = (u, h, z) => [p[0] + u * side, p[1] + h, p[2] + z];
-  const photo = id === 1,
+  const photo = id % 7 === 1,
     marshal = id === 0;
   const coat = marshal
     ? 0xff6327
@@ -70,6 +103,11 @@ function spectator(b, p, side, id, stage) {
     box(b, at(-0.04, -0.04, s * 0.115), 0.25, 0.12, 0.17, 0x151d27);
     if (photo || (s === 1 && id % 3 === 0)) {
       box(b, at(-0.18, hip + 0.38, s * 0.24), 0.4, 0.15, 0.13, coat);
+      if (!photo && props) {
+        const [lane, y, z] = at(-0.35, hip + 0.44, s * 0.24);
+        props.push({ type: "wave", d: -z, lane, y, side, coat, skin });
+        continue;
+      }
       box(
         b,
         at(-0.35, hip + 0.44, s * 0.24),
@@ -108,6 +146,8 @@ function spectator(b, p, side, id, stage) {
     box(b, at(-0.29, hip + 0.63, 0), 0.18, 0.19, 0.38, 0x13181e);
     box(b, at(-0.46, hip + 0.66, 0), 0.26, 0.14, 0.15, 0x3e454f);
     box(b, at(-0.6, hip + 0.67, 0), 0.02, 0.12, 0.12, 0x111823);
+    const [lane, y, z] = at(-0.69, hip + 0.76, 0);
+    props?.push({ type: "flash", d: -z, lane, y, side });
   }
 }
 
@@ -115,7 +155,16 @@ export function crowdSite(d, len) {
   return d >= 28 && d < len - 20 && (d - 28) % 320 < 12;
 }
 
-export function spectators(b, d, side, point, stage, obstacles) {
+export function spectators(
+  b,
+  d,
+  side,
+  point,
+  stage,
+  obstacles,
+  props,
+  character = {},
+) {
   const lane = side * 5.45;
   const near = point(d, lane, 0),
     far = point(d + 2, lane, 0);
@@ -135,15 +184,24 @@ export function spectators(b, d, side, point, stage, obstacles) {
     );
   }
   const id = ((d - 28) % 320) / 2;
-  for (let i = 0; i < 2; i++) {
-    const pos = d + 0.35 + i * 0.88;
-    spectator(
-      b,
-      point(pos, side * (8.9 + (i % 2) * 0.34), 0),
+  if (props && (id === 0 || id === 4)) {
+    const pole = point(d + 0.18, side * 7.12, 0);
+    box(b, pole, 0.055, 3.8, 0.055, 0xe3e0cf);
+    props.push({
+      type: "flag",
+      d: d + 0.18,
+      lane: pole[0],
+      y: pole[1] + 2.78,
       side,
-      id * 2 + i,
-      stage,
-    );
+      stage: character.flag ?? stage,
+    });
+  }
+  for (let i = 0; i < 2; i++) {
+    const pos = d + 0.42 + i * 0.93;
+    const u = 6.46 + 0.29 * Math.sin(pos * 9);
+    const variant = id === 0 ? i : id * 2 + i + Math.floor(d / 320) * 3;
+    if (i === 1 && id > 0 && Math.sin(pos) > 0.77) continue;
+    spectator(b, point(pos, side * u, 0), side, variant, stage, props);
   }
 }
 
@@ -178,6 +236,27 @@ export function mountainRoad(b, d, point, obstacles, tunnel) {
       );
     }
     if (tunnel) {
+      // Stone and turf around the bore hide the outside of its roof where
+      // the approach runs alongside a switchback.
+      const crest = (z) =>
+        point(d + z, 0, 9.7 + 0.9 * Math.sin((d + z) * 0.46));
+      const shoulder = (z) => at(z, 7.5 + 0.35 * Math.cos((d + z) * 0.6), 2.68);
+      b.quad(
+        at(0, -0.5, 2.68),
+        at(2, -0.5, 2.68),
+        shoulder(2),
+        shoulder(0),
+        0x897d6d,
+        d % 4 ? 0.83 : 1,
+      );
+      b.quad(
+        shoulder(0),
+        shoulder(2),
+        crest(2),
+        crest(0),
+        0x657345,
+        d % 4 ? 0.86 : 1,
+      );
       b.quad(
         at(0, 4.6),
         at(2, 4.6),
@@ -199,8 +278,50 @@ export function mountainRoad(b, d, point, obstacles, tunnel) {
   if (tunnel) {
     for (const z of [0, 2]) {
       if ((d + z - 240) % 1040 !== 0 && (d + z - 304) % 1040 !== 0) continue;
-      const at = (u, h) => point(d + z, u, h);
+      const sign = z === 0 ? -1 : 1;
+      const at = (u, h, out = 0) => point(d + z + out * sign, u, h);
       for (const s of [-1, 1]) {
+        const panel = (a, c, low, high, col, out = 0.07) =>
+          b.quad(
+            at(s * a, low, out),
+            at(s * c, low, out),
+            at(s * c, high, out),
+            at(s * a, high, out),
+            col,
+          );
+        b.tri(
+          at(0, 7.46),
+          at(s * 8, 7.46),
+          at(0, 9.7 + 0.9 * Math.sin((d + z) * 0.46)),
+          0x857867,
+        );
+        for (let i = 0; i < 8; i++) {
+          const low = i * 0.58;
+          panel(5.2, 5.86, low, low + 0.55, i % 2 ? 0xd4c4a4 : 0xb8a686);
+          const a = i / 8,
+            c = (i + 0.96) / 8;
+          const stone = (f, h) => at(s * f * 5.25, 5.6 - f + h, 0.085);
+          b.quad(
+            stone(a, 0),
+            stone(c, 0),
+            stone(c, 0.61),
+            stone(a, 0.61),
+            i % 2 ? 0xc7b99f : 0xe1d6bd,
+          );
+        }
+        panel(0, 8, 7.15, 7.53, 0xb7ab97);
+        panel(0, 0.45, 5.57, 6.42, 0xd7c9ae, 0.14);
+        panel(5.22, 5.67, 0.22, 2.55, 0x242931, 0.13);
+        for (let j = 0; j < 4; j++) {
+          const low = 0.25 + 0.54 * j;
+          b.quad(
+            at(s * 5.22, low, 0.16),
+            at(s * 5.67, low + 0.31, 0.16),
+            at(s * 5.67, low + 0.54, 0.16),
+            at(s * 5.22, low + 0.23, 0.16),
+            0xf5c539,
+          );
+        }
         b.quad(
           at(s * 5.2, 0),
           at(s * 5.2, 7.5),

@@ -33,3 +33,26 @@ test("lateral camera offset stays continuous through a sideways spin", () => {
   const b = update(1.571, 1.57, -18);
   assert.ok(a.distanceTo(b) < 0.01);
 });
+
+test("camera follows world position while progress increases on a returning straight", () => {
+  const rigCamera = new PerspectiveCamera();
+  const rig = createRaceCamera(rigCamera);
+  const course = {
+    y: () => 0,
+    ground: () => 0,
+    route: {
+      point: (d, lane) => ({ x: 48 - lane, z: d - 200 }),
+      yaw: () => Math.PI,
+      project: (x, z) => ({ offset: 48 - x, d: z + 200 }),
+    },
+  };
+  rig.update(
+    0,
+    { X: 2, d: 250, v: 20, angle: Math.PI, slip: 0, pitch: 0, height: 0 },
+    { userData: {} },
+    course,
+    0.05,
+  );
+  assert.ok(Math.abs(rigCamera.position.x - 46) < 0.01);
+  assert.ok(Math.abs(rigCamera.position.z - 43.15) < 0.01);
+});

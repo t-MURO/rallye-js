@@ -1,7 +1,8 @@
+import { createRoute } from "./routes.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createObstacles, resolveImpacts } from "./impacts.js";
-import { stageFeatures, switchbackRoute, spectators } from "./landmarks.js";
+import { stageFeatures, spectators } from "./landmarks.js";
 import { resetVehicle, stepVehicle } from "./physics.js";
 
 test("a tree stops a direct impact, damages once and allows reversing", () => {
@@ -76,8 +77,7 @@ function drive(keys, damage = 0, stage = 0, d = 0) {
   resetVehicle(body, course, car, 0, d);
   body.damage = damage;
   body.v = 10;
-  for (let i = 0; i < 32; i++)
-    stepVehicle(body, course, car, 0, keys, 0.01);
+  for (let i = 0; i < 32; i++) stepVehicle(body, course, car, 0, keys, 0.01);
   return body;
 }
 test("analog inputs scale, damage affects acceleration and turn-in, ice and fords reduce grip", () => {
@@ -91,12 +91,6 @@ test("analog inputs scale, damage affects acceleration and turn-in, ice and ford
   assert.ok(drive(keys, 0, 2, 95).angle < normal.angle);
   assert.ok(drive(keys, 0, 3, 160).v < normal.v);
 });
-test("switchbacks reverse heading by over 130 degrees and rejoin the valley", () => {
-  const x = switchbackRoute((d) => d * 0.04);
-  const heading = (d) => Math.atan(x(d + 0.5) - x(d - 0.5));
-  assert.ok(heading(132) - heading(156) > (130 * Math.PI) / 180);
-  assert.equal(x(220), 220 * 0.04);
-});
 test("crowds and sponsor signs stay behind barriers and within their site", () => {
   const batch = {
     quad(a, b, c, d, col) {
@@ -107,4 +101,52 @@ test("crowds and sponsor signs stay behind barriers and within their site", () =
   };
   for (let d = 28; d < 40; d += 2)
     spectators(batch, d, 1, (d, u, h) => [u, h, -d], 0, createObstacles());
+});
+
+test("road-space barriers stop a head-on impact around a 180 degree hairpin", () => {
+  for (const reverse of [false, true]) {
+    const route = createRoute({ len: 540, biome: 1, reverse });
+    for (const d of [route.hairpins[0], route.hairpins[0] + 54]) {
+      const obs = createObstacles();
+      const p = [0, 0, -(d + 2.2)];
+      obs.add(p, p, 0.3, "tree");
+      const body = {
+        X: 0,
+        d,
+        angle: route.yaw(d),
+        v: 25,
+        slip: 0,
+        damage: 0,
+        damageEnabled: true,
+        hitCooldown: 0,
+      };
+      resolveImpacts(body, obs, 0.01, route);
+      assert.ok(body.v < 2 && body.damage > 0.2 && body.d < d);
+      assert.equal(body.angle, route.yaw(d));
+      body.v = -4;
+      resolveImpacts(body, obs, 0.01, route);
+      assert.equal(body.v, -4);
+    }
+  }
+});
+
+test("a glancing scrape follows the world-space rail through the apex", () => {
+  const route = createRoute({ len: 540, biome: 1 });
+  const d = route.hairpins[0],
+    obs = createObstacles();
+  obs.add([3, 0, -(d - 1)], [3, 0, -(d + 1)], 0.06, "barrier");
+  const heading = route.yaw(d) - 0.3;
+  const body = {
+    X: 2,
+    d,
+    angle: heading,
+    v: 25,
+    slip: 0,
+    damage: 0,
+    damageEnabled: true,
+    hitCooldown: 0,
+  };
+  resolveImpacts(body, obs, 0.01, route);
+  assert.ok(body.X < 2 && body.v > 18 && body.v < 25 && body.damage > 0);
+  assert.equal(body.angle, heading);
 });

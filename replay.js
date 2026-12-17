@@ -6,16 +6,22 @@ function routeSignature(course) {
   let hash = 2166136261;
   for (let d = 0; d <= course.len; d += 2) {
     const x = course.x(d);
-    for (const value of [x, course.ground(d, x), course.ground(d, x + 1)]) {
+    const heading = course.route?.yaw(d) ?? 0;
+    for (const value of [
+      x,
+      heading * 100,
+      course.ground(d, x),
+      course.ground(d, x + 1),
+    ]) {
       hash = Math.imul(hash ^ Math.round(value * 100), 16777619);
     }
   }
-  return "1:" + course.len + ":" + (hash >>> 0);
+  return "2:" + course.len + ":" + (hash >>> 0);
 }
 
-// A ghost stores 10 poses per second. Each 16-byte pose has a millisecond
-// timestamp, a decimetre distance, centimetre X/Y, and milliradian rotation.
-const sampleBytes = 16;
+// A ghost stores 10 poses per second. Each 20-byte pose has a millisecond
+// timestamp, centimetre progress, lateral offset and height, and milliradian rotation.
+const sampleBytes = 20;
 function encode(samples) {
   const count = Math.floor(samples.length / 2) + 1;
   const buffer = new ArrayBuffer(count * sampleBytes),
@@ -25,15 +31,15 @@ function encode(samples) {
       samples[i === count - 1 ? samples.length - 1 : i * 2];
     const p = i * sampleBytes;
     data.setUint32(p, Math.round(time * 1000));
-    data.setUint16(p + 4, Math.round(d * 10) + 100);
-    data.setInt16(p + 6, Math.round(X * 100));
-    data.setInt16(p + 8, Math.round(height * 100));
-    data.setInt16(p + 10, Math.round(pitch * 1000));
+    data.setInt32(p + 4, Math.round(d * 100));
+    data.setInt16(p + 8, Math.round(X * 100));
+    data.setInt32(p + 10, Math.round(height * 100));
+    data.setInt16(p + 14, Math.round(pitch * 1000));
     data.setInt16(
-      p + 12,
+      p + 16,
       Math.round(Math.atan2(Math.sin(angle), Math.cos(angle)) * 1000),
     );
-    data.setInt16(p + 14, Math.round(roll * 1000));
+    data.setInt16(p + 18, Math.round(roll * 1000));
   }
   let binary = "";
   const bytes = new Uint8Array(buffer);
@@ -52,12 +58,12 @@ function decode(source) {
     if (samples.length && samples.at(-1).time > time) return [];
     samples.push({
       time,
-      d: (data.getUint16(p + 4) - 100) / 10,
-      X: data.getInt16(p + 6) / 100,
-      height: data.getInt16(p + 8) / 100,
-      pitch: data.getInt16(p + 10) / 1000,
-      angle: data.getInt16(p + 12) / 1000,
-      roll: data.getInt16(p + 14) / 1000,
+      d: data.getInt32(p + 4) / 100,
+      X: data.getInt16(p + 8) / 100,
+      height: data.getInt32(p + 10) / 100,
+      pitch: data.getInt16(p + 14) / 1000,
+      angle: data.getInt16(p + 16) / 1000,
+      roll: data.getInt16(p + 18) / 1000,
     });
   }
   return samples;
@@ -100,7 +106,7 @@ function ghostCar(car) {
   return { group, tint };
 }
 
-function pose(samples, time, model, wheels) {
+function pose(samples, time, model, route, wheels) {
   let low = 0,
     high = samples.length - 1;
   while (high - low > 1) {
@@ -120,7 +126,10 @@ function pose(samples, time, model, wheels) {
         ? T.MathUtils.clamp((time - a.time) / span, 0, 1)
         : 0;
   const mix = (k) => T.MathUtils.lerp(a[k], b[k], f);
-  model.position.set(mix("X"), mix("height") + 0.012, -mix("d"));
+  const d = mix("d"),
+    X = mix("X");
+  const point = route?.point(d, X) ?? { x: X, z: -d };
+  model.position.set(point.x, mix("height") + 0.012, point.z);
   const turn = b.angle - a.angle;
   const heading = a.angle + Math.atan2(Math.sin(turn), Math.cos(turn)) * f;
   model.rotation.set(mix("pitch"), heading, mix("roll"), "YXZ");
@@ -132,6 +141,7 @@ function pose(samples, time, model, wheels) {
     });
     model.userData.driver?.update(false, mix("steer"), mix("v"));
   }
+  return { d, X, angle: heading, v: wheels ? mix("v") : 0 };
 }
 
 function celebration(course) {
@@ -142,7 +152,12 @@ function celebration(course) {
     count,
   );
   pieces.frustumCulled = false;
-  pieces.position.set(course.x(course.len), course.y(course.len), -course.len);
+  const gate = course.route?.point(course.len) ?? {
+    x: course.x(course.len),
+    z: -course.len,
+  };
+  pieces.position.set(gate.x, course.y(course.len), gate.z);
+  pieces.rotation.y = course.yaw(course.len);
   const palette = [0xff492d, 0xffdb14, 0xffffff, 0x68d8ff];
   const seeds = Array.from({ length: count }, (_, i) => {
     pieces.setColorAt(i, new T.Color(palette[i % palette.length]));
@@ -193,7 +208,8 @@ export function createReplay(course, car, recordKey) {
     party,
     backup,
     highlight = 0,
-    score = -Infinity;
+    score = -Infinity,
+    playback;
   function record(time, body) {
     const { X, d, height, angle, pitch, roll, v, steer } = body;
     if (samples.length && time - samples.at(-1).time < 0.049 && d < course.len)
@@ -232,7 +248,7 @@ export function createReplay(course, car, recordKey) {
       rival = ghostCar(car);
       course.scene.add(rival.group);
     }
-    pose(best, time, rival.group);
+    pose(best, time, rival.group, course.route);
     const distance = rival.group.position.distanceTo(car.position);
     rival.group.visible = distance > 2.5 && distance < 140;
     rival.tint.opacity = 0.36 * T.MathUtils.smoothstep(distance, 2.5, 5);
@@ -299,7 +315,7 @@ export function createReplay(course, car, recordKey) {
         ? end - (10 - elapsed) * 0.31
         : end - 4.43 + (elapsed - 3.5);
     car.visible = true;
-    pose(samples, Math.max(0, time), car, wheels);
+    playback = pose(samples, Math.max(0, time), car, course.route, wheels);
     car.updateMatrixWorld(true);
     const { x, y, z } = car.position;
     const heading = car.rotation.y;
@@ -311,12 +327,19 @@ export function createReplay(course, car, recordKey) {
     const radius = first ? 6.8 : last ? 6.3 : 9.5;
     const cx = x + Math.sin(heading + azimuth) * radius,
       cz = z + Math.cos(heading + azimuth) * radius;
-    const center = course.x(-cz);
-    const limit = 4.2 / Math.cos(course.yaw(-cz));
-    const cameraX = T.MathUtils.clamp(cx, center - limit, center + limit);
-    const ground = course.ground(-cz, cameraX);
+    const eye = course.route?.project(cx, cz, playback.d) ?? {
+      d: -cz,
+      offset: cx - course.x(-cz),
+    };
+    const limit = (course.halfWidth?.(eye.d) ?? 4.35) - 0.24;
+    const lane = T.MathUtils.clamp(eye.offset, -limit, limit);
+    const target = course.route?.point(eye.d, lane) ?? {
+      x: course.x(eye.d) + lane,
+      z: cz,
+    };
+    const ground = course.ground(eye.d, course.x(eye.d) + lane);
     camera.position.set(
-      cameraX,
+      target.x,
       Math.max(
         ground + 0.75,
         y +
@@ -326,7 +349,7 @@ export function createReplay(course, car, recordKey) {
               ? 2.3 - (elapsed - 7) * 0.35
               : 3.4),
       ),
-      cz,
+      target.z,
     );
     camera.lookAt(x, y + 0.8, z);
     camera.fov = (camera.aspect < 1 ? 76 : 49) + (last ? 3 : 0);
@@ -345,5 +368,16 @@ export function createReplay(course, car, recordKey) {
     rival?.tint.dispose();
     party?.dispose();
   }
-  return { record, ghost, finish, play, restore, dispose, signature };
+  return {
+    record,
+    ghost,
+    finish,
+    play,
+    restore,
+    dispose,
+    signature,
+    get playback() {
+      return playback;
+    },
+  };
 }

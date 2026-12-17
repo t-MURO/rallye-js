@@ -1,15 +1,28 @@
 import { format } from "./timing.js";
+import { stageChoices, previewRoute } from "./locations.js";
 import { routeProfile } from "./preview.js";
 import { recommendedTires, tireOptions } from "./physics.js";
 
 const select = (name, id, choices, selected) =>
   `<label>${name}<select id="${id}">${choices.map((value) => `<option ${value === selected ? "selected" : ""}>${value}</option>`).join("")}</select></label>`;
 
-export function setupPanel(course, stage, weather, time, manual, tires) {
-  return `<div class="summary"><span>${stage[1]}</span><span>${stage[3].toFixed(2)} km · ${stage[2]}</span></div>
+function routeSummary(course) {
+  return (
+    (course.variant === 2 ? "Endurance · " : "") +
+    course.km.toFixed(2) +
+    " km · " +
+    course.surface
+  );
+}
+
+export function setupPanel(course, weather, time, manual, tires) {
+  const routes = stageChoices(course.index).map(([name]) => name);
+  return `<div class="summary"><span>${course.country}</span><span id="routeDistance">${routeSummary(course)}</span></div>
     ${routeProfile(course)}
     <div class="setupFields">
-      ${select("Weather", "weather", ["Clear", "Rain", "Snow", "Fog"], weather)}
+      ${select("Stage", "route", routes, routes[course.variant])}
+      ${select("Direction", "direction", ["Forward", "Reverse"], course.reverse ? "Reverse" : "Forward")}
+      ${select("Weather", "weather", ["Clear", "Rain", "Snow", "Fog", "Dynamic"], weather)}
       ${select("Time of day", "daylight", ["Day", "Dusk", "Night"], time)}
       ${select("Gearbox", "gearbox", ["Auto", "Manual"], manual ? "Manual" : "Auto")}
       ${select("Tires", "tires", tireOptions, tires)}
@@ -17,7 +30,20 @@ export function setupPanel(course, stage, weather, time, manual, tires) {
     <p class="hint" id="setupHint" role="status"></p>`;
 }
 
-export function bindSetup(surface) {
+export function bindSetup(course) {
+  const route = document.getElementById("route");
+  const direction = document.getElementById("direction");
+  const { index, surface } = course;
+  route.onchange = direction.onchange = () => {
+    const preview = previewRoute(
+      index,
+      route.selectedIndex,
+      direction.value === "Reverse",
+    );
+    document.getElementById("routeDistance").textContent =
+      routeSummary(preview);
+    document.querySelector("#modal .profile").outerHTML = routeProfile(preview);
+  };
   const weather = document.getElementById("weather");
   const gearbox = document.getElementById("gearbox");
   const tires = document.getElementById("tires");

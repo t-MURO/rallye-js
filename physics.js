@@ -57,24 +57,47 @@ export function recommendedTires(surface, weather) {
   return surface === "Tarmac" ? "Tarmac" : "Gravel";
 }
 
+function laneOffset({ X, d }, course) {
+  return course.route ? X : (X - course.x(d)) * Math.cos(course.yaw(d));
+}
+
+function beyondEdge(position, course) {
+  return (
+    Math.abs(laneOffset(position, course)) >
+    (course.halfWidth?.(position.d) ?? 4.32)
+  );
+}
+
 function sampleTires(body, course) {
+  const dry = recommendedTires(course.surface);
   const road = recommendedTires(course.surface, course.weather);
   const compound = Object.hasOwn(compounds, body.tires) ? body.tires : road;
   body.compound = compound;
   const tire = compounds[compound];
+  const wet = course.wetness ?? Number(course.weather === "Rain");
+  const snow = course.snowfall ?? Number(course.weather === "Snow");
+  // Blend the road as precipitation starts or clears. A permanent snowpack
+  // stays snowy and Auto always supplies the best available compound.
+  const damp =
+    dry === "Snow" ? tire.Snow : tire[dry] + (tire.Wet - tire[dry]) * wet;
+  const roadGrip =
+    compound === body.tires ? damp + (tire.Snow - damp) * snow : 1;
   let total = 0;
   for (const wheel of body.corners) {
-    const { d, X } = wheel;
-    const edge = Math.abs((X - course.x(d)) * Math.cos(course.yaw(d)));
-    const off = edge > 4.32;
+    const { d } = wheel;
+    const off = beyondEdge(wheel, course);
     const ice = course.onIce?.(d);
     const water = course.inWater?.(d);
-    const surface = off ? "Verge" : ice ? "Ice" : water ? "Wet" : road;
-    wheel.surface = surface;
+    wheel.surface = off ? "Verge" : ice ? "Ice" : water ? "Wet" : road;
     wheel.grip =
       course.grip *
-      tire[surface] *
-      (off ? 0.55 : ice ? 0.42 : water ? 0.68 : 1);
+      (off
+        ? 0.55 * tire.Verge
+        : ice
+          ? 0.42 * tire.Ice
+          : water
+            ? 0.68 * tire.Wet
+            : roadGrip);
     total += wheel.grip;
   }
   return total / body.corners.length;
@@ -115,11 +138,22 @@ const setups = [
 function sampleRoad(body, course) {
   const sin = Math.sin(body.angle),
     cos = Math.cos(body.angle);
+  const center = course.route?.point(body.d, body.X);
   for (const corner of body.corners) {
     const { x, z } = corner;
     corner.previous = corner.floor;
-    corner.d = body.d + sin * x - cos * z;
-    corner.X = body.X + cos * x + sin * z;
+    const dx = cos * x + sin * z,
+      dz = cos * z - sin * x;
+    if (center) {
+      // Wheel offsets live on the chassis, so project all four contact
+      // patches separately on a tight corner or while sliding sideways.
+      const p = course.route.project(center.x + dx, center.z + dz, body.d);
+      corner.d = p.d;
+      corner.X = p.offset;
+    } else {
+      corner.d = body.d - dz;
+      corner.X = body.X + dx;
+    }
     corner.floor = course.ground(corner.d, corner.X);
   }
 }
@@ -141,7 +175,7 @@ export function resetVehicle(body, course, car, vehicle, pos) {
   for (const c of corners) c.arm = c.z - centerZ;
   Object.assign(body, {
     d: pos,
-    X: course.x(pos),
+    X: course.route ? 0 : course.x(pos),
     ...vehicleState(course.yaw(pos)),
     damage: 0,
     impact: 0,
@@ -244,16 +278,27 @@ function suspension(body, course, car, setup, acceleration, yawRate, dt) {
   poseWheels(body, car, dt);
 }
 
-function laneOffset(body, course) {
-  return (body.X - course.x(body.d)) * Math.cos(course.yaw(body.d));
+function moveVehicle(body, course, dt) {
+  const dx = -Math.sin(body.angle + body.slip) * body.v * dt;
+  const dz = -Math.cos(body.angle + body.slip) * body.v * dt;
+  if (course.route) {
+    // Integrate in world space. A metre on the inside of a bend advances
+    // further along the road than a metre on the outside.
+    const center = course.route.point(body.d, body.X);
+    const p = course.route.project(center.x + dx, center.z + dz, body.d);
+    body.d = p.d;
+    body.X = p.offset;
+  } else {
+    body.X += dx;
+    body.d -= dz;
+  }
 }
 
 // Called in substeps of at most 10 ms. Returning true requests a recovery.
 export function stepVehicle(body, course, car, vehicle, keys, dt) {
   if (dt <= 0) return false;
   const setup = setups[vehicle];
-  const offset = laneOffset(body, course);
-  const off = Math.abs(offset) > 4.32;
+  const off = beyondEdge(body, course);
   const water = course.inWater?.(body.d);
   const grip = sampleTires(body, course);
   const gas = keys.KeyW || keys.ArrowUp ? 1 : clamp(keys.throttle ?? 0, 0, 1);
@@ -294,17 +339,28 @@ export function stepVehicle(body, course, car, vehicle, keys, dt) {
     },
     dt,
   );
-  body.X -= Math.sin(body.angle + body.slip) * body.v * dt;
-  body.d += Math.cos(body.angle + body.slip) * body.v * dt;
-  resolveImpacts(body, course.obstacles, dt);
+  if (course.route?.grade) {
+    // Gravity acts along the track, even when the car is pointing back uphill.
+    // Fade to a hold at walking speed so the starting grid and stops are stable.
+    const slope = course.route.grade(body.d);
+    const heading = body.angle + body.slip - course.yaw(body.d);
+    const downhill =
+      (-gravity * slope * Math.cos(heading)) / Math.hypot(1, slope);
+    body.v += downhill * body.grip * Math.min(1, Math.abs(body.v)) * dt;
+  }
+  moveVehicle(body, course, dt);
+  resolveImpacts(body, course.obstacles, dt, course.route);
   if (body.d < -5) return true;
   // Catch the car on the outer bank. Keep the driver's heading, so they
   // can steer back on or reverse instead of jumping to the centre line.
   const nextOffset = laneOffset(body, course);
-  const overshoot = Math.abs(nextOffset) - (course.obstacles ? 7.1 : 5.85);
+  const verge =
+    (course.halfWidth?.(body.d) ?? 4.35) + (course.obstacles ? 2.75 : 1.5);
+  const overshoot = Math.abs(nextOffset) - verge;
   if (overshoot > 0) {
     body.X -=
-      (Math.sign(nextOffset) * overshoot) / Math.cos(course.yaw(body.d));
+      (Math.sign(nextOffset) * overshoot) /
+      (course.route ? 1 : Math.cos(course.yaw(body.d)));
     body.v *= Math.exp(-overshoot * 1.8);
   }
   const acceleration = (body.v * Math.cos(body.slip) - previous) / dt;

@@ -15,12 +15,37 @@ function rise(distance, radius) {
     : 0;
 }
 
-export function makeTerrain(stage, { x, y, yaw, len }, rand) {
-  const { inWater, inTunnel, onIce } = stageFeatures(stage, len);
+export function makeTerrain(
+  stage,
+  { x, y, yaw, heading = yaw, len, features = stageFeatures(stage, len) },
+  rand,
+) {
+  const { inWater, inTunnel, onIce, siteAt, halfWidth } = features;
+  const waterLevels = new Map();
+  for (const site of features.sites) {
+    if (site.type !== "bridge") continue;
+    let low = Infinity;
+    for (let d = site.start; d <= site.end; d++) low = min(low, y(d));
+    waterLevels.set(site, low - 2.3);
+  }
+  const bridges = [...waterLevels.keys()];
+  const crossings = features.sites.filter((s) => s.type === "crossing");
+  const holes = [];
+  if (stage !== 2) {
+    for (let d = 49; d < len - 25; d += 81 + Math.floor(19 * sin(d))) {
+      if (siteAt(d) || inTunnel(d) || inWater(d)) continue;
+      const lane = (sin(d * 0.3) > 0 ? 1 : -1) * (d % 2 ? 2 : 1.35);
+      holes.push({
+        d,
+        lane,
+        depth: stage === 1 ? 0.036 : stage === 3 ? 0.094 : 0.057,
+      });
+    }
+  }
   const sections = [];
   for (let start = 12; start < len; start += 65 + rand() * 55) {
     const center = start + 18 + rand() * 21;
-    const bend = yaw(center + 7) - yaw(center - 7);
+    const bend = heading(center + 7) - heading(center - 7);
     sections.push({
       center,
       side: abs(bend) > 0.14 ? -Math.sign(bend) : rand() < 0.5 ? -1 : 1,
@@ -29,7 +54,7 @@ export function makeTerrain(stage, { x, y, yaw, len }, rand) {
   }
 
   const roughness = [0.012, 0.003, 0.009, 0.021][stage];
-  function relief(d, lane, section) {
+  function relief(d, lane, section, strength) {
     const fade = clamp(min(d - 6, len - d - 4) / 12, 0, 1);
     const edge = clamp((abs(lane) - 3.35) / 1.5, 0, 1);
     let height =
@@ -66,7 +91,7 @@ export function makeTerrain(stage, { x, y, yaw, len }, rand) {
           -0.24 * rise(dz, 5) * (0.5 + rut) +
           0.077 * rise(dz - 9, 13) * sin(dz * 1.38 + lane * 0.4);
     }
-    return fade * (height + bump * section.strength);
+    return fade * (height + bump * section.strength * strength);
   }
 
   // Open the forest along the shore. Keep the water level across each lake.
@@ -87,8 +112,16 @@ export function makeTerrain(stage, { x, y, yaw, len }, rand) {
       center = x(d),
       base = y(d);
     const section = sections.find((s) => abs(d - s.center) < 27);
-    const lake = lakes.find((l) => abs(d - l.center) < 55);
-    if (lake) shore[d] = true;
+    const site = siteAt(d);
+    const roadScale = halfWidth(d) / 4.35;
+    const crossing = site?.type === "crossing";
+    const rail = crossings.find((s) => abs(s.center - d) < 21);
+    const river = bridges.find((s) => d >= s.start - 20 && d <= s.end + 20);
+    const bank = river ? Math.max(river.start - d, d - river.end) : Infinity;
+    const transition = clamp((halfWidth(d) - 3.4) / 0.95, 0, 1);
+    const defect = holes.find((h) => abs(h.d - d) < 2);
+    const lake = lakes.find((l) => abs(d - l.center) < 69);
+    if (lake && abs(d - lake.center) < 54) shore[d] = true;
     if (stage === 1 && section) patches[d] = d - section.center;
     const fordCenter = 160 + 720 * Math.round((d - 160) / 720);
     const ford =
@@ -100,21 +133,45 @@ export function makeTerrain(stage, { x, y, yaw, len }, rand) {
       const dist = abs(lane);
       const offset =
         dist <= 9
-          ? lane * scale
+          ? lane * scale * (dist <= 4.8 ? roadScale : 1)
           : Math.sign(lane) * max(dist, 11 * scale + (dist - 16));
       let height = base;
-      if (dist <= 9) height += relief(d, lane, section);
-      else if (lake && lane > 0 && lane < 180) height = lake.level;
-      else if (stage === 1 && lane < 0)
+      if (dist <= 9) {
+        const fade = crossing
+          ? clamp((abs(d - site.center) - 3) / 4, 0, 1)
+          : clamp(bank / 6, 0, 1);
+        height += relief(d, lane, section, transition) * fade;
+        if (defect)
+          height -=
+            defect.depth *
+            rise(d - defect.d, 1.45) *
+            rise(lane - defect.lane, 0.87);
+      } else if (stage === 1 && lane < 0)
         height +=
           dist === 16 ? 10 + 1.6 * sin(d * 0.26) + 0.65 * cos(d * 0.89) : 18;
       else
         height +=
           (dist === 16 ? 1.2 : dist === 55 ? 5 : 8) *
           (1 + 0.26 * sin(d * 0.14 + lane));
-      if (ford > 0 && dist < 180) {
-        const river = y(fordCenter) - 0.36 + 0.012 * cos(lane * 1.1 + d * 0.7);
-        height += (river - height) * ford;
+      if (lake && lane > 9) {
+        const beach = rise(max(0, abs(d - lake.center) - 54), 15);
+        height += (lake.level - height) * beach;
+      }
+      if (rail && dist > 9) {
+        const cut = rise(max(0, abs(d - rail.center) - 2), 19);
+        height += (base + 0.026 * (dist - 9) - height) * cut;
+      }
+      if (river && dist > 4.8) {
+        // Grade the cut banks beyond the abutments instead of painting a
+        // vertical step blue at the first and last metre of the bridge.
+        const side = Math.sign(lane);
+        const inset = 3 + side * sin(d * 0.35 + lane) * 1.5;
+        const blend = rise(max(0, bank + inset), dist > 9 ? 18 : 10);
+        height += (waterLevels.get(river) - height) * blend;
+      }
+      if (ford > 0) {
+        const level = y(fordCenter) - 0.36 + 0.012 * cos(lane * 1.1 + d * 0.7);
+        height += (level - height) * ford;
       }
       rows[index++] = center + offset;
       rows[index++] = height;
@@ -155,14 +212,17 @@ export function makeTerrain(stage, { x, y, yaw, len }, rand) {
         const i = (d - first) * stride + k * 2;
         return [rows[i], rows[i + 1], -d];
       });
-      if (prev)
+      if (prev) {
+        const site = siteAt(d - 0.5);
+        const hole = holes.find((h) => abs(h.d - d + 0.5) <= 1);
         for (let k = 0; k < lanes.length - 1; k++) {
           const lane = (lanes[k] + lanes[k + 1]) / 2;
           const mid = abs(lane);
           let color = mid < 4.8 ? road : grass;
           let tone =
             mid > 9 ? 0.8 : mid > 4.8 ? 0.97 : mid > 4.35 ? 0.73 : 0.96;
-          if (mid > 0.61 && mid < 1.35) tone = stage === 1 ? 0.9 : 0.79;
+          if (mid > 0.61 && mid < 1.35) tone = stage === 1 ? 0.97 : 0.91;
+          if (hole && abs(lane - hole.lane) < 0.7) tone *= 0.74;
           if (stage === 1) {
             if (mid > 4 && mid < 4.14) color = 0xf3edda;
             if (mid < 4 && abs(patches[d] + 0.34 * lane) < 1.65) tone *= 0.79;
@@ -170,7 +230,9 @@ export function makeTerrain(stage, { x, y, yaw, len }, rand) {
           }
           const lift =
             (row[k][1] + row[k + 1][1] - prev[k][1] - prev[k + 1][1]) / 2;
-          tone *= 0.96 + 0.08 * rand() + clamp(lift * 0.7, -0.19, 0.19);
+          // A rebuilt chunk must have the same colors in both directions.
+          const grain = (Math.imul(d * 31 + k, 0x9e3779b1) >>> 0) / 4294967296;
+          tone *= 0.96 + 0.08 * grain + clamp(lift * 0.7, -0.19, 0.19);
           if (shore[d] && shore[d - 1] && lane > 16 && lane < 55) {
             color = stage === 2 ? 0xa9d2e3 : 0x538da3;
             tone = 1 + 0.04 * sin(d * 1.4);
@@ -180,17 +242,35 @@ export function makeTerrain(stage, { x, y, yaw, len }, rand) {
             color = 0x9abcca;
             tone = 0.9 + 0.1 * sin(d + lane * 0.4);
           }
-          if (inWater(d - 0.5) && mid < 55) {
-            color = 0x709a9c;
-            tone =
-              0.82 +
-              0.19 * cos(d * 2 + lane * 0.67) +
-              (mid < 5 && abs((d - 160) % 720) === 5 ? 0.44 : 0);
+          if (inWater(d - 0.5)) {
+            const edge = abs(
+              d - 0.5 - (160 + 720 * Math.round((d - 160) / 720)),
+            );
+            color = edge > 5 ? 0x96afa4 : 0x69969b;
+            tone = 0.96 + 0.033 * cos(d * 1.14 + lane * 0.1);
           }
+          if (site?.type === "bridge") {
+            if (mid < 4.8) {
+              color = stage === 2 ? 0xd7e2e8 : 0xa99982;
+              tone = d % 2 ? 0.97 : 0.86;
+            } else if (mid < 5.7) {
+              color = 0x52473d;
+              tone = 0.75;
+            } else if (d >= site.start + 5 && d <= site.end - 4) {
+              color = stage === 2 ? 0x9bc7da : 0x49859a;
+              tone = 0.96 + 0.08 * sin(d * 1.4);
+            } else {
+              color = stage === 2 ? 0xe7eef6 : 0x766553;
+              tone = 0.87 + grain * 0.18;
+            }
+          }
+          if (site?.type === "village" && mid >= 4.35 && mid < 9)
+            color = 0xb1a79a;
           batch.quad(prev[k], prev[k + 1], row[k + 1], row[k], color, tone);
         }
+      }
       prev = row;
     }
   }
-  return { ground, draw, shore };
+  return { ground, draw, shore, holes, waterLevels };
 }

@@ -1,6 +1,6 @@
 # Rallye JS roadmap
 
-All seven sections are implemented in the standalone release. Open [the local game](http://127.0.0.1:4173/) while the server is running. See [development and test instructions](DEVELOPMENT.md) to reproduce the release.
+The standalone release includes the features listed below. Open [the local game](http://127.0.0.1:4173/) while the server is running. See [development and test instructions](DEVELOPMENT.md) to reproduce the release.
 
 Choose **Stage setup** for the route, elevation profile, weather and light. Choose **Championship** to drive all four countries in one car. **Settings** includes spoken calls, cockpit field of view, personal-best ghost and controller calibration.
 
@@ -11,11 +11,18 @@ Choose **Stage setup** for the route, elevation profile, weather and light. Choo
 - [x] Tune each car’s steering, grip, brakes and boost response. Make it possible to initiate a slide and recover with throttle and countersteering.
 - [x] Allow takeoff over crests, reduced control in the air and damped landings.
 
+- [x] Drive with car-specific gearing, manual or automatic shifts, load transfer, per-wheel traction and unrestricted rotation.
+- [x] Choose Gravel, Wet, Snow or Tarmac tires or let the game choose.
+
 Steering is manual. The handling tests cover hands-off steering and a Finnish crest taken at two speeds.
 
 ## 2. Stages
 
-The stages use fictional routes inspired by their locations.
+The stages use fictional routes inspired by their locations. Each country has three routes including an endurance stage. All can be driven in either direction with separate personal bests.
+
+- [x] Drive through paired 180° hairpins, tight streets, bridges and railway crossings.
+- [x] Stream nearby road and scenery sections while racing, resetting and replaying.
+- [x] Show animated spectators, camera flashes, start lights and direction boards.
 
 | Stage | In the current build | Additional features |
 | --- | --- | --- |
@@ -44,6 +51,7 @@ The stages use fictional routes inspired by their locations.
 - [x] Offer weather and time-of-day selection. Match lighting, visibility and grip to conditions.
 - [x] Extend the current dust trail with mud spray, accumulating windshield dirt and snow.
 - [x] Add working windshield wipers and headlights.
+- [x] Model a passing weather front, changing grip, moving clouds, localized mist, reflective wet roads, accumulating dirt and tire marks.
 
 ## 6. Competition and controls
 
@@ -62,6 +70,6 @@ The stages use fictional routes inspired by their locations.
 
 - Automated tests cover controls, damage, vehicle dynamics, road geometry, timing, weather, speech, ghosts and replays.
 - Chrome loaded every car and country from the standalone HTML and the localhost release. Checks included fullscreen, view changes, the countdown, pause, recovery and restart controls.
-- A simulated driver completed all four full routes with real physics steps in rain at dusk. The event check exercised repair costs, replay playback and skipping, all four ghost saves and the final standings.
-- The mobile check used Chrome touch emulation with a simulated standard gamepad. It measured 288–291 draw calls in the sampled cockpit views. Actual phone frame rates and physical controller compatibility remain unverified.
+- A simulated driver completed the original four championship stages in rain at dusk. The separate route test covered all 24 original-country routes and directions in changing weather. The event check exercised repair costs, replay playback and skipping, all four ghost saves and the final standings.
+- The mobile check used Chrome touch emulation with a simulated standard gamepad. Rendering cost varies with stage, weather and view. Actual phone frame rates and physical controller compatibility remain unverified.
 - Offline Web Audio rendered eight mixes across four cars in both exterior and cockpit views. All stayed below digital clipping. Speech availability and local record storage depend on the browser.

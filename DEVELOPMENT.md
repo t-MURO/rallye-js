@@ -21,7 +21,7 @@ The smoke test uses Playwright with Google Chrome. It opens the standalone file 
 
 ## Driving and competition
 
-Choose **Stage setup** to inspect the route and elevation. The schematic exaggerates lateral movement to show bends. Clear, rain, snow and fog can be combined with day, dusk and night. Headlights switch on by default for dusk, night and fog. Wipers start automatically in rain and snow.
+Choose **Stage setup** to inspect the route and elevation. The schematic shows the route in driving order, with up to 2.7× lateral exaggeration to show bends. A red circle marks the start and a white square marks the finish. Orange dots mark hairpins. Pick a second route, an endurance course or reverse direction with the two top fields. Clear, rain, snow and fog can be combined with day, dusk and night. Headlights switch on by default for dusk, night and fog. Wipers start automatically in rain and snow.
 
 | Action | Keyboard | Standard controller |
 | --- | --- | --- |
@@ -51,6 +51,8 @@ The four original cars use selectable rally gearing and peak torque figures from
 Run `npm run drive` against the built release to exercise manual shifting, touch input, the tachometer, gear selection, pause, recovery and reverse. Run `npm run bench` to compare each car's launch, 100 km/h braking distance and maximum speed over 45 seconds. This uses a flat test road, full throttle and automatic shifting. The stopping test starts with settled suspension and the gear reached at 100 km/h.
 
 
+Run `npm run roads` to test settings, representative routes, scene streaming, hazards, grip changes and the finish. Set `MATRIX=1` for every course and direction. The test drives via the same steering and pedal inputs as the player in 10 ms substeps. It renders selected checkpoints, not every physics step. Use `npm run weather` to render and check skies, precipitation, tracks, spray and the cockpit in Chrome.
+
 Run `npm run event` for the accelerated full-route championship test with mobile and gamepad emulation. It uses a test driver injected into the development server by Playwright. Run `npm run audio` for the eight offline Web Audio mixes. Both checks start and stop their own temporary Vite servers. Set `SHOTS` to an existing directory to save browser screenshots during event or smoke tests.
 
 ## Source map
@@ -60,7 +62,10 @@ Run `npm run event` for the accelerated full-route championship test with mobile
 | `main.js`, `index.html`, `style.css` | Menus, loader, input, HUD and race lifecycle |
 | `physics.js`, `handling.js` | Car setup, control response, suspension, tire contact, weight transfer and wheel poses |
 | `garage.js`, `drivetrain.js`, `shifting.js` | Car specifications, gearing, torque, boost, shift controls and instruments |
-| `stage.js`, `terrain.js`, `landmarks.js` | Stage geometry, scenery, surface hazards and wheel contact heights |
+| `locations.js`, `routes.js` | Stage catalogue, centreline, curvature, elevation, projection and reverse direction |
+| `stage.js`, `stage-mesh.js`, `terrain.js` | Streamed 80 m sections, surface hazards and wheel contact heights |
+| `scenery.js`, `landmarks.js`, `settlements.js`, `vegetation.js`, `crowd.js`, `race-signs.js` | Roadside objects, villages, spectators and timing gates |
+| `sky.js`, `atmosphere.js`, `climate.js`, `tracks.js` | Horizons, mist, shaders, weather fronts, skid marks and gravel |
 | `impacts.js` | Tree and barrier contacts, impact forces and damage |
 | `weather.js`, `windshield.js` | Lighting, precipitation, spray, dust, glass and wipers |
 | `championship.js`, `event-ui.js`, `preview.js` | Standings, service costs, stage setup and profiles |
@@ -75,6 +80,6 @@ Run `npm run event` for the accelerated full-route championship test with mobile
 
 The GLB assets are in `models/` and the favicon is in the repository root. For offline play, only the exported HTML is needed. Spoken calls use the browser's speech engine and installed voices.
 
-The car moves toward negative Z. Stage progress is measured along that axis. Use `course.ground(d, worldX)` for contact with the triangular road mesh and `course.y(d)` for the smooth elevation baseline. Advance vehicle physics in steps of at most 10 ms.
+Stage progress `body.d` measures horizontal distance along the centreline. `body.X` is the lateral offset, positive to the right, and `body.angle` is world yaw. Use `course.route.point(d, offset)` and `course.route.project(x, z, nearD)` for the two directions of conversion. Use `course.ground(d, offset)` for contact with the triangular road mesh and `course.y(d)` for the smooth elevation baseline. The scenery seed and survey run forward for both directions. Reverse mode maps the same buildings, obstacles and hazards into the return journey. Advance vehicle physics in steps of at most 10 ms.
 
 Timing stores the cumulative splits from the fastest complete run per car, stage and route signature. Weather and time of day share the same record. Ghosts use the same route signature to discard recordings after the course changes. Earlier records are left untouched. Browser storage is specific to the origin, so the file and localhost can have different records.

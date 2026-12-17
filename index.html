@@ -26,7 +26,7 @@
       >
         <g id="contours" stroke="#7999b0" stroke-width="1" opacity=".23"></g>
         <path
-          id="route"
+          id="loadingRoute"
           d="M-20 558 Q121 615 184 539 T300 513 C366 537 282 584 356 583 S455 519 544 548 S620 626 688 600 L796 531 Q838 502 894 511 C980 523 1000 469 949 451 S890 382 957 357 L1040 330 Q1074 323 1055 286 L1031 245 Q1014 214 1051 193 L1157 150 L1230 67"
           stroke="#ff5736"
           stroke-width="3"
@@ -95,13 +95,14 @@
         <div class="eyebrow"><i></i> STAGE SELECT</div>
         <h1 id="country"></h1>
         <div id="location">
-          <span id="flag"></span><strong id="track"></strong>
+          <span id="flag"></span
+          ><button id="track" aria-label="Choose stage and direction"></button>
         </div>
         <div id="stats"></div>
         <div class="selector">
-          <button id="prev" aria-label="Previous stage">‹</button>
+          <button id="prev" aria-label="Previous country">‹</button>
           <div id="dots"></div>
-          <button id="next" aria-label="Next stage">›</button>
+          <button id="next" aria-label="Next country">›</button>
           <button
             id="setup"
             title="Route and conditions"

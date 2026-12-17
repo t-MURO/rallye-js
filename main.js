@@ -78,7 +78,7 @@ const nextPaint = () =>
   new Promise((resolve) =>
     requestAnimationFrame(() => requestAnimationFrame(resolve)),
   );
-async function loadStage(index) {
+async function loadStage(index, variant = 0, reverse = false) {
   $("menu").inert = true;
   loading.hidden = false;
   loading.classList.remove("ready");
@@ -86,7 +86,7 @@ async function loadStage(index) {
     stages[(index + stages.length) % stages.length][0];
   $("loadPhase").textContent = "Loading stage";
   await nextPaint();
-  changeStage(index);
+  changeStage(index, variant, reverse);
   $("loadPhase").textContent = "Loading car";
   await vehicleReady;
   resize();
@@ -107,22 +107,20 @@ function resize() {
 }
 function applyConditions() {
   weather.configure(conditions, daylight);
-  course.surface = stages[stage][2];
-  course.weather = conditions;
-  course.grip = stages[stage][4] * weather.grip;
+  sampleConditions(0);
   $("conditions").textContent = conditions + " · " + daylight;
+}
+function sampleConditions(distance) {
+  if (conditions === "Dynamic") weather.sample(distance);
+  course.weather = weather.current ?? conditions;
+  course.grip = stages[stage][4] * weather.grip;
+  course.wetness = weather.rain ?? Number(conditions === "Rain");
+  course.snowfall = weather.snow ?? Number(conditions === "Snow");
 }
 function stageSetup() {
   dialog(
     "STAGE SETUP",
-    setupPanel(
-      course,
-      stages[stage],
-      conditions,
-      daylight,
-      body.manual,
-      body.tires,
-    ),
+    setupPanel(course, conditions, daylight, body.manual, body.tires),
     [
       [
         "Apply",
@@ -131,36 +129,46 @@ function stageSetup() {
           daylight = $("daylight").value;
           body.manual = $("gearbox").value === "Manual";
           body.tires = $("tires").value;
-          applyConditions();
+          const variant = $("route").selectedIndex;
+          const reverse = $("direction").value === "Reverse";
           $("modal").close();
-          render();
+          if (variant !== course.variant || reverse !== course.reverse) {
+            loadStage(stage, variant, reverse);
+          } else {
+            applyConditions();
+            render();
+          }
         },
       ],
       ["Cancel", () => $("modal").close()],
     ],
   );
-  bindSetup(stages[stage][2]);
+  bindSetup(course);
 }
 const icon = (path) => '<svg viewBox="0 0 24 24">' + path + "</svg>";
-function changeStage(i) {
+function changeStage(i, variant, reverse) {
   stage = (i + stages.length) % stages.length;
   if (course) {
     discardReplay();
     weather.dispose();
     course.scene.remove(car);
+    course.sun.shadow.dispose();
+    const resources = new Set();
     course.scene.traverse((o) => {
-      o.geometry?.dispose();
-      o.material?.map?.dispose();
-      o.material?.dispose();
+      if (o.geometry) resources.add(o.geometry);
+      if (o.material?.map) resources.add(o.material.map);
+      if (o.material) resources.add(o.material);
     });
+    for (const resource of resources) resource.dispose();
   }
-  course = makeStage(stage);
-  weather = createWeather(course, stage);
+  course = makeStage(stage, variant, reverse);
+  weather = createWeather(course, course.biome);
   notes = createNotes(course);
 
-  const [country, track, type, len] = stages[stage];
+  const { country, name: track, surface: type, km: len } = course;
   $("country").textContent = country.toUpperCase();
-  $("track").textContent = track;
+  $("track").textContent = track + (course.reverse ? " · Reverse" : "");
+  $("track").title = "Choose a stage and direction";
   $("flag").style.background = [
     "linear-gradient(90deg,transparent 28%,#064597 28% 47%,transparent 47%),linear-gradient(white 37%,#064597 37% 63%,white 63%)",
     "linear-gradient(#e12443 50%,white 50%)",
@@ -268,15 +276,8 @@ function changeCar(i) {
   const { gears, frontShare } = drivetrains[vehicle];
   const layout = frontShare === 0 ? "RWD" : frontShare === 1 ? "FWD" : "AWD";
   $("era").textContent = year + "  /  " + cars[vehicle][6];
-  $("spec").textContent =
-    hp +
-    " hp   ·   " +
-    layout +
-    "   ·   " +
-    gears.length +
-    "-spd   ·   " +
-    weight.toLocaleString("en-US") +
-    " kg";
+  $("spec").innerHTML =
+    `${hp} hp · ${layout} · <span class="ratios">${gears.length}-spd · </span>${weight.toLocaleString("en-US")}&nbsp;kg`;
   $("hood").setAttribute(
     "fill",
     "#" + cars[vehicle][4].toString(16).padStart(6, "0"),
@@ -297,7 +298,8 @@ function render(dt = 0) {
   const { scene, y, dome, mountains } = course;
   let menu = state === "menu",
     narrow = camera.aspect < 1;
-  car.position.set(X, height + 0.012, -d);
+  const point = course.route.point(d, X);
+  car.position.set(point.x, height + 0.012, point.z);
   car.rotation.order = "YXZ";
   car.rotation.set(
     menu ? 0 : pitch,
@@ -330,8 +332,10 @@ function render(dt = 0) {
   camera.updateProjectionMatrix();
   dome.position.copy(camera.position);
   mountains.position.copy(camera.position);
-  course.sun.position.set(X - 22, y(d) + 30, -d - 16);
-  course.sun.target.position.set(X, y(d), -d);
+  course.startLights(state === "race" ? clock.signal : "", d);
+  course.update(d, performance.now() / 1000);
+  course.sun.position.set(point.x - 22, y(d) + 30, point.z - 16);
+  course.sun.target.position.set(point.x, y(d), point.z);
   if (state === "race") replay.ghost(clock.elapsed, ghostEnabled);
   weather.update(dt, body, car, camera, view, state);
   if ($("lights").ariaPressed !== String(weather.lights))
@@ -371,7 +375,7 @@ function start() {
   weather.reset();
   reset(0);
   body.damage = startingDamage;
-  replay = createReplay(course, car, stage + "-" + vehicle);
+  replay = createReplay(course, car, course.id + "-" + vehicle);
   clock = createTiming(
     stage,
     vehicle,
@@ -481,7 +485,7 @@ function watchReplay() {
   $("cinema").hidden = false;
   state = "replay";
   car.userData.driver?.update(false, 0, 0);
-  weather.reset();
+  weather.reset(true);
   const begin = performance.now();
   let prev = begin;
   function show(now) {
@@ -489,9 +493,10 @@ function watchReplay() {
     const t = Math.max(0, (now - begin) / 1000);
     if (!replay.play(t, camera)) return results();
     $("film").value = t;
+    course.update(replay.playback.d, now / 1000);
     weather.update(
       (now - prev) / 1000,
-      { ...body, d: -car.position.z, X: car.position.x, angle: car.rotation.y },
+      { ...body, ...replay.playback },
       car,
       camera,
       0,
@@ -527,7 +532,7 @@ function results() {
   );
   dialog(
     rally?.complete ? "CHAMPIONSHIP FINISH" : "STAGE FINISH",
-    `<p>${stages[stage][1]} · ${cars[vehicle][0]}</p>${resultsPanel(clock, body.damageEnabled ? body.damage : null)}${rally ? standings(rally, stages) : ""}`,
+    `<p>${course.name}${course.reverse ? " · Reverse" : ""} · ${cars[vehicle][0]}</p>${resultsPanel(clock, body.damageEnabled ? body.damage : null)}${rally ? standings(rally, stages) : ""}`,
     options,
   );
 }
@@ -542,6 +547,7 @@ function recover() {
   splitUntil = clock.elapsed + 2;
 }
 function physics(dt) {
+  if (conditions === "Dynamic") sampleConditions(body.d);
   const falling = body.airborne ? Math.max(0, -body.heave) : 0;
   if (stepVehicle(body, course, car, vehicle, inputs, dt)) recover();
   inputs.shift = 0;
@@ -603,7 +609,7 @@ function loop(now) {
     inside: cockpit,
     slip,
     rearLock: body.rearLock,
-    surface: stage,
+    surface: course.biome,
     landing,
     impact,
     airborne: body.airborne,
@@ -619,7 +625,8 @@ function loop(now) {
       gearLabel(body.gear) + "  " + Math.round(Math.abs(v) * 3.6);
   }
   $("time").textContent = format(clock.elapsed);
-  $("progress").firstChild.style.width = (100 * d) / course.len + "%";
+  $("progress").firstChild.style.width =
+    T.MathUtils.clamp((100 * d) / course.len, 0, 100) + "%";
   shifter.update(body, drivetrains[vehicle]);
   const forward = v * Math.cos(body.angle + slip - course.yaw(d));
   if (forward < -2 && !clock.waiting) {
@@ -680,7 +687,7 @@ $("modal").oncancel = (e) => {
 };
 $("skip").onclick = results;
 $("championship").onclick = championshipIntro;
-$("setup").onclick = stageSetup;
+$("setup").onclick = $("track").onclick = stageSetup;
 $("lights").onclick = () => weather.toggleLights();
 $("wipers").onclick = () => weather.toggleWipers();
 $("prev").onclick = () => loadStage(stage - 1);

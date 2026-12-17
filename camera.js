@@ -15,8 +15,11 @@ export function createRaceCamera(camera) {
         const blend = chaseYaw === undefined ? 1 : 1 - Math.exp(-dt * 11);
         const desired = angle + Math.sin(slip) * Math.sign(v) * 0.42;
         const baseline = course.y(d);
+        const origin = course.route?.point(d, X) ?? { x: X, z: -d };
         const grade =
-          (course.y(d + 2) - course.y(d - 2)) * 0.25 * Math.cos(angle);
+          (course.y(d + 2) - course.y(d - 2)) *
+          0.25 *
+          Math.cos(angle - (course.route?.yaw(d) ?? 0));
         chaseYaw ??= desired;
         const delta = desired - chaseYaw;
         chaseYaw += Math.atan2(Math.sin(delta), Math.cos(delta)) * blend;
@@ -26,18 +29,36 @@ export function createRaceCamera(camera) {
         const s = Math.sin(chaseYaw),
           c = Math.cos(chaseYaw);
         camera.position.set(
-          X + 6.85 * s,
+          origin.x + 6.85 * s,
           baseline + 2.82 + lift - 4 * slope,
-          -d + 6.85 * c,
+          origin.z + 6.85 * c,
         );
+        const eye = course.route?.project(
+          camera.position.x,
+          camera.position.z,
+          d,
+        ) ?? { d: -camera.position.z, offset: camera.position.x };
+        // Stay just inside the rails when following a car round a tight bend.
+        if (course.route) {
+          const bound = Math.max(
+            Math.abs(X),
+            (course.halfWidth?.(eye.d) ?? 4.35) - 0.35,
+          );
+          if (Math.abs(eye.offset) > bound) {
+            eye.offset = Math.sign(eye.offset) * bound;
+            const p = course.route.point(eye.d, eye.offset);
+            camera.position.x = p.x;
+            camera.position.z = p.z;
+          }
+        }
         camera.position.y = Math.max(
           camera.position.y,
-          course.ground(-camera.position.z, camera.position.x) + 0.9,
+          course.ground(eye.d, eye.offset) + 0.9,
         );
         camera.lookAt(
-          X - 4 * s,
+          origin.x - 4 * s,
           baseline + 1.01 + lift + 4 * slope,
-          -d - 4 * c,
+          origin.z - 4 * c,
         );
         camera.fov = 60 + Math.abs(v) * 0.15;
         return;
