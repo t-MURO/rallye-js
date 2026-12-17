@@ -9,5 +9,7 @@ if (!module || !html.includes("data:application/gzip;base64,")) {
 const standalone = html
   .replace(module, "")
   .replace("</body>", () => module + "\n</body>");
-await writeFile("dist/Rallye.html", standalone);
+// A file opened through a macOS symlink can be decoded as Windows-1252 by
+// WebKit despite the early meta tag. Mark UTF-8 before parsing any text.
+await writeFile("dist/Rallye.html", "\uFEFF" + standalone);
 await rename("dist/Rallye.html", "dist/index.html");
