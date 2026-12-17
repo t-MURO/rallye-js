@@ -2,7 +2,7 @@
 
 Selected competition specifications, one configuration per car. Data in historic.js uses published horsepower (HP as named by the source), Nm, rpm and kg. The linked technical sheets and their model family variants list alternative gearsets, power figures, masses and reductions. These selections describe plausible rally builds. They do not establish that each combination raced at a particular event.
 
-All radii in metres use the artwork. All redlines are estimates for gameplay. Final drive multiplies the listed reduction factors and uses a plausible selection from the available differential, transfer and input ratios. A numeric front share simplifies an adjustable or active differential. Intermediate curve points, shift speeds, compressor response and drivetrain losses are tuned for play. Some restricted WRC entries have peak torque figures that imply more than the nominal quoted power.
+All radii in metres use the artwork. All redlines are estimates for gameplay. Final drive multiplies the listed reduction factors and uses a plausible selection from the available differential, transfer and input ratios. A numeric front share simplifies an adjustable or active differential. Throttle scales the torque curve directly at the current engine speed. Intermediate curve points, shift speeds and drivetrain losses are tuned for play. Some restricted WRC entries have peak torque figures that imply more than the nominal quoted power.
 
 | Car | HP @ rpm | Nm @ rpm | kg | Drive | Gear count | Estimated first / top speed at limiter (km/h) |
 | --- | --- | --- | --- | --- | --- | --- |

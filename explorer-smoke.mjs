@@ -92,7 +92,7 @@ try {
   await shot("recce");
   await button("Save notes");
   await page.keyboard.press("Escape");
-  await button("Stage select");
+  await button("Main menu");
   await open();
   await page.selectOption("#worldMode", "2");
   await button("Start session");

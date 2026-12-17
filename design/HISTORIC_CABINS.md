@@ -24,7 +24,7 @@ python design/historic_build.py --out /tmp/rallye-inspect --blend 4 5
 
 The editable Blender scene includes static scales, hands, labels and display numerals in the **Bench printing** collection. The exporter omits that collection. In the game, live dial faces, warning lamps, odometers and LCDs take their positions from the matching JSON file. Always rebuild and replace the GLB and JSON together.
 
-The driver and co-driver instruments use stage time and distance, engine speed, road speed and gear where fitted. Boost reflects normalized compressor load. Oil pressure, temperature and voltage are estimates derived from engine speed, load and aggregate damage. The gauges, switches and labels illustrate representative equipment. Individual fuel circuits, fuse states and accessory switches are decorative.
+The driver and co-driver instruments use stage time and distance, engine speed, road speed and gear where fitted. The GAS % dial shows throttle position. Oil pressure, temperature and voltage are estimates derived from engine speed, load and aggregate damage. The gauges, switches and labels illustrate representative equipment. Individual fuel circuits, fuse states and accessory switches are decorative.
 
 ## Checks
 

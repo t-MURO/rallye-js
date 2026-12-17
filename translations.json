@@ -1,0 +1,1345 @@
+{
+  "Main Menu": ["Hauptmenü", "Menú principal"],
+  "Main menu": ["Hauptmenü", "Menú principal"],
+  "Rallye JS — Main Menu": [
+    "Rallye JS — Hauptmenü",
+    "Rallye JS — Menú principal"
+  ],
+  "Loading game": ["Spiel wird geladen", "Cargando juego"],
+  "Loading stage": ["Prüfung wird geladen", "Cargando tramo"],
+  "Loading car": ["Auto wird geladen", "Cargando coche"],
+  "Fullscreen unavailable here. Open Rallye.html in a standalone browser.": [
+    "Vollbild hier nicht verfügbar. Öffne Rallye.html in einem eigenen Browserfenster.",
+    "Pantalla completa no disponible aquí. Abre Rallye.html en un navegador independiente."
+  ],
+  "Events": ["Events", "Eventos"],
+  "Career, championships and time trials": [
+    "Karriere, Meisterschaften und Zeitfahren",
+    "Carrera, campeonatos y contrarreloj"
+  ],
+  "Toggle sound": ["Ton ein/aus", "Activar o desactivar sonido"],
+  "Settings": ["Einstellungen", "Ajustes"],
+  "Rotate car with left and right arrows. Home resets the view.": [
+    "Auto mit den Pfeiltasten links und rechts drehen. Pos1 setzt die Ansicht zurück.",
+    "Gira el coche con las flechas izquierda y derecha. Inicio restablece la vista."
+  ],
+  "Drag to rotate. Double-click to reset.": [
+    "Ziehen zum Drehen. Doppelklick zum Zurücksetzen.",
+    "Arrastra para girar. Doble clic para restablecer."
+  ],
+  "Choose stage and direction": [
+    "Prüfung und Richtung wählen",
+    "Elegir tramo y sentido"
+  ],
+  "Choose a stage and direction": [
+    "Prüfung und Richtung wählen",
+    "Elegir tramo y sentido"
+  ],
+  "Previous country": ["Vorheriges Land", "País anterior"],
+  "Choose country": ["Land wählen", "Elegir país"],
+  "All countries": ["Alle Länder", "Todos los países"],
+  "Next country": ["Nächstes Land", "País siguiente"],
+  "Route and conditions": ["Strecke und Bedingungen", "Ruta y condiciones"],
+  "Stage setup": ["Streckenwahl", "Configurar tramo"],
+  "Previous car": ["Vorheriges Auto", "Coche anterior"],
+  "Next car": ["Nächstes Auto", "Coche siguiente"],
+  "Choose car": ["Auto wählen", "Elegir coche"],
+  "Open garage": ["Garage öffnen", "Abrir garaje"],
+  "Camera": ["Kamera", "Cámara"],
+  "Third person": ["Verfolger", "Exterior"],
+  "First person": ["Cockpit", "Interior"],
+  "Hood": ["Motorhaube", "Capó"],
+  "Bumper": ["Stoßstange", "Parachoques"],
+  "Start stage": ["WP starten", "Iniciar tramo"],
+  "Drive": ["Fahren", "Conducir"],
+  "Space": ["Leertaste", "Espacio"],
+  "Handbrake": ["Handbremse", "Freno de mano"],
+  "Reset": ["Zurücksetzen", "Recolocar"],
+  "Fullscreen": ["Vollbild", "Pantalla completa"],
+  "Pause": ["Pause", "Pausa"],
+  "← → Stage": ["← → Strecke", "← → Tramo"],
+  "LB / RB Car": ["LB / RB Auto", "LB / RB Coche"],
+  "X Setup": ["X Setup", "X Ajustes"],
+  "Y Events": ["Y Events", "Y Eventos"],
+  "A Start": ["A Start", "A Iniciar"],
+  "RT Gas": ["RT Gas", "RT Acelerar"],
+  "LT Brake": ["LT Bremse", "LT Frenar"],
+  "A Handbrake": ["A Handbremse", "A Freno de mano"],
+  "X Camera": ["X Kamera", "X Cámara"],
+  "Y Reset": ["Y Zurücksetzen", "Y Recolocar"],
+  "D-pad ↑ ↓ Shift": ["Steuerkreuz ↑ ↓ Schalten", "Cruceta ↑ ↓ Cambiar marcha"],
+  "Finland": ["Finnland", "Finlandia"],
+  "Monaco": ["Monaco", "Mónaco"],
+  "Sweden": ["Schweden", "Suecia"],
+  "Kenya": ["Kenia", "Kenia"],
+  "Greece": ["Griechenland", "Grecia"],
+  "Portugal": ["Portugal", "Portugal"],
+  "Japan": ["Japan", "Japón"],
+  "Wales": ["Wales", "Gales"],
+  "Italy": ["Italien", "Italia"],
+  "Germany": ["Deutschland", "Alemania"],
+  "New Zealand": ["Neuseeland", "Nueva Zelanda"],
+  "Australia": ["Australien", "Australia"],
+  "Garage": ["Garage", "Garaje"],
+  "Countries": ["Länder", "Países"],
+  "All": ["Alle", "Todos"],
+  "Vehicle class": ["Fahrzeugklasse", "Clase de vehículo"],
+  "Group 4": ["Gruppe 4", "Grupo 4"],
+  "Group A": ["Gruppe A", "Grupo A"],
+  "Group B": ["Gruppe B", "Grupo B"],
+  "World Rally Cars": ["World Rally Cars", "World Rally Cars"],
+  "{0} hp": ["{0} PS", "{0} CV"],
+  "{0}-speed": ["{0} Gänge", "{0} marchas"],
+  "{0}-spd": ["{0}-Gang", "{0} vel."],
+  "{0} stages": ["{0} Prüfungen", "{0} tramos"],
+  "Inspect car": ["Auto ansehen", "Inspeccionar"],
+  "Open {0} in the 3D workshop": [
+    "{0} in der 3D-Werkstatt öffnen",
+    "Abrir {0} en el taller 3D"
+  ],
+  "Vehicle inspection": ["Fahrzeugansicht", "Inspección del coche"],
+  "Workshop": ["Werkstatt", "Taller"],
+  "Close workshop": ["Werkstatt schließen", "Cerrar taller"],
+  "Zoom in": ["Vergrößern", "Acercar"],
+  "Zoom out": ["Verkleinern", "Alejar"],
+  "Left door": ["Tür links", "Puerta izq."],
+  "Right door": ["Tür rechts", "Puerta der."],
+  "Engine bay": ["Motorraum", "Motor"],
+  "Rear cover": ["Heckklappe", "Tapa trasera"],
+  "Mid-engine": ["Mittelmotor", "Motor central"],
+  "Front-engine": ["Frontmotor", "Motor delantero"],
+  "Inline 4": ["Reihenvierzylinder", "4 en línea"],
+  "Inline 5": ["Reihenfünfzylinder", "5 en línea"],
+  "Boxer 4": ["Vierzylinder-Boxer", "Bóxer de 4 cilindros"],
+  "Naturally aspirated": ["Saugmotor", "Atmosférico"],
+  "Supercharged": ["Kompressor", "Compresor"],
+  "Twincharged": ["Turbo und Kompressor", "Turbo y compresor"],
+  "Drag to orbit": ["Ziehen zum Drehen", "Arrastra para girar"],
+  "Scroll or pinch to zoom": [
+    "Scrollen oder mit zwei Fingern zoomen",
+    "Usa la rueda o pellizca para ampliar"
+  ],
+  "Stage": ["Prüfung", "Tramo"],
+  "Direction": ["Richtung", "Sentido"],
+  "Route": ["Strecke", "Ruta"],
+  "Forward": ["Vorwärts", "Normal"],
+  "Reverse": ["Rückwärts", "Inverso"],
+  "Weather": ["Wetter", "Tiempo"],
+  "Time of day": ["Tageszeit", "Hora del día"],
+  "Gearbox": ["Getriebe", "Cambio"],
+  "Tires": ["Reifen", "Neumáticos"],
+  "Clear": ["Klar", "Despejado"],
+  "Rain": ["Regen", "Lluvia"],
+  "Snow": ["Schnee", "Nieve"],
+  "Fog": ["Nebel", "Niebla"],
+  "Dynamic": ["Dynamisch", "Dinámico"],
+  "Day": ["Tag", "Día"],
+  "Dusk": ["Abend", "Anochecer"],
+  "Night": ["Nacht", "Noche"],
+  "Auto": ["Automatik", "Automático"],
+  "Manual": ["Manuell", "Manual"],
+  "Gravel": ["Schotter", "Grava"],
+  "Tarmac": ["Asphalt", "Asfalto"],
+  "Wet": ["Regen", "Lluvia"],
+  "Elevation": ["Höhenprofil", "Altitud"],
+  "{0} M RANGE": ["{0} M DIFFERENZ", "{0} M DE DESNIVEL"],
+  "{0} hairpins": ["{0} Kehren", "{0} horquillas"],
+  "Downhill": ["Bergab", "Bajada"],
+  "Special stage": ["Wertungsprüfung", "Tramo cronometrado"],
+  "Endurance": ["Langstrecke", "Resistencia"],
+  "Route plan and elevation for {0}, forward": [
+    "Streckenplan und Höhenprofil für {0}, vorwärts",
+    "Ruta y altitud de {0}, sentido normal"
+  ],
+  "Route plan and elevation for {0}, reverse": [
+    "Streckenplan und Höhenprofil für {0}, rückwärts",
+    "Ruta y altitud de {0}, sentido inverso"
+  ],
+  "{0} tires fitted automatically.": [
+    "Reifen automatisch gewählt ({0}).",
+    "Neumáticos seleccionados automáticamente ({0})."
+  ],
+  "{0} tires recommended.": [
+    "Reifenempfehlung – {0}.",
+    "Neumáticos recomendados ({0})."
+  ],
+  "L for lights and V for wipers.": [
+    "L für Licht und V für Scheibenwischer.",
+    "L para las luces y V para los limpiaparabrisas."
+  ],
+  "Apply": ["Übernehmen", "Aplicar"],
+  "Cancel": ["Abbrechen", "Cancelar"],
+  "Done": ["Fertig", "Listo"],
+  "Back": ["Zurück", "Volver"],
+  "Continue": ["Weiter", "Continuar"],
+  "Previous": ["Zurück", "Anterior"],
+  "Next": ["Weiter", "Siguiente"],
+  "Car setup": ["Fahrzeugsetup", "Ajustes del coche"],
+  "Springs": ["Federn", "Muelles"],
+  "Damping": ["Dämpfung", "Amortiguación"],
+  "Final drive": ["Achsübersetzung", "Relación final"],
+  "Differential lock": ["Differenzialsperre", "Bloqueo diferencial"],
+  "Front brake bias": ["Bremskraft vorn", "Frenada delantera"],
+  "Cold pressure": ["Kaltdruck", "Presión en frío"],
+  "Soft": ["Weich", "Blando"],
+  "Firm": ["Hart", "Duro"],
+  "Free": ["Frei", "Libre"],
+  "Controlled": ["Gedämpft", "Firme"],
+  "Top speed": ["Endtempo", "Velocidad punta"],
+  "Acceleration": ["Beschleunigung", "Aceleración"],
+  "Open": ["Offen", "Abierto"],
+  "Locked": ["Gesperrt", "Bloqueado"],
+  "More rear": ["Mehr hinten", "Más atrás"],
+  "More front": ["Mehr vorn", "Más delante"],
+  "Lower": ["Niedriger", "Menor"],
+  "Higher": ["Höher", "Mayor"],
+  "Saved per car. Daily and weekly challenges use factory settings.": [
+    "Pro Auto gespeichert. Tages- und Wochenaufgaben nutzen das Werkssetup.",
+    "Se guarda por coche. Los retos diarios y semanales usan los ajustes de fábrica."
+  ],
+  "Restore defaults": ["Standardwerte", "Restablecer ajustes"],
+  "Language": ["Sprache", "Idioma"],
+  "On-screen language": ["Bildschirmsprache", "Idioma en pantalla"],
+  "Co-driver voice stays in English.": [
+    "Die Beifahrerstimme bleibt Englisch.",
+    "La voz del copiloto sigue en inglés."
+  ],
+  "Car and controls": ["Auto und Steuerung", "Coche y controles"],
+  "Vehicle damage": ["Fahrzeugschäden", "Daños del coche"],
+  "next run": ["nächster Lauf", "próxima salida"],
+  "Personal best ghost": ["Bestzeit-Geist", "Fantasma personal"],
+  "Steering dead zone": ["Totzone Lenkung", "Zona muerta de giro"],
+  "Trigger dead zone": ["Totzone Trigger", "Zona muerta del gatillo"],
+  "Sound and co-driver": ["Ton und Beifahrer", "Sonido y copiloto"],
+  "Engine sound": ["Motorsound", "Sonido del motor"],
+  "Spoken pace notes": ["Gesprochene Ansagen", "Notas de voz"],
+  "Call ahead": ["Vorlauf", "Antelación"],
+  "Pace note lead time": ["Vorlauf der Ansagen", "Antelación de las notas"],
+  "Next two notes": ["Nächste zwei Ansagen", "Dos notas siguientes"],
+  "Cockpit": ["Cockpit", "Habitáculo"],
+  "Cockpit FOV": ["Sichtfeld", "Campo visual"],
+  "Cockpit field of view": ["Sichtfeld im Cockpit", "Campo visual interior"],
+  "Driver hands": ["Fahrerhände", "Manos del piloto"],
+  "Seat height": ["Sitzhöhe", "Altura"],
+  "Seat forward": ["Sitzposition", "Posición"],
+  "Controller layout": ["Controllerbelegung", "Controles del mando"],
+  "Use WASD or arrows. Hold brake to reverse. In manual, Q shifts down and E shifts up. Space pulls the handbrake. R resets with a 3 s penalty. C changes camera, L toggles lights and V toggles wipers. Lower pace note numbers mean tighter corners.": [
+    "Mit WASD oder Pfeiltasten fahren. Bremse zum Rückwärtsfahren halten. Manuell mit Q herunter- und E hochschalten. Leertaste zieht die Handbremse. R setzt das Auto zurück (+3 s). C wechselt die Kamera, L das Licht und V die Scheibenwischer. Je kleiner die Zahl, desto enger die Kurve.",
+    "Conduce con WASD o las flechas. Mantén el freno para dar marcha atrás. En manual, Q baja de marcha y E sube. Espacio acciona el freno de mano. R recoloca el coche (+3 s). C cambia la cámara, L las luces y V los limpiaparabrisas. Cuanto menor es el número, más cerrada es la curva."
+  ],
+  "Left stick steers. RT accelerates, LT brakes. Use D-pad up and down to shift in manual. A pulls the handbrake, X changes camera, Y resets, LB toggles lights, RB toggles wipers and Start pauses.": [
+    "Mit dem linken Stick lenken, mit RT Gas geben und mit LT bremsen. Manuell mit dem Steuerkreuz hoch und runter schalten. A zieht die Handbremse, X wechselt die Kamera, Y setzt zurück, LB schaltet das Licht, RB die Scheibenwischer und Start pausiert das Spiel.",
+    "Gira con el stick izquierdo. RT acelera y LT frena. En manual, cambia con la cruceta arriba y abajo. A acciona el freno de mano, X cambia la cámara, Y recoloca el coche, LB controla las luces, RB los limpiaparabrisas y Start pausa el juego."
+  ],
+  "In menus use D-pad up for countries, down for the garage and left or right to change country. Use bumpers to change car, X for setup, Y for Events, A to confirm and B to go back.": [
+    "Im Menü öffnet das Steuerkreuz oben die Länderliste und unten die Garage. Links und rechts wechseln das Land. Mit den Schultertasten das Auto wechseln. X öffnet die Streckenwahl, Y die Events. A bestätigt und B geht zurück.",
+    "En el menú, pulsa arriba en la cruceta para ver los países, abajo para el garaje e izquierda o derecha para cambiar de país. Usa LB y RB para cambiar de coche, X para configurar, Y para eventos, A para aceptar y B para volver."
+  ],
+  "Graphics quality": ["Grafikqualität", "Calidad gráfica"],
+  "Performance": ["Leistung", "Rendimiento"],
+  "Balanced": ["Ausgewogen", "Equilibrada"],
+  "High": ["Hoch", "Alta"],
+  "Steering wheel": ["Lenkrad", "Volante"],
+  "Press a button on your wheel, then select it here. Check that both pedals read zero when released. For a shared pedal axis, select opposite halves of the same axis.": [
+    "Drücke eine Taste am Lenkrad und wähle es hier aus. Beide Pedale sollten in Ruhe null anzeigen. Bei einer gemeinsamen Achse für jedes Pedal die entgegengesetzte Hälfte wählen.",
+    "Pulsa un botón del volante y selecciónalo aquí. Ambos pedales deben marcar cero en reposo. Si comparten eje, elige mitades opuestas del mismo eje."
+  ],
+  "Input device": ["Eingabegerät", "Dispositivo de entrada"],
+  "Standard controller": ["Standard-Controller", "Mando estándar"],
+  "Steering": ["Lenkung", "Dirección"],
+  "Throttle": ["Gas", "Acelerador"],
+  "Brake": ["Bremse", "Freno"],
+  "Shift up": ["Hochschalten", "Subir marcha"],
+  "Shift down": ["Herunterschalten", "Bajar marcha"],
+  "Throttle travel": ["Gasweg", "Recorrido del acelerador"],
+  "Brake travel": ["Bremsweg am Pedal", "Recorrido del freno"],
+  "Center": ["Mitte", "Centro"],
+  "Full lock": ["Volleinschlag", "Giro máximo"],
+  "Dead zone": ["Totzone", "Zona muerta"],
+  "Reverse steering": ["Lenkung umkehren", "Invertir dirección"],
+  "Vibration (experimental)": [
+    "Vibration (experimentell)",
+    "Vibración (experimental)"
+  ],
+  "Vibration signals slip, bumps and impacts. Directional steering torque is unavailable.": [
+    "Vibration zeigt Schlupf, Bodenwellen und Stöße an. Kein gerichtetes Lenkmoment verfügbar.",
+    "La vibración indica deslizamientos, baches e impactos. El par de dirección no está disponible."
+  ],
+  "This device has no browser vibration support.": [
+    "Für dieses Gerät unterstützt der Browser keine Vibration.",
+    "Este dispositivo no admite vibración en el navegador."
+  ],
+  "Axis {0}": ["Achse {0}", "Eje {0}"],
+  "Button {0}": ["Taste {0}", "Botón {0}"],
+  "Disconnected": ["Getrennt", "Desconectado"],
+  "None": ["Keine", "Ninguno"],
+  "Unavailable": ["Nicht verfügbar", "No disponible"],
+  "Cars and liveries": ["Autos und Lackierungen", "Coches y decoraciones"],
+  "Engine recordings & licenses": [
+    "Motoraufnahmen und Lizenzen",
+    "Grabaciones de motor y licencias"
+  ],
+  "Co-driver recordings & licenses": [
+    "Beifahreraufnahmen und Lizenzen",
+    "Grabaciones del copiloto y licencias"
+  ],
+  "Paused": ["Pausiert", "En pausa"],
+  "Resume": ["Fortsetzen", "Reanudar"],
+  "Restart stage": ["Prüfung neu starten", "Reiniciar tramo"],
+  "Exit to main menu": ["Zum Hauptmenü", "Volver al menú principal"],
+  "Leave championship": ["Meisterschaft verlassen", "Salir del campeonato"],
+  "Damage off": ["Schäden aus", "Daños desactivados"],
+  "Damage {0}%": ["Schaden {0} %", "Daños {0} %"],
+  "Reset penalties +{0}s": ["Zeitstrafen +{0} s", "Penalizaciones +{0} s"],
+  "Reset penalties +{0}s included": [
+    "Inkl. {0} s Zeitstrafe",
+    "Incluye {0} s de penalización"
+  ],
+  "+{0}s penalties": ["+{0} s Zeitstrafe", "+{0} s de penalización"],
+  "Damage reduces power, steering and braking. Resetting keeps damage.": [
+    "Schäden mindern Leistung, Lenkung und Bremswirkung. Beim Zurücksetzen bleiben sie erhalten.",
+    "Los daños afectan a la potencia, la dirección y los frenos. Recolocar el coche no lo repara."
+  ],
+  "Wear and damage remain after a reset.": [
+    "Verschleiß und Schäden bleiben beim Zurücksetzen erhalten.",
+    "El desgaste y los daños se conservan al recolocar el coche."
+  ],
+  "Restart the stage for a fresh car.": [
+    "Starte die Prüfung für ein frisches Auto neu.",
+    "Reinicia el tramo para volver a empezar con el coche en buen estado."
+  ],
+  "Your season saves after each stage. Leaving restarts this stage.": [
+    "Die Saison wird nach jeder Prüfung gespeichert. Beim Verlassen beginnt diese Prüfung von vorn.",
+    "La temporada se guarda tras cada tramo. Si sales, reiniciarás este tramo."
+  ],
+  "The live clock continues while paused. Leaving retires your entry.": [
+    "Die Zeit läuft auch in der Pause weiter. Verlassen gilt als Aufgabe.",
+    "El cronómetro sigue en marcha durante la pausa. Salir supone abandonar."
+  ],
+  "Wheel telemetry": ["Radtelemetrie", "Telemetría de ruedas"],
+  "{0} tires": ["Reifen – {0}", "Neumáticos – {0}"],
+  "Wheel": ["Rad", "Rueda"],
+  "Tire": ["Reifen", "Neumático"],
+  "Pressure": ["Druck", "Presión"],
+  "Slip": ["Schlupf", "Patinaje"],
+  "Temperatures in °C": ["Temperaturen in °C", "Temperaturas en °C"],
+  "Pressure in kPa": ["Druck in kPa", "Presión en kPa"],
+  "Longitudinal slip": ["Längsschlupf", "Deslizamiento longitudinal"],
+  "FL": ["VL", "DI"],
+  "FR": ["VR", "DD"],
+  "RL": ["HL", "TI"],
+  "RR": ["HR", "TD"],
+  "Brake fade": ["Bremsfading", "Frenos calientes"],
+  "Hot tires": ["Reifen heiß", "Neumáticos calientes"],
+  "Glass damage {0}%": ["Scheibenschaden {0} %", "Daño del cristal {0} %"],
+  "Limp": ["Notlauf", "Modo de emergencia"],
+  "{0} {1}% worn": ["{0} – {1} % Verschleiß", "{0} – {1} % de desgaste"],
+  "{0}% worn": ["{0} % Verschleiß", "{0} % de desgaste"],
+  "{0}% damage": ["{0} % Schaden", "{0} % de daños"],
+  "Wrong way": ["Falsche Richtung", "Sentido contrario"],
+  "GO!": ["LOS!", "¡YA!"],
+  "RESET +3 s": ["ZURÜCK +3 s", "RECOLOCACIÓN +3 s"],
+  "Headlights": ["Scheinwerfer", "Faros"],
+  "Headlights (L)": ["Scheinwerfer (L)", "Faros (L)"],
+  "Wipers": ["Scheibenwischer", "Limpiaparabrisas"],
+  "Wipers (V)": ["Scheibenwischer (V)", "Limpiaparabrisas (V)"],
+  "SHIFT ↑": ["SCHALTEN ↑", "SUBIR ↑"],
+  "Left": ["Links", "Izquierda"],
+  "Right": ["Rechts", "Derecha"],
+  "Hairpin left": ["Kehre links", "Horquilla izq."],
+  "Hairpin right": ["Kehre rechts", "Horquilla der."],
+  "↰ LEFT {0}": ["↰ LINKS {0}", "↰ IZQ. {0}"],
+  "RIGHT ↱ {0}": ["RECHTS ↱ {0}", "DER. ↱ {0}"],
+  "{0} LONG": ["{0} LANG", "{0} LARGA"],
+  "Caution": ["Vorsicht", "Atención"],
+  "Don't cut": ["Nicht schneiden", "No cortar"],
+  "Keep left": ["Links halten", "Mantén izq."],
+  "Keep right": ["Rechts halten", "Mantén der."],
+  "Long": ["Lang", "Larga"],
+  "Tightens": ["Macht zu", "Se cierra"],
+  "Flat": ["Voll", "A fondo"],
+  "Rock": ["Stein", "Roca"],
+  "Water": ["Wasser", "Agua"],
+  "Ice": ["Eis", "Hielo"],
+  "Bridge": ["Brücke", "Puente"],
+  "Crossing": ["Bahnübergang", "Paso a nivel"],
+  "Village": ["Dorf", "Pueblo"],
+  "Tunnel": ["Tunnel", "Túnel"],
+  "Jump": ["Sprung", "Salto"],
+  "Crest": ["Kuppe", "Rasante"],
+  "Finish": ["Ziel", "Meta"],
+  "Stage replay": ["Wiederholung", "Repetición"],
+  "Skip ❯❯": ["Weiter ❯❯", "Omitir ❯❯"],
+  "Play": ["Abspielen", "Reproducir"],
+  "Replay camera": ["Kamera", "Cámara de repetición"],
+  "Highlights": ["Höhepunkte", "Destacados"],
+  "Roadside": ["Streckenrand", "A pie de pista"],
+  "Helicopter": ["Helikopter", "Helicóptero"],
+  "Free camera": ["Freie Kamera", "Cámara libre"],
+  "Playback speed": ["Wiedergabetempo", "Velocidad de reproducción"],
+  "Photo mode": ["Fotomodus", "Modo foto"],
+  "Exit photo": ["Foto verlassen", "Salir de foto"],
+  "Save PNG": ["PNG speichern", "Guardar PNG"],
+  "Stage timeline": ["Zeitachse", "Línea de tiempo"],
+  "Shift-drag to pan": [
+    "Umschalt + Ziehen zum Verschieben",
+    "Mayús y arrastrar para desplazar"
+  ],
+  "Zoom": ["Zoom", "Zoom"],
+  "Stage finish": ["Prüfungsziel", "Fin de tramo"],
+  "Championship finish": ["Meisterschaft beendet", "Fin del campeonato"],
+  "Race again": ["Erneut fahren", "Volver a correr"],
+  "Leaderboard & ghost": ["Rangliste und Geist", "Clasificación y fantasma"],
+  "Watch replay": ["Wiederholung ansehen", "Ver repetición"],
+  "Time": ["Zeit", "Tiempo"],
+  "Best": ["Bestzeit", "Récord"],
+  "Total": ["Gesamt", "Total"],
+  "Stage analysis": ["Analyse", "Análisis del tramo"],
+  "{0} km/h peak": ["Spitze {0} km/h", "Máxima {0} km/h"],
+  "Speed and braking over elapsed time": [
+    "Tempo und Bremsen im Zeitverlauf",
+    "Velocidad y frenada a lo largo del tiempo"
+  ],
+  "Speed": ["Tempo", "Velocidad"],
+  "Brake input": ["Bremse", "Frenada"],
+  "Elapsed time →": ["Zeit →", "Tiempo →"],
+  "Split": ["Sektor", "Sector"],
+  "Avg.": ["Ø", "Media"],
+  "Peak": ["Max.", "Máx."],
+  "Braking": ["Bremsen", "Frenada"],
+  "Slide": ["Drift", "Derrape"],
+  "Speed in km/h": ["Tempo in km/h", "Velocidad en km/h"],
+  "{0} shifts": ["{0} Schaltvorgänge", "{0} cambios"],
+  "Hottest brake {0} °C": [
+    "Heißeste Bremse {0} °C",
+    "Freno más caliente {0} °C"
+  ],
+  "Reduced power": ["Leistungsverlust", "Potencia reducida"],
+  "Steer {0}%": ["Lenkung {0} %", "Dirección {0} %"],
+  "Throttle {0}%": ["Gas {0} %", "Acelerador {0} %"],
+  "Brake {0}%": ["Bremse {0} %", "Freno {0} %"],
+  "Buttons {0}": ["Tasten {0}", "Botones {0}"],
+  "New season": ["Neue Saison", "Nueva temporada"],
+  "Resume service": ["Service fortsetzen", "Continuar asistencia"],
+  "Resume SS {0}": ["WP {0} fortsetzen", "Continuar TC {0}"],
+  "Season results": ["Saisonergebnisse", "Resultados de temporada"],
+  "Historic career": ["Historische Karriere", "Carrera histórica"],
+  "Four eras": ["Vier Epochen", "Cuatro épocas"],
+  "Championship": ["Meisterschaft", "Campeonato"],
+  "Daily": ["Täglich", "Diario"],
+  "Weekly": ["Wöchentlich", "Semanal"],
+  "Daily challenge": ["Tagesaufgabe", "Reto diario"],
+  "Weekly challenge": ["Wochenaufgabe", "Reto semanal"],
+  "Driver record": ["Fahrerprofil", "Historial"],
+  "Leaderboard": ["Rangliste", "Clasificación"],
+  "My posted times": ["Meine Zeiten", "Mis tiempos"],
+  "Stage explorer": ["Streckenübersicht", "Explorar tramos"],
+  "World routes": ["Weltstrecken", "Rutas reales"],
+  "Recce": ["Besichtigung", "Reconocimiento"],
+  "Shakedown": ["Shakedown", "Shakedown"],
+  "Privateer career": ["Privatteam", "Equipo privado"],
+  "Live lobby": ["Live-Lobby", "Sala en línea"],
+  "Rally builder": ["Rallye planen", "Crear rally"],
+  "Load ghost file": ["Geist laden", "Cargar fantasma"],
+  "Start championship": ["Meisterschaft starten", "Iniciar campeonato"],
+  "{0} stages, one car.": ["{0} Prüfungen, ein Auto.", "{0} tramos, un coche."],
+  "Vehicle damage is off.": [
+    "Fahrzeugschäden sind deaktiviert.",
+    "Daños desactivados."
+  ],
+  "Damage carries over.": [
+    "Schäden bleiben erhalten.",
+    "Los daños se acumulan."
+  ],
+  "Between stages, repair for up to 20 seconds or keep your time and drive with reduced performance.": [
+    "Reparaturen zwischen den Prüfungen kosten bis zu 20 Sekunden. Ohne Reparatur fährst du mit weniger Leistung weiter.",
+    "Repara entre tramos con un coste de hasta 20 segundos o continúa sin perder tiempo con menos potencia."
+  ],
+  "+{0}s service": ["+{0} s Service", "+{0} s asistencia"],
+  "Continue to {0}": ["Weiter nach {0}", "Continuar a {0}"],
+  "Repair & continue": ["Reparieren und weiter", "Reparar y continuar"],
+  "Time trial": ["Zeitfahren", "Contrarreloj"],
+  "Reconnaissance": ["Besichtigungsfahrt", "Reconocimiento"],
+  "Three-stage rally": ["Rallye mit drei Prüfungen", "Rally de tres tramos"],
+  "Original stages": ["Originalstrecken", "Tramos originales"],
+  "Session": ["Modus", "Sesión"],
+  "Set a personal best over the full route.": [
+    "Fahre eine persönliche Bestzeit auf der gesamten Strecke.",
+    "Marca tu mejor tiempo en el recorrido completo."
+  ],
+  "Scout at up to 80 km/h. Pause to edit the next calls. No record is saved.": [
+    "Erkunde die Strecke mit bis zu 80 km/h. In der Pause kannst du die nächsten Ansagen ändern. Es wird keine Zeit gespeichert.",
+    "Reconoce el tramo a un máximo de 80 km/h. En pausa puedes editar las siguientes notas. No se guarda ningún tiempo."
+  ],
+  "Run the first 800 m to compare setups. This time stays separate from your stage record.": [
+    "Vergleiche Setups auf den ersten 800 m. Die Zeit zählt nicht für den Streckenrekord.",
+    "Compara ajustes en los primeros 800 m. El tiempo no cuenta para tu récord del tramo."
+  ],
+  "Drive three consecutive locations. Rain arrives on the second stage, with a changing surface on the final leg. Wear carries over.": [
+    "Fahre drei Prüfungen hintereinander. Auf der zweiten regnet es, auf der letzten wechselt der Untergrund. Der Verschleiß bleibt erhalten.",
+    "Corre en tres lugares seguidos. Lloverá en el segundo tramo y el firme cambiará en el último. El desgaste se acumula."
+  ],
+  "Real roads adapted for the game. Scenery is illustrative.": [
+    "Reale Straßen, für das Spiel angepasst. Die Umgebung ist nachgebildet.",
+    "Carreteras reales adaptadas al juego. El paisaje es orientativo."
+  ],
+  "Roads ©": ["Straßen ©", "Carreteras ©"],
+  "OpenStreetMap contributors": [
+    "Mitwirkende von OpenStreetMap",
+    "Colaboradores de OpenStreetMap"
+  ],
+  "Start session": ["Starten", "Iniciar sesión"],
+  "Edit pace notes": ["Aufschrieb ändern", "Editar notas"],
+  "Pace notes": ["Aufschrieb", "Notas"],
+  "Add a call to the co-driver’s notes. Changes are saved for this direction only.": [
+    "Ergänze die Ansagen des Beifahrers. Änderungen gelten nur für diese Fahrtrichtung.",
+    "Añade indicaciones a las notas del copiloto. Los cambios solo se guardan para este sentido."
+  ],
+  "Save notes": ["Notizen speichern", "Guardar notas"],
+  "Note at {0} m": ["Notiz bei {0} m", "Nota en {0} m"],
+  "As called": ["Original", "Original"],
+  "No calls before the finish.": [
+    "Keine Ansagen mehr bis zum Ziel.",
+    "No quedan notas antes de la meta."
+  ],
+  "Overall": ["Gesamtwertung", "General"],
+  "Session complete": ["Fahrt beendet", "Sesión completada"],
+  "Run again": ["Erneut fahren", "Repetir"],
+  "Tune car": ["Auto abstimmen", "Ajustar coche"],
+  "Calendar": ["Kalender", "Calendario"],
+  "Car for all stages": [
+    "Auto für alle Prüfungen",
+    "Coche para todos los tramos"
+  ],
+  "Custom championship": ["Eigene Meisterschaft", "Campeonato personalizado"],
+  "World Rally Car": ["World Rally Car", "World Rally Car"],
+  "A shortened tribute to the period calendar, using adapted roads. Editing a stage makes this a custom event.": [
+    "Verkürzter historischer Kalender mit angepassten Strecken. Änderungen machen daraus eine eigene Rallye.",
+    "Homenaje abreviado al calendario de la época en rutas adaptadas. Al editar un tramo se crea un rally personalizado."
+  ],
+  "Pick two to twelve stages in order. The fastest total wins. Wear carries over.": [
+    "Wähle zwei bis zwölf Prüfungen in Reihenfolge. Die niedrigste Gesamtzeit gewinnt. Verschleiß bleibt erhalten.",
+    "Elige de dos a doce tramos en orden. Gana el menor tiempo total. El desgaste se acumula."
+  ],
+  "{0} (World)": ["{0} (Weltstrecke)", "{0} (Real)"],
+  "+ Add stage": ["+ Prüfung", "+ Añadir tramo"],
+  "Remove SS {0}": ["WP {0} entfernen", "Quitar TC {0}"],
+  "Start rally": ["Rallye starten", "Iniciar rally"],
+  "SS {0}": ["WP {0}", "TC {0}"],
+  "Target {0}": ["Zielzeit {0}", "Objetivo {0}"],
+  "Car": ["Auto", "Coche"],
+  "Era": ["Epoche", "Época"],
+  "Rivals": ["Gegner", "Rivales"],
+  "Easy": ["Leicht", "Fácil"],
+  "Club": ["Club", "Club"],
+  "Expert": ["Experte", "Experto"],
+  "Seven rivals. The winner scores 10 points. You have 20 minutes for repairs between stages. Wear and damage are always on.": [
+    "Sieben Gegner. Der Sieger erhält 10 Punkte. Zwischen den Prüfungen hast du 20 Minuten für Reparaturen. Verschleiß und Schäden sind immer aktiv.",
+    "Siete rivales. El ganador recibe 10 puntos. Tienes 20 minutos para reparar entre tramos. El desgaste y los daños siempre están activos."
+  ],
+  "Fictional calendars and drivers inspired by four rally eras. Your progress saves after each stage and service.": [
+    "Fiktive Kalender und Fahrer aus vier Rallye-Epochen. Gespeichert wird nach jeder Prüfung und jedem Service.",
+    "Calendarios y pilotos ficticios inspirados en cuatro épocas del rally. El progreso se guarda tras cada tramo y asistencia."
+  ],
+  "Enter season": ["Saison starten", "Iniciar temporada"],
+  "Replace season?": ["Saison ersetzen?", "¿Reemplazar temporada?"],
+  "Replace season": ["Saison ersetzen", "Reemplazar temporada"],
+  "Keep current season": ["Saison behalten", "Conservar temporada"],
+  "Starting {0} will replace your unfinished {1} season.": [
+    "Mit {0} ersetzt du deine laufende Saison in {1}.",
+    "Al iniciar {0} se reemplazará la temporada de {1} sin terminar."
+  ],
+  "Driver records and achievements stay saved.": [
+    "Fahrerprofil und Erfolge bleiben erhalten.",
+    "Se conservan el historial y los logros."
+  ],
+  "Fastest rival": ["Schnellster Gegner", "Rival más rápido"],
+  "Season rank": ["Saisonplatz", "Posición general"],
+  "Season calendar": ["Saisonkalender", "Calendario"],
+  "Current standings": ["Aktueller Stand", "Clasificación actual"],
+  "{0} recommended at the start": [
+    "Zum Start empfohlen – {0}",
+    "Al inicio se recomienda {0}"
+  ],
+  "{0} recommended": ["Empfohlen – {0}", "Se recomienda {0}"],
+  "Only the Tires repair resets wear.": [
+    "Nur ein Reifenservice setzt den Verschleiß zurück.",
+    "Solo el servicio de neumáticos elimina su desgaste."
+  ],
+  "Championship points": ["Meisterschaftspunkte", "Puntos del campeonato"],
+  "Stage times": ["Prüfungszeiten", "Tiempos del tramo"],
+  "Pos": ["Pl.", "Pos."],
+  "Driver": ["Fahrer", "Piloto"],
+  "Total time": ["Gesamtzeit", "Tiempo total"],
+  "Time / gap": ["Zeit / Abstand", "Tiempo / diferencia"],
+  "Pts": ["Pkt.", "Pts."],
+  "{0} pts": ["{0} Pkt.", "{0} pts."],
+  "You": ["Du", "Tú"],
+  "Spin": ["Dreher", "Trompo"],
+  "Overshoot": ["Verbremst", "Pasada de frenada"],
+  "Puncture": ["Reifenschaden", "Pinchazo"],
+  "Service park": ["Servicepark", "Parque de asistencia"],
+  "Service work": ["Servicearbeiten", "Trabajos de asistencia"],
+  "Service time": ["Servicezeit", "Tiempo de asistencia"],
+  "Select repairs": ["Reparaturen wählen", "Elegir reparaciones"],
+  "{0} of {1} min left": ["Noch {0} von {1} Min.", "Quedan {0} de {1} min"],
+  "Good": ["Gut", "Bien"],
+  "Not enough time": ["Zu wenig Zeit", "Falta tiempo"],
+  "Deselect work to free up time.": [
+    "Arbeiten abwählen, um Zeit zu gewinnen.",
+    "Quita reparaciones para liberar tiempo."
+  ],
+  "No repairs needed.": [
+    "Keine Reparaturen nötig.",
+    "No hacen falta reparaciones."
+  ],
+  "No repairs fit the available time.": [
+    "Keine Reparatur in der Restzeit möglich.",
+    "No hay tiempo para más reparaciones."
+  ],
+  "Select repairs to restore parts to full condition.": [
+    "Wähle Reparaturen, um Teile vollständig instand zu setzen.",
+    "Elige las reparaciones para dejar las piezas como nuevas."
+  ],
+  "Grip and stopping": ["Haftung und Bremsen", "Agarre y frenada"],
+  "Suspension": ["Fahrwerk", "Suspensión"],
+  "Damping and steering": ["Dämpfung und Lenkung", "Amortiguación y dirección"],
+  "Drivetrain": ["Antrieb", "Transmisión"],
+  "Shifts and traction": ["Schaltung und Traktion", "Cambio y tracción"],
+  "Engine": ["Motor", "Motor"],
+  "Power and top speed": [
+    "Leistung und Höchsttempo",
+    "Potencia y velocidad punta"
+  ],
+  "Windshield": ["Frontscheibe", "Parabrisas"],
+  "Glass and bodywork": ["Scheiben und Karosserie", "Cristales y carrocería"],
+  "Fastest rival {0}": ["Schnellster Gegner {0}", "Rival más rápido {0}"],
+  "Repairs use workshop minutes. Your stage times stay unchanged.": [
+    "Reparaturen kosten Servicezeit. Deine Prüfungszeiten bleiben gleich.",
+    "Las reparaciones consumen tiempo de taller. Tus tiempos de tramo no cambian."
+  ],
+  "Repairs use workshop minutes.": [
+    "Reparaturen kosten Servicezeit.",
+    "Las reparaciones consumen tiempo de taller."
+  ],
+  "Your stage times stay unchanged.": [
+    "Deine Prüfungszeiten bleiben gleich.",
+    "Tus tiempos de tramo no cambian."
+  ],
+  "Start SS {0}": ["WP {0} starten", "Iniciar TC {0}"],
+  "Standings": ["Wertung", "Clasificación"],
+  "Save & exit": ["Speichern und beenden", "Guardar y salir"],
+  "Season champion": ["Saisonsieger", "Campeón de temporada"],
+  "Season finish": ["Saisonende", "Fin de temporada"],
+  "Points": ["Punkte", "Puntos"],
+  "Season": ["Saison", "Temporada"],
+  "Sector times vs {0}": [
+    "Sektorzeiten gegen {0}",
+    "Tiempos por sector frente a {0}"
+  ],
+  "Results": ["Ergebnisse", "Resultados"],
+  "Stage order": ["Prüfungsergebnis", "Clasificación del tramo"],
+  "Season standings": ["Saisonwertung", "Clasificación general"],
+  "+ {0} s in reset penalties included.": [
+    "Inkl. {0} s Zeitstrafe.",
+    "Incluye {0} s de penalización."
+  ],
+  "Points for first to eighth": [
+    "Punkte für Platz eins bis acht",
+    "Puntos del primero al octavo"
+  ],
+  "Ties go to most wins, then lowest time.": [
+    "Bei Gleichstand zählen zuerst die Siege, dann die Gesamtzeit.",
+    "En caso de empate, deciden las victorias y luego el menor tiempo."
+  ],
+  "Distance": ["Distanz", "Distancia"],
+  "Wins / stages": ["Siege / Prüfungen", "Victorias / tramos"],
+  "Podiums": ["Podestplätze", "Podios"],
+  "Titles": ["Titel", "Títulos"],
+  "Best seasons": ["Beste Saisons", "Mejores temporadas"],
+  "Achievements": ["Erfolge", "Logros"],
+  "First finish": ["Erste Zielankunft", "Primera meta"],
+  "Finish a championship stage.": [
+    "Beende eine Meisterschaftsprüfung.",
+    "Completa un tramo del campeonato."
+  ],
+  "Clean run": ["Saubere Fahrt", "Tramo limpio"],
+  "Finish a stage without a time penalty.": [
+    "Beende eine Prüfung ohne Zeitstrafe.",
+    "Termina un tramo sin penalización."
+  ],
+  "Stage winner": ["Prüfungssieger", "Ganador de tramo"],
+  "Set the fastest time on a stage.": [
+    "Fahre die Bestzeit einer Prüfung.",
+    "Marca el mejor tiempo en un tramo."
+  ],
+  "Night shift": ["Nachtschicht", "Turno de noche"],
+  "Finish a stage at night.": [
+    "Beende eine Nachtprüfung.",
+    "Termina un tramo de noche."
+  ],
+  "Long haul": ["Langstrecke", "Larga distancia"],
+  "Complete a stage of at least 10 km.": [
+    "Beende eine Prüfung über mindestens 10 km.",
+    "Completa un tramo de al menos 10 km."
+  ],
+  "All surfaces": ["Alle Beläge", "Todas las superficies"],
+  "Finish on gravel, tarmac and snow.": [
+    "Erreiche auf Schotter, Asphalt und Schnee das Ziel.",
+    "Termina en grava, asfalto y nieve."
+  ],
+  "Season finisher": ["Saison geschafft", "Temporada completa"],
+  "Complete a full season.": [
+    "Schließe eine Saison ab.",
+    "Completa una temporada."
+  ],
+  "Champion": ["Meister", "Campeón"],
+  "Win a championship.": ["Gewinne eine Meisterschaft.", "Gana un campeonato."],
+  "Complete a season in every era.": [
+    "Beende in jeder Epoche eine Saison.",
+    "Completa una temporada de cada época."
+  ],
+  "Expert title": ["Expertentitel", "Título experto"],
+  "Win a championship on Expert.": [
+    "Gewinne eine Meisterschaft auf Expertenniveau.",
+    "Gana un campeonato en Experto."
+  ],
+  "Save backup": ["Sicherung speichern", "Guardar copia"],
+  "Restore backup": ["Sicherung laden", "Restaurar copia"],
+  "Move your career between browsers or the offline game. Backups include your season and driver record. Ghosts and leaderboard access stay on this device.": [
+    "Übertrage deine Karriere zwischen Browsern oder ins Offline-Spiel. Die Sicherung enthält Saison und Fahrerprofil. Geister und Ranglistenzugriff bleiben auf diesem Gerät.",
+    "Transfiere tu carrera entre navegadores o al juego sin conexión. La copia incluye la temporada y el historial. Los fantasmas y el acceso a la clasificación se quedan en este dispositivo."
+  ],
+  "Restore career?": ["Karriere laden?", "¿Restaurar carrera?"],
+  "Restore career": ["Karriere laden", "Restaurar carrera"],
+  "Stages in backup": ["Prüfungen in der Sicherung", "Tramos en la copia"],
+  "This will replace this browser’s current career and driver record.": [
+    "Dies ersetzt deine Karriere und dein Fahrerprofil in diesem Browser.",
+    "Se reemplazarán la carrera y el historial actuales de este navegador."
+  ],
+  "Cancel to save a backup of your current progress first.": [
+    "Zum vorherigen Sichern bitte abbrechen.",
+    "Cancela para guardar antes una copia del progreso actual."
+  ],
+  "Choose a valid Rallye JS career backup. Your progress is unchanged.": [
+    "Wähle eine gültige Rallye-JS-Sicherung. Dein Fortschritt bleibt erhalten.",
+    "Elige una copia válida de Rallye JS. Tu progreso no ha cambiado."
+  ],
+  "Shift with Q/E, D-pad ↓/↑ or −/+.": [
+    "Schalten mit Q/E, Steuerkreuz ↓/↑ oder −/+.",
+    "Cambia con Q/E, cruceta ↓/↑ o −/+."
+  ],
+  "L for lights, V for wipers.": [
+    "L für Licht, V für Scheibenwischer.",
+    "L para las luces, V para los limpiaparabrisas."
+  ],
+  "1 to −1": ["1 bis −1", "1 a −1"],
+  "−1 to 1": ["−1 bis 1", "−1 a 1"],
+  "0 to 1": ["0 bis 1", "0 a 1"],
+  "0 to −1": ["0 bis −1", "0 a −1"],
+  "Start a team": ["Team gründen", "Crear equipo"],
+  "Buy a car": ["Auto kaufen", "Comprar coche"],
+  "First entry": ["Erster Start", "Primera inscripción"],
+  "Team funds": ["Teambudget", "Fondos del equipo"],
+  "Spare kits": ["Ersatzteilsätze", "Kits de repuestos"],
+  "Choose a project or a race-ready car.": [
+    "Wähle ein Restaurierungsprojekt oder ein einsatzbereites Auto.",
+    "Elige un proyecto o un coche listo para competir."
+  ],
+  "Start as a privateer with two spare kits. Race three stages per era to unlock the next class. Your team saves separately from Historic career.": [
+    "Starte als Privatteam mit zwei Ersatzteilsätzen. Fahre drei Prüfungen pro Epoche, um die nächste Klasse freizuschalten. Der Spielstand ist von der historischen Karriere getrennt.",
+    "Empieza con un equipo privado y dos kits de repuestos. Completa tres tramos por época para desbloquear la siguiente clase. El equipo se guarda por separado de la carrera histórica."
+  ],
+  "Your garage keeps every car you buy. Switching cars changes the series you enter.": [
+    "Alle gekauften Autos bleiben in der Garage. Das gewählte Auto bestimmt die Serie.",
+    "El garaje conserva todos los coches que compres. Al cambiar de coche cambiarás de serie."
+  ],
+  "Buy project": ["Projekt kaufen", "Comprar proyecto"],
+  "Worn but driveable. Restore five assemblies in the workshop.": [
+    "Abgenutzt, aber fahrbereit. Überhole fünf Baugruppen in der Werkstatt.",
+    "Usado pero en marcha. Restaura cinco componentes en el taller."
+  ],
+  "Buy race-ready": ["Rennfertig kaufen", "Listo para competir"],
+  "Fresh tires and rebuilt running gear. Start in perfect condition.": [
+    "Neue Reifen und überholtes Fahrwerk. Starte in perfektem Zustand.",
+    "Neumáticos nuevos y tren de rodaje renovado. Empieza en perfecto estado."
+  ],
+  "Prices are in game currency. Purchases save immediately.": [
+    "Preise in Spielwährung. Käufe werden sofort gespeichert.",
+    "Precios en moneda del juego. Las compras se guardan al instante."
+  ],
+  "Team garage": ["Teamgarage", "Garaje del equipo"],
+  "Team base": ["Teamzentrale", "Base del equipo"],
+  "Finish {0} to unlock {1} cars.": [
+    "Schließe {0} ab, um {1} Autos freizuschalten.",
+    "Completa {0} para desbloquear {1} coches."
+  ],
+  "Selected": ["Ausgewählt", "Seleccionado"],
+  "From {0}": ["Ab {0}", "Desde {0}"],
+  "{0}% condition": ["Zustand {0} %", "Estado {0} %"],
+  "{0} finish": ["{0} Zielankunft", "{0} llegada"],
+  "{0} finishes": ["{0} Zielankünfte", "{0} llegadas"],
+  "Restored": ["Restauriert", "Restaurados"],
+  "{0} of {1} cars": ["{0} von {1} Autos", "{0} de {1} coches"],
+  "{0} worn parts": ["{0} abgenutzte Teile", "{0} piezas gastadas"],
+  "Crew & contracts": ["Team und Verträge", "Equipo y contratos"],
+  "{0} hires": ["{0} Angestellte", "{0} fichajes"],
+  "Trophy room": ["Trophäen", "Sala de trofeos"],
+  "{0} of 4 cups": ["{0} von 4 Pokalen", "{0} de 4 copas"],
+  "Exhibition": ["Schaufahrt", "Exhibición"],
+  "Complete all three stages to unlock {0}.": [
+    "Schließe alle drei Prüfungen ab, um {0} freizuschalten.",
+    "Completa los tres tramos para desbloquear {0}."
+  ],
+  "{0} is unlocked.": ["{0} ist freigeschaltet.", "Has desbloqueado {0}."],
+  "Buy a car in that class to advance, or rerun this series to earn more.": [
+    "Kaufe ein Auto dieser Klasse oder wiederhole die Serie, um mehr zu verdienen.",
+    "Compra un coche de esa clase para avanzar o repite la serie para ganar más dinero."
+  ],
+  "All four eras are open.": [
+    "Alle vier Epochen sind freigeschaltet.",
+    "Las cuatro épocas están disponibles."
+  ],
+  "Rerun stages to improve your trophies and build your collection.": [
+    "Wiederhole Prüfungen für bessere Trophäen und mehr Autos.",
+    "Repite tramos para mejorar tus trofeos y ampliar la colección."
+  ],
+  "Finish this series to earn the final trophy.": [
+    "Beende die Serie für die letzte Trophäe.",
+    "Completa esta serie para ganar el último trofeo."
+  ],
+  "Wear carries over.": [
+    "Verschleiß bleibt erhalten.",
+    "El desgaste se acumula."
+  ],
+  "manual gears.": ["Handschaltung.", "cambio manual."],
+  "automatic gears.": ["Automatikgetriebe.", "cambio automático."],
+  "Accounts": ["Konto", "Cuentas"],
+  "Recent transactions": ["Letzte Buchungen", "Últimos movimientos"],
+  "Choose repairs.": ["Wähle Reparaturen.", "Elige las reparaciones."],
+  "Each uses one kit.": [
+    "Jede benötigt einen Satz.",
+    "Cada una requiere un kit."
+  ],
+  "Missing kits cost {0} each on site.": [
+    "Fehlende Sätze kosten vor Ort je {0}.",
+    "Cada kit que falte cuesta {0} en el taller."
+  ],
+  "Mechanic saves 40% on labor.": [
+    "Der Mechaniker spart 40 % der Arbeitskosten.",
+    "El mecánico ahorra un 40 % en mano de obra."
+  ],
+  "Factory saves 20% on labor.": [
+    "Das Werk spart 20 % der Arbeitskosten.",
+    "La marca ahorra un 20 % en mano de obra."
+  ],
+  "Order spares": ["Ersatzteile bestellen", "Pedir repuestos"],
+  "Body & glass": ["Karosserie und Glas", "Carrocería y cristales"],
+  "Fresh": ["Neu", "Nuevo"],
+  "Select all": ["Alle wählen", "Seleccionar todo"],
+  "Repair": ["Reparieren", "Reparar"],
+  "{0} jobs": ["{0} Arbeiten", "{0} trabajos"],
+  "{0} kits from stock": ["{0} Sätze auf Lager", "{0} kits del almacén"],
+  "{0} on site": ["{0} vor Ort", "{0} en taller"],
+  "Short by {0}.": ["Es fehlen {0}.", "Faltan {0}."],
+  "Choose fewer jobs or race to earn funds.": [
+    "Wähle weniger Arbeiten oder verdiene Geld im Rennen.",
+    "Elige menos trabajos o compite para ganar fondos."
+  ],
+  "Restoration complete. Check your trophy room.": [
+    "Restaurierung abgeschlossen. Sieh bei den Trophäen nach.",
+    "Restauración completada. Visita la sala de trofeos."
+  ],
+  "Repairs complete.": [
+    "Reparaturen abgeschlossen.",
+    "Reparaciones terminadas."
+  ],
+  "Spare kits added to stock.": [
+    "Ersatzteilsätze eingelagert.",
+    "Kits de repuestos añadidos al almacén."
+  ],
+  "Staff": ["Personal", "Personal"],
+  "One-time fee": ["Einmalige Gebühr", "Pago único"],
+  "Mechanic": ["Mechanikerin", "Mecánica"],
+  "Co-driver": ["Beifahrer", "Copiloto"],
+  "40% off labor and one spare kit per finish while space remains.": [
+    "40 % weniger Arbeitskosten und ein Ersatzteilsatz pro Zielankunft, solange Platz ist.",
+    "40 % menos en mano de obra y un kit por llegada mientras quede espacio."
+  ],
+  "Calls arrive up to 0.6 s earlier. Earn €950 for each stage without a reset.": [
+    "Ansagen kommen bis zu 0,6 s früher. Verdiene 950 € pro Prüfung ohne Zurücksetzen.",
+    "Notas hasta 0,6 s antes. Gana 950 € por cada tramo sin recolocar el coche."
+  ],
+  "Hire": ["Einstellen", "Contratar"],
+  "Hired": ["Eingestellt", "Contratado"],
+  "Title sponsor": ["Hauptsponsor", "Patrocinador principal"],
+  "Choose one": ["Bitte wählen", "Elige uno"],
+  "Signed": ["Vertrag aktiv", "Firmado"],
+  "Sign": ["Unterschreiben", "Firmar"],
+  "Finish a stage": ["Prüfung beenden", "Termina un tramo"],
+  "Earn a podium": ["Podestplatz erreichen", "Consigue un podio"],
+  "€900 for every finish": ["900 € pro Zielankunft", "900 € por llegada"],
+  "€2,400 for a podium": ["2.400 € pro Podestplatz", "2400 € por podio"],
+  "Manufacturer": ["Hersteller", "Fabricante"],
+  "Finish two stages in one make for an offer. Drive that make for €1,200 per finish and 20% off labor. Other cars pause the deal.": [
+    "Beende zwei Prüfungen mit einer Marke, um ein Angebot zu erhalten. Mit dieser Marke bekommst du 1.200 € pro Zielankunft und 20 % Rabatt auf Arbeit. Bei anderen Marken ruht der Vertrag.",
+    "Completa dos tramos con la misma marca para recibir una oferta. Con ella ganarás 1200 € por llegada y un 20 % de descuento en mano de obra. Con otra marca se pausa el contrato."
+  ],
+  "Active": ["Aktiv", "Activo"],
+  "Stage wins": ["Prüfungssiege", "Tramos ganados"],
+  "Cars": ["Autos", "Coches"],
+  "gold": ["Gold", "Oro"],
+  "silver": ["Silber", "Plata"],
+  "bronze": ["Bronze", "Bronce"],
+  "Finish all three stages for bronze. Place on the podium on every stage for silver, or win all three for gold. Reruns can improve your best results.": [
+    "Beende alle drei Prüfungen für Bronze. Drei Podestplätze bringen Silber, drei Siege Gold. Wiederholungen können deine Ergebnisse verbessern.",
+    "Termina los tres tramos para ganar el bronce. Logra tres podios para la plata o tres victorias para el oro. Puedes repetir para mejorar."
+  ],
+  "Privateer finish": ["Privatteam im Ziel", "Resultado del equipo"],
+  "Earned": ["Verdient", "Ingresos"],
+  "Balance": ["Kontostand", "Saldo"],
+  "Trophy earned.": ["Trophäe gewonnen.", "Trofeo conseguido."],
+  "{0} is now open in your garage.": [
+    "{0} ist jetzt in deiner Garage verfügbar.",
+    "Ya tienes {0} en tu garaje."
+  ],
+  "You completed all four eras!": [
+    "Du hast alle vier Epochen geschafft!",
+    "¡Has completado las cuatro épocas!"
+  ],
+  "Personal best in this series.": [
+    "Persönliche Bestzeit in dieser Serie.",
+    "Mejor marca personal en la serie."
+  ],
+  "Includes {0} s in reset penalties.": [
+    "Enthält {0} s Zeitstrafe.",
+    "Incluye {0} s de penalización."
+  ],
+  "No reset penalties.": ["Keine Zeitstrafen.", "Sin penalizaciones."],
+  "Stage income": ["Prüfungseinnahmen", "Ingresos del tramo"],
+  "Sectors vs fastest rival": [
+    "Sektoren gegen schnellsten Gegner",
+    "Sectores frente al rival más rápido"
+  ],
+  "Series complete": ["Serie abgeschlossen", "Serie completada"],
+  "P{0} prize": ["Prämie P{0}", "Premio P{0}"],
+  "{0} contract": ["Vertrag mit {0}", "Contrato con {0}"],
+  "Clean run with {0}": ["Saubere Fahrt mit {0}", "Tramo limpio con {0}"],
+  "One spare kit": ["Ein Ersatzteilsatz", "Un kit de repuestos"],
+  "{0} spare kits": ["{0} Ersatzteilsätze", "{0} kits de repuestos"],
+  "Hire {0}": ["Einstellung – {0}", "Contratación de {0}"],
+  "Manual gearbox": ["Schaltgetriebe", "Cambio manual"],
+  "Auto gearbox": ["Automatikgetriebe", "Cambio automático"],
+  "Recommended tires": ["Empfohlene Reifen", "Neumáticos recomendados"],
+  "No times posted for this event yet.": [
+    "Für dieses Event gibt es noch keine Zeiten.",
+    "Todavía no hay tiempos para este evento."
+  ],
+  "Race": ["Fahren", "Correr"],
+  "Save file": ["Datei speichern", "Guardar archivo"],
+  "Remove": ["Entfernen", "Eliminar"],
+  "Practice against ghost": [
+    "Gegen Geist üben",
+    "Practicar contra el fantasma"
+  ],
+  "Race ghost": ["Gegen Geist fahren", "Correr contra el fantasma"],
+  "Ghost race": ["Geisterrennen", "Carrera contra fantasma"],
+  "Ghost": ["Geist", "Fantasma"],
+  "This challenge has closed.": [
+    "Die Aufgabe ist beendet.",
+    "Este reto ha finalizado."
+  ],
+  "Practice in the original conditions.": [
+    "Übe unter den ursprünglichen Bedingungen.",
+    "Practica en las condiciones originales."
+  ],
+  "Race the recorded line with your gearbox preference in the same car and conditions.": [
+    "Fahre mit demselben Auto unter gleichen Bedingungen gegen die Aufzeichnung. Das Getriebe wählst du selbst.",
+    "Compite contra la trazada grabada con el mismo coche y condiciones. Elige el cambio que prefieras."
+  ],
+  "Your personal ghost stays separate.": [
+    "Dein eigener Geist bleibt erhalten.",
+    "Tu fantasma personal se conserva por separado."
+  ],
+  "Post time": ["Zeit veröffentlichen", "Publicar tiempo"],
+  "Stage time": ["Prüfungszeit", "Tiempo del tramo"],
+  "Driver name": ["Fahrername", "Nombre del piloto"],
+  "Choose an alias": ["Alias wählen", "Elige un alias"],
+  "Your alias, time, setup and downloadable ghost will be public on this server. Only your fastest run stays on this board. Use the same browser to remove it.": [
+    "Alias, Zeit, Setup und Geist zum Herunterladen sind auf diesem Server öffentlich. Nur deine schnellste Fahrt bleibt in der Rangliste. Zum Entfernen denselben Browser nutzen.",
+    "Tu alias, tiempo, ajustes y fantasma descargable serán públicos en este servidor. Solo se conserva tu mejor tiempo. Usa el mismo navegador para eliminarlo."
+  ],
+  "Posting time…": ["Zeit wird gesendet…", "Publicando tiempo…"],
+  "Time posted.": ["Zeit veröffentlicht.", "Tiempo publicado."],
+  "Your existing time is faster or tied.": [
+    "Deine bisherige Zeit ist schneller oder gleich.",
+    "Tu tiempo anterior es mejor o igual."
+  ],
+  "Remove time": ["Zeit entfernen", "Eliminar tiempo"],
+  "Remove your {0} result and public ghost from this leaderboard?": [
+    "Ergebnis {0} und öffentlichen Geist aus der Rangliste entfernen?",
+    "¿Eliminar el tiempo {0} y el fantasma público de esta clasificación?"
+  ],
+  "Your local record stays on this device.": [
+    "Deine lokale Bestzeit bleibt auf dem Gerät.",
+    "Tu récord local se conserva en este dispositivo."
+  ],
+  "Time removed.": ["Zeit entfernt.", "Tiempo eliminado."],
+  "Public times and ghosts posted from this browser to this server, most recent first.": [
+    "Öffentliche Zeiten und Geister aus diesem Browser auf diesem Server, neueste zuerst.",
+    "Tiempos y fantasmas publicados desde este navegador en este servidor, del más reciente al más antiguo."
+  ],
+  "Loading times…": ["Zeiten werden geladen…", "Cargando tiempos…"],
+  "No posted times.": [
+    "Keine veröffentlichten Zeiten.",
+    "No hay tiempos publicados."
+  ],
+  "Board": ["Rangliste", "Clasificación"],
+  "Newer": ["Neuere", "Más recientes"],
+  "Older": ["Ältere", "Anteriores"],
+  "Server times": ["Serverzeiten", "Tiempos del servidor"],
+  "Open the served game to compare times online. Ghost files work offline.": [
+    "Öffne das Spiel auf dem Server, um Zeiten zu vergleichen. Geistdateien funktionieren offline.",
+    "Abre el juego desde el servidor para comparar tiempos. Los archivos de fantasma funcionan sin conexión."
+  ],
+  "Finish this event to save a personal ghost.": [
+    "Beende dieses Event, um deinen Geist zu speichern.",
+    "Completa el evento para guardar tu fantasma."
+  ],
+  "Save ghost file": ["Geist speichern", "Guardar fantasma"],
+  "Your run": ["Deine Fahrt", "Tu intento"],
+  "Personal best": ["Persönliche Bestzeit", "Mejor marca"],
+  "{0} driver": ["{0} Fahrer", "{0} piloto"],
+  "{0} drivers": ["{0} Fahrer", "{0} pilotos"],
+  "Loading ghost…": ["Geist wird geladen…", "Cargando fantasma…"],
+  "Closes at midnight UTC": [
+    "Ende um Mitternacht UTC",
+    "Cierra a medianoche UTC"
+  ],
+  "Everyone runs the same car, route, weather and light on automatic tire selection. Choose your usual gearbox and camera. Each event has a separate leaderboard.": [
+    "Auto, Strecke, Wetter und Licht sind für alle gleich. Die Reifen werden automatisch gewählt. Getriebe und Kamera wählst du selbst. Jedes Event hat eine eigene Rangliste.",
+    "Todos usan el mismo coche, ruta, tiempo y luz con neumáticos automáticos. Elige tu cambio y cámara habituales. Cada evento tiene su propia clasificación."
+  ],
+  "Start challenge": ["Aufgabe starten", "Iniciar reto"],
+  "This event has closed. Go back to load the next challenge.": [
+    "Event beendet. Gehe zurück, um die nächste Aufgabe zu laden.",
+    "Este evento ha terminado. Vuelve para cargar el siguiente reto."
+  ],
+  "Live rally": ["Live-Rallye", "Rally en línea"],
+  "Live rooms need a shared server. Open the served game in a browser and have every driver use the same address.": [
+    "Live-Räume benötigen einen gemeinsamen Server. Alle Fahrer müssen dieselbe Spieladresse im Browser öffnen.",
+    "Las salas en línea necesitan un servidor compartido. Todos los pilotos deben abrir la misma dirección en su navegador."
+  ],
+  "Host this stage": ["Diese Prüfung ausrichten", "Organizar este tramo"],
+  "Invite up to seven other drivers on this server. Everyone runs the host’s car, weather and stage with factory tuning, automatic tires and damage enabled.": [
+    "Lade bis zu sieben weitere Fahrer ein. Auto, Wetter und Prüfung bestimmt der Gastgeber. Alle fahren mit Werkssetup, automatischer Reifenwahl und Schäden.",
+    "Invita a un máximo de siete pilotos. Todos usan el coche, el tiempo y el tramo del anfitrión, con ajustes de fábrica, neumáticos automáticos y daños activados."
+  ],
+  "Your name": ["Dein Name", "Tu nombre"],
+  "Start interval": ["Startabstand", "Intervalo de salida"],
+  "{0} seconds": ["{0} Sekunden", "{0} segundos"],
+  "Room code": ["Raumcode", "Código de sala"],
+  "Join room": ["Beitreten", "Unirse"],
+  "Your name, progress and time are visible in this room. No time is posted to the public leaderboard.": [
+    "Name, Fortschritt und Zeit sind im Raum sichtbar. Keine Zeit wird in der öffentlichen Rangliste veröffentlicht.",
+    "Tu nombre, progreso y tiempo son visibles en esta sala. No se publica ningún tiempo en la clasificación pública."
+  ],
+  "Create room": ["Raum erstellen", "Crear sala"],
+  "Enter a driver name with 1–20 letters, numbers or spaces.": [
+    "Gib einen Namen mit 1–20 Buchstaben, Ziffern oder Leerzeichen ein.",
+    "Escribe un nombre de 1 a 20 letras, números o espacios."
+  ],
+  "Enter the six-character room code.": [
+    "Gib den sechsstelligen Raumcode ein.",
+    "Introduce el código de sala de seis caracteres."
+  ],
+  "Creating room…": ["Raum wird erstellt…", "Creando sala…"],
+  "Joining room…": ["Beitritt läuft…", "Uniéndose a la sala…"],
+  "Invite code": ["Einladungscode", "Código de invitación"],
+  "{0} s apart": ["{0} s Abstand", "Cada {0} s"],
+  "Shared stage": ["Gemeinsame Prüfung", "Tramo compartido"],
+  "Everyone must be ready before the host starts. The server clock keeps running during pauses. Leaving a live stage retires your entry.": [
+    "Vor dem Start müssen alle bereit sein. Die Serverzeit läuft in Pausen weiter. Wer die Prüfung verlässt, scheidet aus.",
+    "Todos deben estar listos antes de que el anfitrión dé la salida. El reloj sigue en marcha durante las pausas. Si sales del tramo, abandonas."
+  ],
+  "Start list": ["Startliste", "Orden de salida"],
+  "Leave room": ["Raum verlassen", "Salir de la sala"],
+  "Cancel ready": ["Nicht mehr bereit", "Cancelar preparación"],
+  "Ready": ["Bereit", "Listo"],
+  "Not ready": ["Nicht bereit", "Sin preparar"],
+  "Retired": ["Ausgeschieden", "Retirado"],
+  "Starts in {0} s": ["Start in {0} s", "Salida en {0} s"],
+  "Start in {0} s": ["Start in {0} s", "Salida en {0} s"],
+  "Fastest": ["Bestzeit", "Más rápido"],
+  "+{0} s penalty": ["+{0} s Zeitstrafe", "+{0} s de penalización"],
+  "Host": ["Gastgeber", "Anfitrión"],
+  "Driver {0}": ["Fahrer {0}", "Piloto {0}"],
+  "Stage progress": ["Fortschritt", "Progreso del tramo"],
+  "Room closed": ["Raum geschlossen", "Sala cerrada"],
+  "Local run": ["Lokale Fahrt", "Partida local"],
+  "Reconnecting…": ["Verbinde erneut…", "Reconectando…"],
+  "Solo": ["Allein", "En solitario"],
+  "Your start in {0} s": ["Dein Start in {0} s", "Tu salida en {0} s"],
+  "Share the invite code with another driver.": [
+    "Teile den Einladungscode mit einem anderen Fahrer.",
+    "Comparte el código de invitación con otro piloto."
+  ],
+  "Live results": ["Live-Ergebnisse", "Resultados en directo"],
+  "Staggered starts": ["Versetzte Starts", "Salidas escalonadas"],
+  "Official times run from each assigned start until the server receives the finish, including pauses and reset penalties.": [
+    "Die offizielle Zeit zählt vom zugewiesenen Start bis zur Zielmeldung am Server, inklusive Pausen und Zeitstrafen.",
+    "El tiempo oficial va desde la salida asignada hasta que el servidor recibe la llegada e incluye pausas y penalizaciones."
+  ],
+  "Local driving time {0}.": [
+    "Lokale Fahrzeit {0}.",
+    "Tiempo local de conducción {0}."
+  ],
+  "{0} still on stage": ["Noch unterwegs – {0}", "En pista – {0}"],
+  "All drivers accounted for.": [
+    "Alle Fahrer erfasst.",
+    "Todos los pilotos han terminado o se han retirado."
+  ],
+  "Room server unavailable. Check your connection.": [
+    "Server nicht erreichbar. Prüfe deine Verbindung.",
+    "Servidor no disponible. Comprueba tu conexión."
+  ],
+  "Cannot join room.": [
+    "Beitritt nicht möglich.",
+    "No se puede entrar en la sala."
+  ],
+  "Room unavailable. Check the code and server.": [
+    "Raum nicht verfügbar. Prüfe Code und Server.",
+    "Sala no disponible. Comprueba el código y el servidor."
+  ],
+  "This stage has already started.": [
+    "Diese Prüfung läuft bereits.",
+    "El tramo ya ha comenzado."
+  ],
+  "Room full. Up to eight drivers can race.": [
+    "Raum voll. Höchstens acht Fahrer können teilnehmen.",
+    "Sala llena. Pueden competir hasta ocho pilotos."
+  ],
+  "That driver name is taken.": [
+    "Dieser Fahrername ist vergeben.",
+    "Ese nombre ya está en uso."
+  ],
+  "Room closed or expired.": [
+    "Raum geschlossen oder abgelaufen.",
+    "Sala cerrada o caducada."
+  ],
+  "Driver disconnected. Leave this room.": [
+    "Verbindung getrennt. Verlasse den Raum.",
+    "Piloto desconectado. Sal de la sala."
+  ],
+  "Wait for every driver to be ready.": [
+    "Warte, bis alle Fahrer bereit sind.",
+    "Espera a que todos los pilotos estén listos."
+  ],
+  "Open the served game for shared times.": [
+    "Für gemeinsame Zeiten das Spiel über den Server öffnen.",
+    "Abre el juego desde el servidor para compartir tiempos."
+  ],
+  "Timing service unavailable. You can still race and exchange ghost files.": [
+    "Zeitmessung nicht erreichbar. Du kannst weiterhin fahren und Geistdateien austauschen.",
+    "Cronometraje no disponible. Puedes seguir compitiendo e intercambiando fantasmas."
+  ],
+  "Timing service error.": [
+    "Fehler bei der Zeitmessung.",
+    "Error de cronometraje."
+  ],
+  "Use 1–20 letters, numbers or spaces, starting with a letter or number.": [
+    "Verwende 1–20 Buchstaben, Zahlen oder Leerzeichen. Beginne mit einem Buchstaben oder einer Zahl.",
+    "Usa de 1 a 20 letras, números o espacios. Empieza con una letra o un número."
+  ],
+  "Enable local storage to keep control of your posted time.": [
+    "Aktiviere den lokalen Speicher, um deine Zeiten verwalten zu können.",
+    "Activa el almacenamiento local para gestionar tus tiempos publicados."
+  ],
+  "Unknown result.": ["Unbekanntes Ergebnis.", "Resultado desconocido."],
+  "Unknown ghost.": ["Unbekannter Geist.", "Fantasma desconocido."],
+  "Select a Rallye JS ghost under 1.1 MB.": [
+    "Wähle eine Rallye-JS-Geistdatei unter 1,1 MB.",
+    "Selecciona un fantasma de Rallye JS de menos de 1,1 MB."
+  ],
+  "Unreadable ghost file.": [
+    "Geistdatei nicht lesbar.",
+    "Archivo de fantasma ilegible."
+  ],
+  "Invalid Rallye JS ghost.": [
+    "Ungültiger Rallye-JS-Geist.",
+    "Fantasma de Rallye JS no válido."
+  ],
+  "This ghost was recorded on a different road layout.": [
+    "Dieser Geist stammt von einer anderen Strecke.",
+    "Este fantasma se grabó en otro trazado."
+  ],
+  "This ghost is no longer available.": [
+    "Dieser Geist ist nicht mehr verfügbar.",
+    "Este fantasma ya no está disponible."
+  ],
+  "Could not access the leaderboard.": [
+    "Rangliste nicht erreichbar.",
+    "No se puede acceder a la clasificación."
+  ],
+  "Progress is in memory only.": [
+    "Fortschritt nur im Arbeitsspeicher.",
+    "El progreso solo está en memoria."
+  ],
+  "Setup saved in memory only.": [
+    "Setup nur im Arbeitsspeicher gespeichert.",
+    "Los ajustes solo están en memoria."
+  ],
+  "Repairs are in memory only.": [
+    "Reparaturen nur im Arbeitsspeicher gespeichert.",
+    "Las reparaciones solo están en memoria."
+  ],
+  "Browser storage is unavailable or another tab changed this season.": [
+    "Der Browserspeicher ist nicht verfügbar oder die Saison wurde in einem anderen Tab geändert.",
+    "No hay almacenamiento disponible o se cambió la temporada en otra pestaña."
+  ],
+  "Browser storage is unavailable. Progress lasts until you close this tab.": [
+    "Browserspeicher nicht verfügbar. Beim Schließen des Tabs geht dein Fortschritt verloren.",
+    "No hay almacenamiento disponible. El progreso se perderá al cerrar la pestaña."
+  ],
+  "Your saved team could not be read. Playing in memory keeps the original file safe.": [
+    "Team konnte nicht geladen werden. Die Originaldaten bleiben erhalten. Du spielst ohne Speichern.",
+    "No se pudo leer el equipo. Jugarás sin guardar para proteger el archivo original."
+  ],
+  "Another tab changed this team. Changes here are in memory only. Reload to use the saved team.": [
+    "Das Team wurde in einem anderen Tab geändert. Hier wird nicht mehr gespeichert. Lade die Seite für das gespeicherte Team neu.",
+    "Otra pestaña cambió el equipo. Los cambios de aquí solo están en memoria. Recarga para usar el equipo guardado."
+  ],
+  "Unable to save. Keep this tab open to retain your progress.": [
+    "Speichern fehlgeschlagen. Lass diesen Tab geöffnet, um deinen Fortschritt zu behalten.",
+    "No se pudo guardar. Mantén abierta la pestaña para conservar el progreso."
+  ],
+  "Could not save this career. Check browser storage and close other game tabs before reloading. Your current progress is unchanged.": [
+    "Karriere nicht gespeichert. Prüfe den Browserspeicher und schließe andere Spiel-Tabs vor dem Neuladen. Dein Fortschritt bleibt erhalten.",
+    "No se pudo guardar la carrera. Revisa el almacenamiento y cierra las demás pestañas del juego antes de recargar. Tu progreso no ha cambiado."
+  ],
+  "{0} stages complete": ["{0} Prüfungen beendet", "{0} tramos completados"],
+  "This stage is no longer available.": [
+    "Diese Prüfung ist nicht mehr verfügbar.",
+    "Este tramo ya no está disponible."
+  ],
+  "Select a valid car and stage.": [
+    "Wähle ein gültiges Auto und eine Prüfung.",
+    "Elige un coche y un tramo válidos."
+  ],
+  "Invalid start interval.": [
+    "Ungültiger Startabstand.",
+    "Intervalo de salida no válido."
+  ],
+  "All rooms are occupied. Try again later.": [
+    "Alle Räume sind belegt. Versuche es später erneut.",
+    "Todas las salas están ocupadas. Vuelve a intentarlo más tarde."
+  ],
+  "Unable to change readiness.": [
+    "Bereitschaft konnte nicht geändert werden.",
+    "No se pudo cambiar el estado de preparación."
+  ],
+  "Only the host can start the stage.": [
+    "Nur der Gastgeber kann die Prüfung starten.",
+    "Solo el anfitrión puede iniciar el tramo."
+  ],
+  "Finish is too early.": ["Zu früh im Ziel.", "Llegada demasiado temprana."],
+  "Invalid reset penalties.": [
+    "Ungültige Zeitstrafen.",
+    "Penalizaciones no válidas."
+  ],
+  "Invalid progress.": ["Ungültiger Fortschritt.", "Progreso no válido."],
+  "Too many requests. Try again in a minute.": [
+    "Zu viele Anfragen. Versuche es in einer Minute erneut.",
+    "Demasiadas solicitudes. Vuelve a intentarlo en un minuto."
+  ],
+  "Too many room entries. Try again in a minute.": [
+    "Zu viele Beitritte. Versuche es in einer Minute erneut.",
+    "Demasiados accesos a salas. Inténtalo en un minuto."
+  ],
+  "Wrong timing data.": [
+    "Ungültige Zeitdaten.",
+    "Datos de cronometraje incorrectos."
+  ],
+  "Wrong leaderboard.": ["Falsche Rangliste.", "Clasificación incorrecta."],
+  "Invalid setup.": ["Ungültiges Setup.", "Ajustes no válidos."],
+  "The car or setup does not match the challenge.": [
+    "Auto oder Setup passt nicht zur Aufgabe.",
+    "El coche o los ajustes no coinciden con el reto."
+  ],
+  "Invalid clock or recovery penalty.": [
+    "Ungültige Zeit oder Zeitstrafe.",
+    "Tiempo o penalización no válidos."
+  ],
+  "Invalid ghost data.": [
+    "Ungültige Geistdaten.",
+    "Datos de fantasma no válidos."
+  ],
+  "Unreadable ghost.": ["Geist nicht lesbar.", "Fantasma ilegible."],
+  "Implausible distance or recording length.": [
+    "Unplausible Distanz oder Aufnahmedauer.",
+    "Distancia o duración de grabación incoherente."
+  ],
+  "Missing start.": ["Start fehlt.", "Falta la salida."],
+  "The finish and clock do not agree.": [
+    "Zieldurchfahrt und Zeit stimmen nicht überein.",
+    "La llegada y el cronómetro no coinciden."
+  ],
+  "Pose outside the course.": [
+    "Position außerhalb der Strecke.",
+    "Posición fuera del recorrido."
+  ],
+  "Ghost leaves the road surface.": [
+    "Geist verlässt die Fahrbahn.",
+    "El fantasma sale de la calzada."
+  ],
+  "Unexpected movement or clock gap.": [
+    "Unerwartete Bewegung oder Zeitlücke.",
+    "Movimiento inesperado o salto de tiempo."
+  ],
+  "Recovery penalties do not match the trace.": [
+    "Zeitstrafen passen nicht zur Aufzeichnung.",
+    "Las penalizaciones no coinciden con la grabación."
+  ],
+  "Ghost file too large.": [
+    "Geistdatei zu groß.",
+    "Archivo de fantasma demasiado grande."
+  ],
+  "Slow down and retry in a minute.": [
+    "Versuche es in einer Minute erneut.",
+    "Vuelve a intentarlo en un minuto."
+  ],
+  "Unknown board.": ["Unbekannte Rangliste.", "Clasificación desconocida."],
+  "Modeled in Blender from rally photography and technical drawings. Body dimensions, graphics and individual event details are approximate.": [
+    "In Blender anhand von Rallyefotos und technischen Zeichnungen modelliert. Karosseriemaße, Dekor und Veranstaltungsdetails sind Annäherungen.",
+    "Modelado en Blender a partir de fotos de rally y planos técnicos. Las dimensiones, decoraciones y detalles de cada prueba son aproximados."
+  ],
+  "Historic garage": ["Historische Garage", "Garaje histórico"],
+  "Sanremo-inspired": ["Inspiriert von Sanremo", "Inspirado en Sanremo"],
+  "Group 4 Stratos, Group B 037, 205, RS200 and S4, Group A Integrale, Celica and Escort, and WRC 206, Focus and Xsara.": [
+    "Gruppe 4 Stratos, Gruppe B 037, 205, RS200 und S4, Gruppe A Integrale, Celica und Escort sowie WRC 206, Focus und Xsara.",
+    "Grupo 4 Stratos, Grupo B 037, 205, RS200 y S4, Grupo A Integrale, Celica y Escort, y WRC 206, Focus y Xsara."
+  ],
+  "Original models and instruments based on homologation sheets, contemporary photos and surviving competition cars.": [
+    "Eigene Modelle und Instrumente nach Homologationsblättern, zeitgenössischen Fotos und erhaltenen Wettbewerbsfahrzeugen.",
+    "Modelos e instrumentos originales basados en fichas de homologación, fotos de época y coches de competición conservados."
+  ],
+  "Recordings from Wikimedia Commons were excerpted, filtered, pitch-aligned and looped. Each adapted sample bank retains its listed license.": [
+    "Die Aufnahmen aus Wikimedia Commons wurden gekürzt, gefiltert, in der Tonhöhe angepasst und geloopt. Für jede bearbeitete Klangbibliothek gilt die angegebene Lizenz.",
+    "Se recortaron y filtraron grabaciones de Wikimedia Commons, se ajustó el tono y se crearon bucles. Cada banco de muestras conserva la licencia indicada."
+  ],
+  "Collector pulses, blower sound, intake, gears and differential noise are modeled alongside recorded engine audio.": [
+    "Neben den Motoraufnahmen werden Abgaspulse, Kompressor, Ansaugung, Getriebe und Differenzial simuliert.",
+    "Junto al sonido grabado del motor se simulan los pulsos de escape, el compresor, la admisión, los engranajes y el diferencial."
+  ],
+  "by {0}": ["von {0}", "de {0}"],
+  "Rally calls were trimmed, resampled, levelled and assembled into a single voice bank.": [
+    "Die Ansagen wurden geschnitten, neu abgetastet, im Pegel angepasst und zu einer Sammlung kombiniert.",
+    "Las notas se recortaron, remuestrearon y normalizaron para crear un único banco de voz."
+  ],
+  "{0}–{1} of {2}": ["{0}–{1} von {2}", "{0}–{1} de {2}"],
+  "Tires {0}%": ["Reifen {0} %", "Neumáticos {0} %"],
+  "Suspension {0}%": ["Fahrwerk {0} %", "Suspensión {0} %"],
+  "Drivetrain {0}%": ["Antrieb {0} %", "Transmisión {0} %"],
+  "Engine {0}%": ["Motor {0} %", "Motor {0} %"],
+  "Windshield {0}%": ["Frontscheibe {0} %", "Parabrisas {0} %"]
+}

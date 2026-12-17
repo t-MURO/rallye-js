@@ -134,8 +134,8 @@ for i in range(4):
     box('Threshold',green,(x+.005,.558,.894),(.011,.0008,.004))
     label(['WATER','OIL P','OIL T','OIL P'][i],x-dx+.005,-.045,.003)
 box('Warning bar',R,(dx+.043,.558,.908),(.046,.0008,.003))
-sheet('Boost',green,[(dx-.032,.558,.874),(dx+.011,.558,.874),(dx+.011,.558,.885)],.0004)
-label('BOOST   1.12',-.012,-.029,.004);label('LOCK STATUS',-.046,-.045,.004)
+sheet('Throttle',green,[(dx-.032,.558,.874),(dx+.011,.558,.874),(dx+.011,.558,.885)],.0004)
+label('THROTTLE  0%',-.012,-.029,.004);label('LOCK STATUS',-.046,-.045,.004)
 group('Console')
 box('Centre stack',graphite,(0,.538,.697),(.263,.175,.479),.029)
 for s in sides:

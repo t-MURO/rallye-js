@@ -41,25 +41,16 @@ export function historicDriver(car, scene, index, layout) {
   live.visible = false;
   let print, display;
 
-  function update(
-    inside,
-    steer,
-    speed,
-    rpm = spec.idle,
-    gear = 1,
-    boost = 0,
-    body = {},
-  ) {
+  function update(inside, steer, speed, rpm = spec.idle, gear = 1, body = {}) {
     live.visible = inside;
     rear.show(inside);
     wheel.quaternion.setFromAxisAngle(column, steer * 1.72);
-    const state = readInstruments(spec, rpm, gear, boost, body);
+    const state = readInstruments(spec, rpm, gear, body);
     panel(state, inside);
     if (!inside) return;
     state.rpm = rpm;
     state.gear = gearLabel(gear);
     state.speed = Math.abs(speed) * 3.6;
-    state.boost = boost;
     state.distance = Math.max(0, body.d ?? 0);
     state.time = body.raceTime ?? 0;
     print ??= instrumentFaces(live, layout, index, spec);

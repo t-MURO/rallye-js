@@ -63,7 +63,7 @@ try {
       for (let i = 0; i < 3; i++) await page.keyboard.press("c");
       await page.waitForSelector("#hud:not(.driver)");
       await page.click("#pause");
-      await page.getByRole("button", { name: "Stage select" }).click();
+      await page.getByRole("button", { name: "Main menu" }).click();
     }
   }
   await page.click("#view");
@@ -82,7 +82,7 @@ try {
   assert.ok(!(await page.isVisible("#hud.driver")));
   assert.ok(!(await page.isVisible("#cabin")));
   await page.click("#pause");
-  await page.getByRole("button", { name: "Stage select" }).click();
+  await page.getByRole("button", { name: "Main menu" }).click();
   await page.click("#settings");
   assert.equal(await page.locator("#assist").count(), 0);
   await page.click("#sound");

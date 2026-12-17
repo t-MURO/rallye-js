@@ -49,7 +49,7 @@ test("historic models match their grip positions, gear selectors and instrument 
       assert.ok(min < max, slug + " " + key);
       if (key === "rpm")
         assert.ok(max > spec.redline, slug + " tacho must cover the limiter");
-      if (key === "boost") assert.notEqual(spec.induction, "natural");
+      if (key === "throttle") assert.deepEqual([min, max], [0, 1]);
     }
     const signals = new Set(lamps.map(([key]) => key));
     for (const signal of ["shift5", "lights", "brake", "oilWarning", "hot"])

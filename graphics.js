@@ -165,10 +165,9 @@ export function runningGearEffects(car, body, dt, racing, flash = 0) {
   }
   if (!racing) parts.flash = 0;
   else if (
-    ((parts.throttle > 0.74 && body.throttle < 0.12) ||
-      (body.shiftTimer > 0 && !parts.shifting)) &&
+    (body.throttle < 0.12 || (body.shiftTimer > 0 && !parts.shifting)) &&
     body.rpm > 4500 &&
-    body.boost > 0.26
+    parts.throttle > 0.74
   )
     parts.flash = 0.13;
   if (racing && flash > 0) parts.flash = Math.max(parts.flash, flash * 0.13);

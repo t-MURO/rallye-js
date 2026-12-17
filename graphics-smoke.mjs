@@ -46,7 +46,7 @@ try {
     if (preset === "High") {
       await page.keyboard.press("Escape");
       await page
-        .getByRole("button", { name: "Stage select", exact: true })
+        .getByRole("button", { name: "Main menu", exact: true })
         .click();
     }
   }

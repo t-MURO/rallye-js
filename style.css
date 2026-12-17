@@ -416,24 +416,6 @@ input {
   height: 1.5em;
   justify-content: space-between;
 }
-#boost::after {
-  content: "";
-  display: inline-block;
-  vertical-align: 0.05em;
-  width: 4em;
-  height: 0.58em;
-  margin-left: 0.35em;
-  background: linear-gradient(
-    to right,
-    #ffbf5b var(--boost),
-    #081320c7 var(--boost)
-  );
-  mask: repeating-linear-gradient(
-    to right,
-    black 0 calc(10% - 1px),
-    transparent calc(10% - 1px) 10%
-  );
-}
 #shiftLamp {
   position: absolute;
   right: 0;
@@ -1506,6 +1488,22 @@ dialog details {
   #noteQueue {
     top: calc(16% + min(6.6vw, 6.45vh) + 4px);
   }
+}
+.languageRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-bottom: 16px;
+}
+.languageRow label {
+  width: auto;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+}
+.languageRow small {
+  font-size: 14px;
 }
 dialog:has(.preferenceGroups) {
   width: min(1070px, 94vw);

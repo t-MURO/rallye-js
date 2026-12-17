@@ -8,8 +8,6 @@ export const historicSounds = {
     collector: [0, 8, -2, 7, 0, 9],
     pipe: 45,
     rasp: 0.88,
-    whistle: 0,
-    flutter: 0,
     pops: 0.14,
   },
   "037": {
@@ -17,8 +15,6 @@ export const historicSounds = {
     collector: [0, 5, -4, 4],
     pipe: 36,
     rasp: 0.81,
-    whistle: 0,
-    flutter: 0,
     pops: 0.23,
     blower: 9.4,
   },
@@ -27,8 +23,6 @@ export const historicSounds = {
     collector: [0, 5, 8, 2],
     pipe: 49,
     rasp: 0.71,
-    whistle: 2560,
-    flutter: 18,
     pops: 0.74,
   },
   rs200: {
@@ -36,8 +30,6 @@ export const historicSounds = {
     collector: [0, 9, -3, 3],
     pipe: 40,
     rasp: 0.76,
-    whistle: 2890,
-    flutter: 14,
     pops: 0.8,
   },
   s4: {
@@ -45,8 +37,6 @@ export const historicSounds = {
     collector: [0, 3, -2, 1],
     pipe: 52,
     rasp: 0.85,
-    whistle: 2080,
-    flutter: 21,
     pops: 0.79,
     blower: 10.2,
   },
@@ -55,8 +45,6 @@ export const historicSounds = {
     collector: [0, 2, 5, -2],
     pipe: 58,
     rasp: 0.57,
-    whistle: 2360,
-    flutter: 16,
     pops: 0.52,
   },
   celica: {
@@ -64,8 +52,6 @@ export const historicSounds = {
     collector: [0, 6, -3, 4],
     pipe: 56,
     rasp: 0.55,
-    whistle: 2100,
-    flutter: 15,
     pops: 0.44,
   },
   escort: {
@@ -73,8 +59,6 @@ export const historicSounds = {
     collector: [0, 9, 6, -4],
     pipe: 50,
     rasp: 0.74,
-    whistle: 2610,
-    flutter: 22,
     pops: 0.75,
   },
   206: {
@@ -82,8 +66,6 @@ export const historicSounds = {
     collector: [0, -2, 4, 0],
     pipe: 43,
     rasp: 0.67,
-    whistle: 2150,
-    flutter: 16,
     pops: 0.68,
   },
   focus: {
@@ -91,8 +73,6 @@ export const historicSounds = {
     collector: [0, -3, 5, 1],
     pipe: 62,
     rasp: 0.68,
-    whistle: 2430,
-    flutter: 18,
     pops: 0.89,
   },
   xsara: {
@@ -100,8 +80,6 @@ export const historicSounds = {
     collector: [0, 1, -1, 2],
     pipe: 54,
     rasp: 0.48,
-    whistle: 1780,
-    flutter: 13,
     pops: 0.76,
   },
 };
@@ -141,8 +119,7 @@ export function exhaustLayer(profile, layer) {
     }
   }
   let mean = 0;
-  // The straight-cut blower drive follows crank speed even before the
-  // turbo takes over. Use a whole number of periods to keep the loop clean.
+  // The blower drive follows crank speed. Keep whole periods for a clean loop.
   const teeth = blower ? Math.round(120 * blower) : 0;
   for (let i = 0; i < frames; i++) {
     const whine = teeth

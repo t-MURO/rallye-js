@@ -19,29 +19,21 @@ const profiles = [
   {
     bank: recordings["./sounds/impreza.wav"],
     body: 154,
-    whistle: 1870,
-    flutter: 13,
     pops: 0.47,
   },
   {
     bank: recordings["./sounds/quattro.wav"],
     body: 367,
-    whistle: 2650,
-    flutter: 20,
     pops: 0.77,
   },
   {
     bank: recordings["./sounds/evo.wav"],
     body: 530,
-    whistle: 2190,
-    flutter: 16,
     pops: 0.87,
   },
   {
     bank: recordings["./sounds/wrx.wav"],
     body: 235,
-    whistle: 2380,
-    flutter: 11,
     pops: 0.56,
   },
   ...historic.map(({ slug }) => ({
@@ -109,7 +101,6 @@ export async function makeEngine(ctx, index) {
   const exhaust = filter("lowpass", 1600, 0.6, body);
   const environment = reflections(ctx, body, cabin);
   const air = filter("bandpass", 900, 1.3, cabin);
-  const turbo = filter("bandpass", 2000, 9, cabin);
   const road = filter("bandpass", 320, 0.6, cabin);
   const spray = filter("bandpass", 1500, 0.64, cabin);
   const rainRoof = filter("bandpass", 1850, 0.9, cabin);
@@ -143,7 +134,6 @@ export async function makeEngine(ctx, index) {
     return { frequency: src.frequency, amp: amp.gain };
   }
   const intake = loop(noise, air),
-    spool = loop(noise, turbo),
     rolling = loop(noise, road),
     wetTires = loop(noise, spray),
     rainBed = loop(noise, rainRoof);
@@ -184,19 +174,7 @@ export async function makeEngine(ctx, index) {
     burst(time, 340, 0.53 * strength, 0.135, 1.3);
   }
   let flash = 0;
-  function release(t, intensity, shift) {
-    if (!profile.whistle) return;
-    const count = (shift ? 2 : Math.floor(random(3, 7))) + (groupB ? 2 : 0);
-    const flutter = profile.flutter * random(0.83, 1.14);
-    for (let i = 0; i < count; i++) {
-      burst(
-        t + (i + i * i * 0.066) / flutter,
-        (profile.whistle * random(0.8, 1.1)) / (1 + 0.16 * i),
-        intensity * 0.36 * Math.pow(0.69, i),
-        random(0.092, 0.18),
-        2.1,
-      );
-    }
+  function overrun(t, intensity, shift) {
     if (Math.random() < profile.pops) {
       flash = intensity;
       const n = shift ? 1 : Math.floor(random(1, 4));
@@ -229,7 +207,6 @@ export async function makeEngine(ctx, index) {
   let last = ctx.currentTime,
     gear = 1,
     throttle = false,
-    boost = 0,
     load = 0;
   let rpm = spec.idle,
     attack = 1,
@@ -241,7 +218,6 @@ export async function makeEngine(ctx, index) {
       drive,
       gear: nextGear,
       rpm: engineRpm,
-      boost: pressure,
       shiftTimer = 0,
       limiter = false,
       inside,
@@ -309,29 +285,20 @@ export async function makeEngine(ctx, index) {
     if (shifting) {
       const up = nextGear > gear;
       burst(time, random(125, 215), 0.52, 0.092, 0.7);
-      if (up && boost > 0.29) release(time, boost * 0.76, true);
+      if (up && load > 0.29) overrun(time, load * 0.76, true);
       tone = random(-0.2, 0.2);
     }
-    if (!drive && throttle && boost > 0.18) release(time, boost, false);
-    // Boosted Group B cars spit a short burst on overrun, strongest just
-    // after lift. Ignition cuts at idle or in the air should remain quiet.
     if (
-      groupB &&
       !drive &&
+      throttle &&
+      load > 0.18 &&
       !airborne &&
-      profile.whistle &&
-      pressure > 0.36 &&
-      engineRpm > spec.redline * 0.52 &&
-      Math.random() < dt * 12
-    ) {
-      flash = Math.max(flash, pressure);
-      burst(time, 125, 1.05 * pressure, 0.09, 1.1, body);
-      burst(time, 1880, 0.32 * pressure, 0.051, 0.7, body);
-    }
+      engineRpm > spec.redline * 0.52
+    )
+      overrun(time, load, false);
     throttle = drive;
     gear = nextGear;
     rpm = engineRpm;
-    boost = pressure;
     const cut = shiftTimer > 0 || limiter;
     load = approach(
       load,
@@ -348,7 +315,7 @@ export async function makeEngine(ctx, index) {
     );
     const volume =
       (profile.collector ? 0.83 : 1) *
-      (0.16 + 0.14 * rev + 0.25 * load + 0.094 * boost) *
+      (0.16 + 0.14 * rev + 0.34 * load) *
       (cut ? 0.42 : 1);
     layers.forEach(({ source, amp }, i) => {
       set(source.playbackRate, rate, 0.019);
@@ -384,12 +351,6 @@ export async function makeEngine(ctx, index) {
       meshLevel * (0.21 + 0.27 * (1 - load) + (gearNoise.stress * lock) / 100),
     );
     set(intake.amp, load * (0.028 + 0.069 * rev) * attack);
-    set(
-      turbo.frequency,
-      (profile.whistle || 1000) * (0.39 + 0.61 * boost + 0.035 * variation),
-      0.064,
-    );
-    set(spool.amp, profile.whistle ? boost * (index === 1 ? 0.121 : 0.075) : 0);
     set(road.frequency, surface === 1 ? 410 : surface === 2 ? 170 : 270);
     set(
       rolling.amp,

@@ -1,7 +1,7 @@
 // Appended after the original four entries, in permanent save order.
 // Sources and the assumptions behind the rally gear sets are in
-// design/POWERTRAINS.md. The curve shapes, suspension rates and boost
-// transients are tuning values. Each engine curve uses rpm and Nm.
+// design/POWERTRAINS.md. The curve shapes and suspension rates
+// are tuning values. Each engine curve uses rpm and Nm.
 export const historic = [
   {
     slug: "stratos",
@@ -17,9 +17,6 @@ export const historic = [
       idle: 1150,
       shiftPoint: 7700,
       shiftTime: 0.208,
-      offBoost: 1,
-      spool: 0,
-      fullBoost: 0,
       torque: [
         [1100, 135],
         [2500, 188],
@@ -30,7 +27,6 @@ export const historic = [
         [7800, 228],
         [8200, 195],
       ],
-      induction: "natural",
     },
     chassis: {
       spring: 170,
@@ -54,9 +50,6 @@ export const historic = [
       idle: 1320,
       shiftPoint: 7790,
       shiftTime: 0.195,
-      offBoost: 0.72,
-      spool: 0.035,
-      fullBoost: 2250,
       torque: [
         [1300, 174],
         [2400, 216],
@@ -67,7 +60,6 @@ export const historic = [
         [8000, 264],
         [8300, 235],
       ],
-      induction: "supercharger",
     },
     chassis: {
       spring: 178,
@@ -99,9 +91,6 @@ export const historic = [
       idle: 1610,
       shiftPoint: 7600,
       shiftTime: 0.193,
-      offBoost: 0.47,
-      spool: 0.441,
-      fullBoost: 5010,
       torque: [
         [1600, 172],
         [3000, 245],
@@ -134,9 +123,6 @@ export const historic = [
       idle: 1550,
       shiftPoint: 7870,
       shiftTime: 0.229,
-      offBoost: 0.425,
-      spool: 0.515,
-      fullBoost: 5200,
       torque: [
         [1500, 156],
         [3100, 223],
@@ -169,9 +155,6 @@ export const historic = [
       idle: 1580,
       shiftPoint: 8190,
       shiftTime: 0.175,
-      offBoost: 0.42,
-      spool: 0.29,
-      fullBoost: 4440,
       torque: [
         [1500, 251],
         [2700, 325],
@@ -182,7 +165,6 @@ export const historic = [
         [8400, 406],
         [8650, 351],
       ],
-      induction: "twincharger",
     },
     chassis: {
       spring: 167,
@@ -214,9 +196,6 @@ export const historic = [
       idle: 1280,
       shiftPoint: 6620,
       shiftTime: 0.135,
-      offBoost: 0.55,
-      spool: 0.31,
-      fullBoost: 3590,
       torque: [
         [1250, 238],
         [2400, 371],
@@ -258,9 +237,6 @@ export const historic = [
       idle: 1190,
       shiftPoint: 6210,
       shiftTime: 0.134,
-      offBoost: 0.57,
-      spool: 0.27,
-      fullBoost: 3550,
       torque: [
         [1150, 221],
         [2300, 329],
@@ -301,9 +277,6 @@ export const historic = [
       idle: 1360,
       shiftPoint: 6420,
       shiftTime: 0.164,
-      offBoost: 0.51,
-      spool: 0.352,
-      fullBoost: 3840,
       torque: [
         [1300, 206],
         [2450, 309],
@@ -336,9 +309,6 @@ export const historic = [
       idle: 1240,
       shiftPoint: 6040,
       shiftTime: 0.088,
-      offBoost: 0.61,
-      spool: 0.201,
-      fullBoost: 3190,
       torque: [
         [1200, 266],
         [2400, 440],
@@ -371,9 +341,6 @@ export const historic = [
       idle: 1230,
       shiftPoint: 6310,
       shiftTime: 0.076,
-      offBoost: 0.6,
-      spool: 0.193,
-      fullBoost: 3280,
       torque: [
         [1200, 269],
         [2350, 427],
@@ -406,9 +373,6 @@ export const historic = [
       idle: 1160,
       shiftPoint: 5810,
       shiftTime: 0.069,
-      offBoost: 0.64,
-      spool: 0.164,
-      fullBoost: 2930,
       torque: [
         [1100, 303],
         [1900, 448],

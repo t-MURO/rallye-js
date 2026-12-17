@@ -110,18 +110,18 @@ test("a verge hit scrubs speed without teleporting or steering the car", () => {
   assert.equal(body.angle, -0.6);
 });
 
-test("the garage has distinct steering and boost responses", () => {
+test("the garage has distinct steering and acceleration responses", () => {
   const angles = new Set(),
-    boosts = new Set();
+    speeds = new Set();
   for (let index = 0; index < cars.length; index++) {
     const { body, run } = setup(undefined, index);
     body.v = 10;
     run(22, { KeyW: true, KeyA: true });
     angles.add(body.angle);
-    boosts.add(body.boost);
+    speeds.add(body.v);
   }
   assert.equal(angles.size, cars.length);
-  assert.equal(boosts.size, cars.length);
+  assert.equal(speeds.size, cars.length);
 });
 
 test("the same Finnish gravel crest is planted at low speed and a jump at high speed", () => {

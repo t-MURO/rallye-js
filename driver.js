@@ -55,7 +55,7 @@ function ramp(c, ink, x, y, w, h, value) {
     );
   }
 }
-function wrc97(c, kmh, gear, rpm, boost, state) {
+function wrc97(c, kmh, gear, rpm, state) {
   const ink = "#0b4889",
     green = "#62a74a";
   c.fillStyle = "#efe9d4";
@@ -73,8 +73,8 @@ function wrc97(c, kmh, gear, rpm, boost, state) {
   c.fillStyle = state.warning ? "#c12719" : "#b4bdb9";
   c.fillRect(378, 165, 208, 27);
   if (state.warning) label(c, "#fff4d0", state.warning, 482, 187, 23);
-  ramp(c, ink, 167, 331, 164, 50, boost);
-  label(c, ink, "BOOST", 250, 355, 16);
+  ramp(c, ink, 167, 331, 164, 50, state.throttle);
+  label(c, ink, "THROTTLE", 250, 355, 16);
   label(c, ink, "LOCK STATUS", 88, 430, 16);
   for (const [i, name] of ["WATER", "OIL P", "FNT P", "CNT P"].entries()) {
     const x = 378 + i * 54;
@@ -91,13 +91,13 @@ function wrc97(c, kmh, gear, rpm, boost, state) {
   }
 }
 
-function wrc04(c, kmh, gear, rpm, boost, state) {
+function wrc04(c, kmh, gear, rpm, state) {
   const ink = "#ffbb47";
   c.fillStyle = "#100f13";
   c.fillRect(0, 0, 600, 450);
   label(c, ink, gear, 437, 97, 96);
-  ramp(c, ink, 14, 86, 134, 25, boost);
-  label(c, ink, "BOOST", 14, 106, 17, "left");
+  ramp(c, ink, 14, 86, 134, 25, state.throttle);
+  label(c, ink, "THROTTLE", 14, 106, 17, "left");
   arc(c, ink, (rpm - 3000) / 5000, 13, 229, 367, 142, 79, 26);
   arc(c, ink, kmh / 220, 13, 374, 367, 91, 45, 43);
   for (let i = 0; i <= 5; i++) {
@@ -149,7 +149,7 @@ function wrc04(c, kmh, gear, rpm, boost, state) {
   }
 }
 
-function ralliart(c, kmh, gear, rpm, boost, state) {
+function ralliart(c, kmh, gear, rpm, state) {
   c.fillStyle = "#280708";
   c.fillRect(0, 0, 600, 450);
   c.save();
@@ -199,15 +199,15 @@ function liveDisplay(cockpit, config) {
   cockpit.add(screen);
   const lit = new T.Color(config.draw === wrc97 ? 0xb5d4ad : 0xe7d9c8);
   let prev;
-  return (kmh, gear, rpm, boost, state) => {
+  return (kmh, gear, rpm, state) => {
     screen.material.color.setHex(0xffffff).lerp(lit, state.illuminate);
     const key =
       config.draw === ralliart
         ? `${gear}:${state.shift === 5 || state.limiter}`
-        : `${gear}:${kmh}:${Math.round(rpm / 100)}:${Math.round(boost * 16)}:${state.shift}:${state.warning}:${state.lights}:${Math.round(state.damage * 100)}`;
+        : `${gear}:${kmh}:${Math.round(rpm / 100)}:${Math.round(state.throttle * 16)}:${state.shift}:${state.warning}:${state.lights}:${Math.round(state.damage * 100)}`;
     if (prev === key) return;
     prev = key;
-    config.draw(ctx, kmh, gear, rpm, boost, state);
+    config.draw(ctx, kmh, gear, rpm, state);
     texture.needsUpdate = true;
   };
 }
@@ -221,24 +221,16 @@ export function makeDriver(cockpit, index) {
   const panel = createPanel(cockpit, index);
   const rear = createMirrors(cockpit.parent ?? cockpit, cockpit, index);
   const needle = cockpit.getObjectByName("Needle");
-  function update(
-    on,
-    steer,
-    speed,
-    rpm = spec.idle,
-    gear = 1,
-    boost = 0,
-    body = {},
-  ) {
+  function update(on, steer, speed, rpm = spec.idle, gear = 1, body = {}) {
     rear.show(on);
     wheel.quaternion.setFromAxisAngle(column, steer * 1.72);
-    const state = readInstruments(spec, rpm, gear, boost, body);
+    const state = readInstruments(spec, rpm, gear, body);
     panel(state, on);
     if (!on) return;
     const kmh = Math.round(3.6 * Math.abs(speed));
     if (needle)
       needle.rotation.z = T.MathUtils.degToRad(130 - (260 * rpm) / 10000);
-    display(kmh, gearLabel(gear), rpm, boost, state);
+    display(kmh, gearLabel(gear), rpm, state);
   }
   return {
     update,

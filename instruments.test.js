@@ -71,7 +71,7 @@ test("the three mirrors share a horizontally flipped view of the road behind the
 test("shift lights and warning priorities follow the selected gearbox and damage", () => {
   for (const spec of drivetrains) {
     const read = (gear, body = {}, rpm = spec.shiftPoint) =>
-      readInstruments(spec, rpm, gear, 0.86, body);
+      readInstruments(spec, rpm, gear, body);
     assert.equal(read(1, {}, spec.idle).shift, 0);
     assert.equal(read(1).shift, 5);
     assert.equal(read(1, { shiftTimer: 0.07 }).shift, 0);
@@ -98,7 +98,7 @@ test("returning to daylight restores cabin reflections and physical warning lamp
   const lights = shell.getObjectByName("Instrument tell-tales");
   const bright = (i) =>
     lights.instanceColor.getX(i) > 0.45 || lights.instanceColor.getY(i) > 0.45;
-  const read = (body) => readInstruments(drivetrains[1], 3000, 2, 0.1, body);
+  const read = (body) => readInstruments(drivetrains[1], 3000, 2, body);
   panel(read({ night: 0 }), true);
   const unlit = paint.emissiveIntensity;
   assert.equal(bright(0), false);
@@ -113,7 +113,7 @@ test("returning to daylight restores cabin reflections and physical warning lamp
   assert.equal(lights.visible, false);
 });
 
-test("the original S1 VDO hands rotate in place and the boost dial reads its engraved scale", async () => {
+test("the S1 VDO hands rotate in place and the throttle dial reads pedal position", async () => {
   const source = await readFile(
     new URL("./models/quattro.glb", import.meta.url),
   );
@@ -128,8 +128,8 @@ test("the original S1 VDO hands rotate in place and the boost dial reads its eng
   car.add(scene);
   const driver = quattroDriver(car, scene);
   const degrees = T.MathUtils.radToDeg;
-  for (const boost of [0, 0.5, 1, 0]) {
-    driver.update(true, 0, 100 / 3.6, 5000, 3, boost, { throttle: 1 });
+  for (const throttle of [0, 0.5, 1, 0]) {
+    driver.update(true, 0, 100 / 3.6, 5000, 3, { throttle });
     const rev = scene.getObjectByName("RevNeedle");
     const speed = scene.getObjectByName("SpeedNeedle");
     assert.ok(Math.abs(degrees(rev.rotation.z) + 134) < 0.01);
@@ -148,6 +148,8 @@ test("the original S1 VDO hands rotate in place and the boost dial reads its eng
       }
     });
     const angle = degrees(Math.atan2(y, x));
-    assert.ok(Math.abs(angle - (224 - (268 * (1 + 2 * boost)) / 3)) < 0.1);
+    assert.ok(
+      Math.abs(angle - (((224 - 268 * throttle + 180) % 360) - 180)) < 0.1,
+    );
   }
 });

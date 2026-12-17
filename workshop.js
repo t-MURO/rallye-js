@@ -1,3 +1,4 @@
+import { localize } from "./language.js";
 import * as T from "three";
 import { cars } from "./garage.js";
 import { drivetrains } from "./drivetrain.js";
@@ -43,6 +44,7 @@ function workshopOverlay(vehicle, mid) {
  <button data-part="reset">${icon("reset")}<span>Reset</span></button></div>
  <div class="wsHint">Drag to orbit <i></i> Scroll or pinch to zoom</div>
  </div>`;
+  localize(ui);
   document.body.append(ui);
   return ui;
 }

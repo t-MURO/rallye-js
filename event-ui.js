@@ -95,6 +95,13 @@ export function resultsPanel(clock, damage, targets) {
 }
 
 export const preferences = `
+<div class="languageRow">
+<label>Language<select id="language" aria-label="Language">
+<option value="en" lang="en">English</option>
+<option value="de" lang="de">Deutsch</option>
+<option value="es" lang="es">Español</option>
+</select></label><small>Co-driver voice stays in English.</small>
+</div>
 <div class="preferenceGroups">
 <fieldset><legend>Car and controls</legend>
 <label>Vehicle damage <input type="checkbox" id="damageEnabled"></label>

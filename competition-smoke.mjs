@@ -127,7 +127,7 @@ const submit = async (page, alias) => {
 };
 const backToMenu = async (p) => {
   await click(p, "Back");
-  await click(p, "Stage select");
+  await click(p, "Main menu");
   await ready(p);
 };
 try {

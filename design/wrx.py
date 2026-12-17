@@ -85,7 +85,7 @@ for k,(z0,z1,h,steps) in enumerate([(-.022,.013,.019,25),(-.055,-.032,.013,39)])
         label(str(i+3 if k==0 else 50+i*50),x,z-.005,.0096 if k==0 else .0074)
 label('ENGINE RPM',.007,-.009,.0063);label('ROAD SPEED KPH',.003,-.054,.0058)
 label('N',.035,.039,.032);label('0',.015,-.046,.009,N)
-for i,(t,v) in enumerate([('BOOST','1.0'),('WATER TEMP','38'),('OIL PRESSURE','0.0'),('OIL TEMP','38'),('BATTERY VOLT','11.3')]):
+for i,(t,v) in enumerate([('THROTTLE','0%'),('WATER TEMP','38'),('OIL PRESSURE','0.0'),('OIL TEMP','38'),('BATTERY VOLT','11.3')]):
     x,z=(.026,.009-.015*(i-1)) if i else (-.074,.034)
     for j in range(15):
         u=j/14;line((x+.032*u,z),(x+.032*u,z+.006*u),.00012)

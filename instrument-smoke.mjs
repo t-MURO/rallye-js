@@ -149,20 +149,10 @@ try {
         pressure: night ? 0.8 : 0,
         rpm: night ? body.shiftPoint + 110 : 3700,
         gear: 2,
-        boost: night ? 0.99 : 0.34,
         damage: night ? 0.67 : 0,
         throttle: 0.9,
       });
-      driver.update(
-        true,
-        0,
-        body.v,
-        body.rpm,
-        body.gear,
-        body.boost,
-        body,
-        0.02,
-      );
+      driver.update(true, 0, body.v, body.rpm, body.gear, body, 0.02);
       car.updateMatrixWorld(true);
       weather.update(0.025, body, car, camera, 1, "race");
       if (index >= 5 && car.userData.lightPod?.visible !== night)

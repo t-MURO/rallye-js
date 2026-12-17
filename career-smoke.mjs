@@ -300,7 +300,7 @@ try {
   await button("Start stage");
   await atStart(seasons[3].rounds[0], 14, (await saved()).active.wear);
   await page.keyboard.press("Escape");
-  await button("Exit to stage select");
+  await button("Exit to main menu");
   assert.deepEqual(await menu(), original);
   const abandoned = await raw();
   await page.click("#championship");

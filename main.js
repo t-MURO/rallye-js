@@ -1,3 +1,4 @@
+import { initLanguage, bindLanguage, translate } from "./language.js";
 import { openWorkshop } from "./workshop.js";
 import { createBroadcast, introCamera } from "./broadcast.js";
 import { analysisReport } from "./telemetry.js";
@@ -46,6 +47,7 @@ import { createNotes } from "./notes";
 import { rivalTargets, signedGap } from "./split-targets.js";
 import { createTiming, format } from "./timing";
 import { createRaceCamera, views } from "./camera";
+import { escapeText } from "./event-panel.js";
 import { createEvents } from "./events.js";
 import { rememberRun } from "./board-client.js";
 import { beginWear, snapshotWear, wearIndicator, jobs } from "./service.js";
@@ -264,7 +266,6 @@ function changeStage(i, variant, reverse) {
   const { country, name: track, surface: type, km: len } = course;
   $("country").textContent = country.toUpperCase();
   $("track").textContent = track + (course.reverse ? " · Reverse" : "");
-  $("track").title = "Choose a stage and direction";
   $("flag").innerHTML = flag(course.character.flag);
   $("countryCount").textContent =
     String(stage + 1).padStart(2, "0") + " / " + stages.length;
@@ -412,7 +413,7 @@ function render(dt = 0, cameraView = view) {
   body.showHands = cockpit.showHands;
   body.seatHeight = cockpit.seatHeight;
   body.seatReach = cockpit.seatReach;
-  driver?.update(inside, steer, v, body.rpm, body.gear, body.boost, body, dt);
+  driver?.update(inside, steer, v, body.rpm, body.gear, body, dt);
   $("hud").classList.toggle("inside", inside && !driver);
   $("hud").classList.toggle("driver", inside && !!driver);
   car.visible = menu || (cameraView !== 3 && (!inside || !!driver));
@@ -528,6 +529,10 @@ async function enterEvent(setup, ghost, activeSeason) {
   start();
 }
 function raceCaption() {
+  const caption = raceDescription();
+  return season?.lobby || opponent ? caption : translate(caption);
+}
+function raceDescription() {
   if (season?.lobby) return season.caption();
   if (outing) return outing.caption;
   if (season)
@@ -585,7 +590,7 @@ function start() {
   replay.record(0, body);
   $("round").textContent = raceCaption();
   $("damage").textContent = "";
-  shifter.update(body, drivetrains[vehicle]);
+  shifter.update(body);
   splitUntil = 0;
   $("split").textContent =
     $("note").textContent =
@@ -594,7 +599,7 @@ function start() {
   $("note").removeAttribute("data-danger");
   $("time").textContent = format(0);
   $("progress").firstChild.style.width = "0%";
-  $("countdown").textContent = clock.signal;
+  $("countdown").textContent = translate(clock.signal);
   $("countdown").removeAttribute("data-go");
   run();
 }
@@ -684,10 +689,10 @@ function pauseMenu() {
       ...(season?.lobby ? [] : [["Restart stage", start]]),
       [
         season
-          ? "Exit to stage select"
+          ? "Exit to main menu"
           : rally
             ? "Leave championship"
-            : "Stage select",
+            : "Main menu",
         home,
       ],
     ],
@@ -826,13 +831,13 @@ function renderResults() {
   }
   options.push(
     ["Watch replay", watchReplay],
-    [rally && !rally.complete ? "Leave championship" : "Stage select", home],
+    [rally && !rally.complete ? "Leave championship" : "Main menu", home],
   );
   const gap = opponent
     ? (Math.round(clock.elapsed * 1000) - opponent.timeMs) / 1000
     : null;
   const versus = opponent
-    ? `<p class="ghostGap">Ghost · ${opponent.name} · ${signedGap(gap, 3)} s</p>`
+    ? `<p class="ghostGap">Ghost · <bdi translate="no">${escapeText(opponent.name)}</bdi> · ${signedGap(gap, 3)} s</p>`
     : "";
   dialog(
     rally?.complete ? "CHAMPIONSHIP FINISH" : "STAGE FINISH",
@@ -846,7 +851,7 @@ function recover() {
   body.damage = damage;
   clock.penalty();
   replay.record(clock.elapsed, body);
-  $("split").textContent = "RESET  +3 s";
+  $("split").textContent = translate("RESET  +3 s");
   $("split").dataset.delta = "behind";
   splitUntil = clock.elapsed + 2;
 }
@@ -910,7 +915,7 @@ function loop(now) {
   }
   const { v, d, steer, slip } = body;
   const inside = view === 1;
-  $("countdown").textContent = clock.signal;
+  $("countdown").textContent = translate(clock.signal);
   $("countdown").toggleAttribute("data-go", !clock.waiting);
   if (clock.elapsed >= splitUntil) $("split").textContent = "";
   audio.update({
@@ -918,7 +923,6 @@ function loop(now) {
     drive: body.throttle,
     gear: body.gear,
     rpm: body.rpm,
-    boost: body.boost,
     shiftTimer: body.shiftTimer,
     limiter: body.limiter,
     inside,
@@ -944,7 +948,9 @@ function loop(now) {
     airborne: body.airborne,
   });
   landing = impact = 0;
-  $("damage").textContent = thermalWarning(body) || wearIndicator(body);
+  $("damage").textContent = translate(
+    thermalWarning(body) || wearIndicator(body),
+  );
   if (inside) {
     $("wheel").setAttribute("transform", "rotate(" + -steer * 94 + " 460 685)");
     $("digital").textContent =
@@ -953,20 +959,22 @@ function loop(now) {
   $("time").textContent = format(clock.elapsed);
   $("progress").firstChild.style.width =
     T.MathUtils.clamp((100 * d) / finishAt, 0, 100) + "%";
-  shifter.update(body, drivetrains[vehicle]);
+  shifter.update(body);
   const forward = v * Math.cos(body.angle + slip - course.yaw(d));
   if (forward < -2 && !clock.waiting) {
     notes.cancel();
-    $("note").textContent = "WRONG WAY";
+    $("note").textContent = translate("WRONG WAY");
   } else {
     $("note").textContent = clock.waiting
       ? ""
-      : notes.update(
-          d,
-          forward,
-          cockpit.spoken,
-          cockpit.noteLead,
-          season?.noteLeadBonus,
+      : translate(
+          notes.update(
+            d,
+            forward,
+            cockpit.spoken,
+            cockpit.noteLead,
+            season?.noteLeadBonus,
+          ),
         );
   }
   $("note").toggleAttribute(
@@ -974,7 +982,9 @@ function loop(now) {
     !!notes.current?.danger || forward < -2,
   );
   const queued =
-    cockpit.nextNotes && notes.current ? notes.queue.join("   /   ") : "";
+    cockpit.nextNotes && notes.current
+      ? notes.queue.map((call) => translate(call)).join("   /   ")
+      : "";
   if ($("noteQueue").textContent !== queued)
     $("noteQueue").textContent = queued;
   render(elapsed);
@@ -999,6 +1009,10 @@ function openSettings() {
     [["Done", done]],
     done,
   );
+  bindLanguage(() => {
+    if (state === "paused" && !opponent)
+      $("round").textContent = raceCaption();
+  });
   bindGraphics(course, resize);
   previewWheel = bindWheel(wheelConfig);
   $("ghost").checked = ghostEnabled;
@@ -1027,9 +1041,7 @@ function openSettings() {
       save();
     };
   }
-  $("spoken").disabled = !(
-    "AudioContext" in window || "speechSynthesis" in window
-  );
+  $("spoken").disabled = !window.AudioContext;
   for (const [key, label, unit] of [
     ["fov", "degrees", "°"],
     ["noteLead", "leadSeconds", " s"],
@@ -1144,6 +1156,14 @@ async function toggleFullscreen() {
 }
 onkeydown = (e) => {
   if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+  // Repeated native dialog dismissals can become non-cancelable in Chrome.
+  // Route Escape through the same back action as the controller.
+  if ($("modal").open && e.key === "Escape") {
+    e.preventDefault();
+    if (!e.repeat)
+      $("modal").dispatchEvent(new Event("cancel", { cancelable: true }));
+    return;
+  }
   const arrow = e.key.startsWith("Arrow");
   if (
     e.target.matches?.("input[type=text]") &&
@@ -1283,6 +1303,7 @@ startController(
 );
 onresize = resize;
 history.scrollRestoration = "manual";
+initLanguage();
 soundIcon();
 $("mode").textContent = "Third person";
 loadStage(0);

@@ -1,3 +1,4 @@
+import { translate } from "./language.js";
 import { planService } from "./service.js";
 import "./service.css";
 
@@ -70,6 +71,7 @@ export function mountService(
         "aria-label",
         [label, status, effect, cost, over ? "Not enough time" : ""]
           .filter(Boolean)
+          .map((part) => translate(part))
           .join(", "),
       );
       button.querySelector(".serviceCheck").textContent = chosen ? "✓" : "";

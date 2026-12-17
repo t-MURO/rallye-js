@@ -38,7 +38,8 @@
     "graphics": "node graphics-smoke.mjs",
     "lobby": "node lobby-smoke.mjs",
     "workshop": "node workshop-smoke.mjs",
-    "privateer": "node privateer-smoke.mjs"
+    "privateer": "node privateer-smoke.mjs",
+    "language": "node language-smoke.mjs"
   },
   "keywords": [],
   "author": "",

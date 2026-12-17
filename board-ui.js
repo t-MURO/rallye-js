@@ -39,7 +39,7 @@ function onlineRows(data) {
     .map(
       (row, i) => `<div class="scoreRow ${row.mine ? "isPlayer" : ""}">
       <span class="rankNum">${rowNumber(Number(row.rank))}</span>
-      <b>${escapeText(row.name)}${row.mine ? " · You" : ""}</b>
+      <b><bdi translate="no">${escapeText(row.name)}</bdi>${row.mine ? " · You" : ""}</b>
       <strong>${ghostTime(row)}</strong>
       <div class="scoreActions">
         <button data-ghost="${i}">Race</button>
@@ -59,7 +59,7 @@ export function createBoards({ show, launch }) {
     show(
       "GHOST RACE",
       raceStrip(run, entryLabel(run.event)) +
-        `<div class="personalTime"><div><b>${escapeText(run.name)}</b>${details(run)}</div><strong>${ghostTime(run)}</strong></div>
+        `<div class="personalTime"><div><b><bdi translate="no">${escapeText(run.name)}</bdi></b>${details(run)}</div><strong>${ghostTime(run)}</strong></div>
         <p class="quiet">${closed ? "This challenge has closed. Practice in the original conditions." : "Race the recorded line with your gearbox preference in the same car and conditions."} Your personal ghost stays separate.</p>`,
       [
         [label, () => launch({ ...run, manual: undefined }, run)],
@@ -182,7 +182,7 @@ export function createBoards({ show, launch }) {
               ? "Time trial"
               : entryLabel(setup.event) + " · " + setup.event.slice(-10);
           item.innerHTML = `<div><small>${event}</small><b>${country} · ${route}</b><span>${car} · ${weather}</span></div>
-        <div><small>P${Number(row.rank)} · ${escapeText(row.name)}</small><strong>${ghostTime(row)}</strong></div>
+        <div><small>P${Number(row.rank)} · <bdi translate="no">${escapeText(row.name)}</bdi></small><strong>${ghostTime(row)}</strong></div>
         <div class="scoreActions"><button data-board>Board</button><button data-remove>Remove</button></div>`;
           item.querySelector("[data-board]").onclick = () =>
             board(setup, () => refresh());

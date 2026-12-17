@@ -3,8 +3,8 @@ import { cars } from "./garage.js";
 
 // One rally gear set per car, in garage order. Gear and final-drive options
 // and torque peaks are based on the Tech-RacingCars sheets linked below.
-// Other curve points, shift timing, limits, tyre radii, boost response and
-// torque splits are game tuning. Torque is in Nm at full boost, radius in
+// Other curve points, shift timing, limits, tyre radii and
+// torque splits are game tuning. Torque is in Nm, radius in
 // metres, times in seconds and mass (from the garage) in kg.
 export const drivetrains = [
   {
@@ -26,9 +26,6 @@ export const drivetrains = [
       [6250, 328],
       [7350, 230],
     ],
-    spool: 0.29,
-    fullBoost: 3600,
-    offBoost: 0.58,
     frontShare: 0.46,
   },
   {
@@ -50,9 +47,6 @@ export const drivetrains = [
       [7500, 452],
       [8100, 365],
     ],
-    spool: 0.48,
-    fullBoost: 4950,
-    offBoost: 0.46,
     frontShare: 0.5,
   },
   {
@@ -74,9 +68,6 @@ export const drivetrains = [
       [6400, 332],
       [7560, 238],
     ],
-    spool: 0.23,
-    fullBoost: 3300,
-    offBoost: 0.6,
     frontShare: 0.43,
   },
   {
@@ -99,9 +90,6 @@ export const drivetrains = [
       [6050, 343],
       [7710, 199],
     ],
-    spool: 0.18,
-    fullBoost: 3100,
-    offBoost: 0.63,
     frontShare: 0.48,
   },
   ...historic.map((entry) => entry.powertrain),
@@ -131,7 +119,6 @@ export function resetDrivetrain(body, index) {
     shiftTimer: 0,
     shiftCooldown: 0,
     throttle: 0,
-    boost: 0,
     limiter: false,
   });
 }
@@ -210,35 +197,9 @@ export function stepDrivetrain(
   body.rpm +=
     (Math.min(redline, target) - body.rpm) * -Math.expm1(-dt / response);
 
-  // Cut fuel until revs fall clear of the limiter. Retain some turbo speed
-  // through short sequential shifts, with a faster dump on a full lift.
+  // Cut fuel until revs fall clear of the limiter.
   body.limiter = coupledRpm >= redline - (body.limiter ? 65 : 0);
-  // The Stratos has no compressor. A belt-driven blower builds pressure
-  // immediately at low revs. The S4 carries that response until its turbo
-  // can take over, without treating the two compressors as additive power.
-  if (spec.induction === "natural") {
-    body.boost = 0;
-  } else {
-    const demand =
-      throttle *
-      unit((body.rpm - idle) / (spec.fullBoost - idle)) *
-      (shifting ? 0.62 : 1);
-    const release = spec.induction === "supercharger" ? 0.045 : 0.135;
-    body.boost +=
-      (demand - body.boost) *
-      -Math.expm1(-dt / (demand > body.boost ? spec.spool : release));
-    if (spec.induction === "twincharger") {
-      const blower =
-        throttle *
-        0.65 *
-        unit((body.rpm - idle) / 730) *
-        unit((5300 - body.rpm) / 1400);
-      body.boost = Math.max(blower, body.boost);
-    }
-  }
-  const engineTorque =
-    torqueAt(spec.torque, body.rpm) *
-    (spec.offBoost + (1 - spec.offBoost) * body.boost);
+  const engineTorque = torqueAt(spec.torque, body.rpm);
   // Transfer crank torque to the tyre, allowing for driveline losses.
   const accelPerNm = (ratio * finalDrive * 0.86) / (spec.radius * spec.mass);
   const drive =

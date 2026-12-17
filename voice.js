@@ -1,5 +1,4 @@
 import { outputFor } from "./audio-output.js";
-import recording from "./sounds/codriver.wav?inline";
 import rallyCalls from "./sounds/rally-calls.wav?inline";
 import { callTiming } from "./call-timing.js";
 
@@ -8,7 +7,6 @@ export function createRadio(getContext) {
     bus,
     loading,
     bank,
-    performance,
     activeUntil = 0,
     duration = 0;
   const sources = new Set();
@@ -22,13 +20,10 @@ export function createRadio(getContext) {
         bus.connect(outputFor(ctx));
       }
       if (ctx.state === "suspended" && !ctx.startRendering) await ctx.resume();
-      const decode = async (url) =>
-        ctx.decodeAudioData(await (await fetch(url)).arrayBuffer());
-      loading ??= Promise.all([
-        decode(recording),
-        decode(rallyCalls).catch(() => null),
-      ]);
-      [bank, performance] = await loading;
+      loading ??= fetch(rallyCalls)
+        .then((response) => response.arrayBuffer())
+        .then((data) => ctx.decodeAudioData(data));
+      bank = await loading;
       return true;
     } catch {
       loading = null;
@@ -44,17 +39,16 @@ export function createRadio(getContext) {
 
   function say(text) {
     if (!bank || (ctx.state !== "running" && !ctx.startRendering)) return false;
-    const phrase = callTiming(text, !!performance);
+    const phrase = callTiming(text);
     if (!phrase) return false;
     const now = ctx.currentTime;
     // A long rendering hitch can leave an obsolete queued phrase. Never
     // stack it in front of the current corner or play two calls at once.
     if (activeUntil > now + 0.4) cancel();
     const start = Math.max(now + 0.012, activeUntil);
-    for (const { at, offset, duration, speed } of phrase.clips) {
+    for (const { at, offset, duration } of phrase.clips) {
       const node = ctx.createBufferSource();
-      node.buffer = phrase.performance ? performance : bank;
-      node.playbackRate.value = speed;
+      node.buffer = bank;
       node.connect(bus);
       sources.add(node);
       node.onended = () => {

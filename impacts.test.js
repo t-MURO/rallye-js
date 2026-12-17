@@ -83,10 +83,13 @@ function drive(keys, damage = 0, stage = 0, d = 0) {
 test("analog inputs scale, damage affects acceleration and turn-in, ice and fords reduce grip", () => {
   const keys = { axis: 0.7, throttle: 1 },
     normal = drive(keys);
-  const damaged = drive(keys, 0.8);
-  assert.ok(normal.v > damaged.v && normal.angle > damaged.angle);
-  assert.ok(drive({ throttle: 0.3 }).v < normal.v);
-  assert.ok(drive({ axis: 0.2 }).angle < normal.angle);
+  // Hold speed and pedal input equal for turn-in. Under full power a
+  // healthy car spends more of its front tire grip on acceleration.
+  const turn = { axis: keys.axis };
+  assert.ok(drive(turn).angle > drive(turn, 0.8).angle);
+  assert.ok(normal.v > drive(keys, 0.8).v);
+  assert.ok(drive({ ...keys, throttle: 0.3 }).v < normal.v);
+  assert.ok(drive({ ...keys, axis: 0.2 }).angle < normal.angle);
   assert.ok(drive({ brake: 0.6 }).v > drive({ brake: 1 }).v);
   assert.ok(drive(keys, 0, 2, 95).angle < normal.angle);
   assert.ok(drive(keys, 0, 3, 160).v < normal.v);

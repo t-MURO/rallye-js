@@ -199,7 +199,7 @@ try {
   await page.getByText("Watch replay", { exact: true }).click();
   await page.keyboard.press("Escape");
   await page.waitForSelector("#modal[open]");
-  await page.getByText("Stage select", { exact: true }).click();
+  await page.getByText("Main menu", { exact: true }).click();
   await page.waitForSelector("#menu:not([hidden])");
   await page.setViewportSize({ width: 390, height: 844 });
   await shot("event-portrait");

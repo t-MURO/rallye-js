@@ -69,7 +69,7 @@ try {
     await snap("brake");
     await p.keyboard.up("s");
     await p.click("#pause");
-    await p.getByRole("button", { name: "Stage select" }).click();
+    await p.getByRole("button", { name: "Main menu" }).click();
     assert.deepEqual(errors, []);
     console.log("passed", i, cars[i][0]);
   }

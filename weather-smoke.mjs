@@ -88,7 +88,7 @@ try {
         car.position.set(point.x, body.height + 0.012, point.z);
         car.rotation.set(body.pitch, body.angle, body.roll, "YXZ");
         car.updateMatrixWorld(true);
-        car.userData.driver.update(view === 1, 0, body.v, 4900, 2, 0.63);
+        car.userData.driver.update(view === 1, 0, body.v, 4900, 2, body);
         rig.update(view, body, car, course, 0.028, 72);
         camera.updateProjectionMatrix();
         weather.update(0.028, body, car, camera, view, "race");

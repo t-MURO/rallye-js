@@ -92,7 +92,7 @@ try {
     document.querySelector("#split").textContent.includes("RESET"),
   );
   await page.keyboard.press("Escape");
-  await page.getByText("Stage select", { exact: true }).click();
+  await page.getByText("Main menu", { exact: true }).click();
   for (let i = 1; i < 4; i++) {
     await page.click("#next");
     await ready();
@@ -101,7 +101,7 @@ try {
     await page.click("#start");
     await page.keyboard.press("c");
     await page.keyboard.press("Escape");
-    await page.getByText("Stage select", { exact: true }).click();
+    await page.getByText("Main menu", { exact: true }).click();
   }
   await page.setViewportSize({ width: 390, height: 780 });
   await shot("phone");

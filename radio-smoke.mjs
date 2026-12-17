@@ -26,6 +26,33 @@ try {
     const { makeEngine } = await import("/engine.js");
     const phrase = "100, left 4 into right 3, don't cut";
     const timing = callTiming(phrase);
+    // Exercise both full takes and cues that used to select another speaker.
+    const check = new OfflineAudioContext(1, 48000 * 12, 48000);
+    const buffers = new Set();
+    const createSource = check.createBufferSource.bind(check);
+    check.createBufferSource = () => {
+      const node = createSource();
+      const start = node.start.bind(node);
+      node.start = (...args) => {
+        buffers.add(node.buffer);
+        if (node.playbackRate.value !== 1)
+          throw Error("Unexpected voice pitch change");
+        start(...args);
+      };
+      return node;
+    };
+    const intercom = createRadio(() => check);
+    if (!(await intercom.prepare())) throw Error("Missing co-driver bank");
+    for (const line of [
+      phrase,
+      "left 6 long, into right 4",
+      "bridge, 30 left 5 tightens 2",
+      "ice, rock, don't cut",
+      "finish",
+    ])
+      if (!intercom.say(line)) throw Error("No recording for " + line);
+    if (buffers.size !== 1) throw Error("Co-driver switched recordings");
+    intercom.cancel();
     const results = [];
     for (const mode of ["voice", "cancel", "engine", "wet", "mixed"]) {
       const ctx = new OfflineAudioContext(1, 48000 * 4, 48000);
@@ -49,7 +76,6 @@ try {
               drive: 1,
               gear: 3,
               rpm: 6200,
-              boost: 0.95,
               inside: true,
               surface: 0,
               slip: 0.06,
@@ -68,7 +94,7 @@ try {
       };
       if (mode === "voice")
         for (const c of timing.clips) {
-          if (rms(0.012 + c.at, 0.012 + c.at + c.duration / c.speed) < 0.1)
+          if (rms(0.012 + c.at, 0.012 + c.at + c.duration) < 0.1)
             throw Error("Silent " + c.word);
         }
       results.push({

@@ -64,57 +64,14 @@ function checkInside(course, calls, index) {
   call.voice += snow ? ", don't cut" : ", rock, don't cut";
 }
 
-function speech(voice) {
-  let speaking,
-    clips = false;
-  function stopBrowser() {
-    if (!speaking) return;
-    speaking = null;
-    globalThis.speechSynthesis?.cancel?.();
-  }
-  function stop() {
-    if (clips) {
-      voice.cancel?.();
-      clips = false;
-    }
-    stopBrowser();
-  }
-  function say(text) {
-    if (voice?.say) {
-      try {
-        clips = voice.say(text) === true;
-      } catch {
-        clips = false;
-      }
-      if (clips) {
-        // A voice pack can finish loading while browser speech is still active.
-        stopBrowser();
-        return voice.duration;
-      }
-    }
-    const synth = globalThis.speechSynthesis;
-    if (!synth || !globalThis.SpeechSynthesisUtterance) return;
-    if (synth.pending) stopBrowser();
-    try {
-      const line = new SpeechSynthesisUtterance(text);
-      line.lang = "en-GB";
-      line.rate = 1.15;
-      line.onend = line.onerror = () => {
-        if (speaking === line) speaking = null;
-      };
-      speaking = line;
-      synth.speak(line);
-    } catch {
-      speaking = null;
-    }
-  }
-  return { say, stop };
-}
-
 export function createNotes(course, voice) {
   const { calls, distance } = survey(course);
   amendCalls(calls, readEntries(course));
-  const radio = speech(voice);
+  let speaking = false;
+  function stopVoice() {
+    if (speaking) voice.cancel?.();
+    speaking = false;
+  }
   const notes = { update, cancel, current: null, queue: [], upcoming: [] };
   let index = 0,
     active,
@@ -130,7 +87,7 @@ export function createNotes(course, voice) {
     active = null;
   }
   function cancel() {
-    radio.stop();
+    stopVoice();
     clear();
     announced = -1;
     timeLeft = 0;
@@ -148,7 +105,7 @@ export function createNotes(course, voice) {
     checkInside(course, calls, first);
     const next = calls[first + 1];
     let phrase = call.voice;
-    announced = first;
+    let last = first;
     // Read a short combination as one line. Each visual call still gets its
     // own distance countdown and a linked call isn't repeated at the apex.
     if (
@@ -162,7 +119,7 @@ export function createNotes(course, voice) {
       const joined = phrase + ", " + link + " " + next.voice;
       if (joined.split(" ").length <= 10) {
         phrase = joined;
-        announced++;
+        last++;
       }
     }
     const urgent =
@@ -175,7 +132,16 @@ export function createNotes(course, voice) {
     const straight = call.at - (calls[first - 1]?.end ?? 0);
     if (straight >= 120 && remaining >= 75 && phrase.split(" ").length < 9)
       phrase = distanceWord(remaining) + ", " + phrase;
-    const duration = radio.say(phrase);
+    // If the bank is still loading, retry only while this call is current.
+    // Never hand the instruction to the device's default speech voice.
+    try {
+      if (!voice?.say(phrase)) return;
+    } catch {
+      return;
+    }
+    speaking = true;
+    announced = last;
+    const duration = voice.duration;
     // An unusually long clip must not silence the rest of the stage.
     timeLeft =
       Number.isFinite(duration) && duration > 0
@@ -200,7 +166,7 @@ export function createNotes(course, voice) {
     lastSample = now;
     if (speed < 0) return "";
     if (!spoken) {
-      radio.stop();
+      stopVoice();
       timeLeft = 0;
     }
     while (index > 0 && calls[index - 1].at >= here) index--;
@@ -218,7 +184,7 @@ export function createNotes(course, voice) {
     }
     active = call;
     checkInside(course, calls, index);
-    if (spoken && speed > 1)
+    if (spoken && voice && speed > 1)
       announce(Math.max(index, announced + 1), here, speed, lead);
     notes.current = details(call, here);
     notes.queue.length = notes.upcoming.length = 0;

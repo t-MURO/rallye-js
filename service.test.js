@@ -121,7 +121,6 @@ function stint(hz, options = {}) {
     v: 28,
     slip: 0.04,
     throttle: 0.79,
-    boost: 0.6,
     redline: 8000,
     rpm: 5900,
     ...options,
@@ -228,13 +227,13 @@ test("windscreen damage does not cut engine torque or trigger oil warnings in th
   const { body } = fixture({ damage: 1 });
   assert.equal(wearEffects(body).power, 1);
   assert.equal(
-    readInstruments(drivetrains[0], 5000, 2, 0.8, body).oilWarning,
+    readInstruments(drivetrains[0], 5000, 2, body).oilWarning,
     false,
   );
   body.wear.engine = 0.95;
   assert.ok(wearEffects(body).power < 0.7);
   assert.equal(
-    readInstruments(drivetrains[0], 5000, 2, 0.8, body).oilWarning,
+    readInstruments(drivetrains[0], 5000, 2, body).oilWarning,
     true,
   );
 });

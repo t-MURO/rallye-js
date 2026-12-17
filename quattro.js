@@ -6,16 +6,10 @@ import { createMirrors } from "./mirrors.js";
 // Centre, radius, baked angle and scale of each original VDO pointer.
 // The speedometer and tachometer are already separate pivoting objects.
 const gauges = [
-  [-0.539, 0.722, 0.04, -144, (s) => (3.2 + 1.6 * s.boost) / 10],
+  [-0.539, 0.722, 0.04, -144, (s) => (3.2 + 1.6 * s.throttle) / 10],
   [-0.463, 0.814, 0.041, -148, (s) => (s.oilTemp - 60) / 90],
   [-0.451, 0.733, 0.037, -139, (s) => (s.water - 40) / 80],
-  [
-    -0.257,
-    0.809,
-    0.037,
-    -157,
-    (s) => (1 + 2 * s.boost - 0.48 * (1 - s.boost) * (1 - s.throttle)) / 3,
-  ],
+  [-0.257, 0.809, 0.037, -157, (s) => s.throttle],
   [-0.275, 0.725, 0.035, -138, (s) => s.oil / 8],
   [-0.191, 0.725, 0.034, -67, (s) => (s.volts - 8) / 8],
 ];
@@ -77,15 +71,15 @@ export function quattroDriver(car, scene) {
   return {
     eye: new T.Vector3(-0.355, 1.147, 0.198),
     mirror: rear.render,
-    update(inside, steer, v, rpm = spec.idle, gear = 1, boost = 0, body = {}) {
+    update(inside, steer, v, rpm = spec.idle, gear = 1, body = {}) {
       rear.show(inside);
       wheel.quaternion.setFromAxisAngle(column, steer * 1.95);
       speedo.rotation.z = -4.6775 * Math.min(1, (Math.abs(v) * 3.6) / 200);
       rev.rotation.z = -4.6775 * Math.min(1, rpm / 10000);
-      const state = readInstruments(spec, rpm, gear, boost, body);
+      const state = readInstruments(spec, rpm, gear, body);
       panel(state, inside);
       if (!inside) return;
-      dials({ ...state, boost, throttle: body.throttle ?? 0 });
+      dials(state);
     },
   };
 }

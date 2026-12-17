@@ -28,7 +28,7 @@ Select **Events → Leaderboard** for the selected time trial, or use the leader
 
 1. Finish a time trial or challenge. Choose **Leaderboard & ghost**.
 2. Choose **Post time**, enter an alias and confirm the post. Nothing is submitted automatically. Only the fastest time per browser key and board remains. A recovery adds three seconds to the recorded time.
-3. Choose **Race** beside a result to follow the same recorded line, or **Save file** to download a ghost. Use **Events → Load ghost file** on another device. Selecting a ghost loads its car, road and conditions. Your usual gearbox stays selected. Returning to stage select restores the earlier menu setup.
+3. Choose **Race** beside a result to follow the same recorded line, or **Save file** to download a ghost. Use **Events → Load ghost file** on another device. Selecting a ghost loads its car, road and conditions. Your usual gearbox stays selected. Returning to the main menu restores the earlier menu setup.
 4. During the run, green means ahead and red means behind at that control. The finish shows individual sector gains and losses. The two cars can pass through each other.
 
 The server checks the event window, car and conditions, layout signature, time, recoveries, sample count, terrain contact and movement. A recording can be up to one hour and 1.1 MB. Positions come from the client. These plausibility checks are for friendly time trials and cannot guarantee a cheat-free result.

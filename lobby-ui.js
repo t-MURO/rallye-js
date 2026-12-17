@@ -1,3 +1,4 @@
+import { translate } from "./language.js";
 import { driverName } from "./competition.js";
 import { hosted, previousName } from "./board-client.js";
 import { escapeText, raceStrip, statusLine, status } from "./event-panel.js";
@@ -61,7 +62,7 @@ function standings(room, now, results = false) {
             ? "Host"
             : "Driver " + (room.members.indexOf(p) + 1);
       return `<div class="lobbyEntry ${p.mine ? "lobbyMine" : ""}"><small>${String(i + 1).padStart(2, "0")}</small>
-      <div><strong>${escapeText(p.name)}${p.mine ? " · You" : ""}</strong><span>${detail}</span></div>
+      <div><strong><bdi translate="no">${escapeText(p.name)}</bdi>${p.mine ? " · You" : ""}</strong><span>${detail}</span></div>
       <progress max="100" value="${p.progress}" aria-label="Stage progress" ${!room.started ? "hidden" : ""}></progress>
       <strong>${statusText(p, now)}</strong></div>`;
     })
@@ -138,13 +139,14 @@ function connect(initial, initialSent, launch, manual) {
     lobby: true,
     leave,
     caption() {
-      if (error) return fatal ? "Room closed · Local run" : "Reconnecting…";
+      if (error)
+        return translate(fatal ? "Room closed · Local run" : "Reconnecting…");
       const others = room.members.filter((p) => !p.mine && !p.retired);
       const ahead = others.sort((a, b) => b.progress - a.progress)[0];
       const wait = remaining(mine(room), now());
-      if (wait > 3) return "Start in " + wait + " s";
-      if (!ahead) return "Solo · " + room.code;
-      return ahead.name + " · " + statusText(ahead, now());
+      if (wait > 3) return translate("Start in " + wait + " s");
+      if (!ahead) return translate("Solo") + " · " + room.code;
+      return ahead.name + " · " + translate(statusText(ahead, now()));
     },
     advance(clock, elapsed, d) {
       distance = d;
@@ -258,7 +260,7 @@ export function createLobbyUI({ show, select, launch, hub, home, watch }) {
     };
     const p = show(
       "START LIST",
-      `<div class="lobbyCode"><small>Invite code</small><strong id="inviteCode">${room.code}</strong><span>${room.interval} s apart</span></div>
+      `<div class="lobbyCode"><small>Invite code</small><strong id="inviteCode" translate="no">${room.code}</strong><span>${room.interval} s apart</span></div>
       ${raceStrip(room.setup, "Shared stage")}
       <div class="lobbyRows"></div>
       <p class="quiet">Everyone must be ready before the host starts. The server clock keeps running during pauses. Leaving a live stage retires your entry.</p>${statusLine}`,

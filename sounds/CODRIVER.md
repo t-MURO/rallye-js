@@ -6,9 +6,15 @@
 
 The bank was trimmed, faded, levelled and resampled to mono 24 kHz PCM. The source asks that the voice stay out of generative AI systems. The conversion uses conventional signal processing only. To reproduce it, pass the [public MP3](https://cdn.freesound.org/previews/833/833028_6423580-hq.mp3) as the argument to `python3 design/rally-calls.py` with ffmpeg and NumPy installed.
 
-## Additional vocabulary
+## In-game vocabulary
 
-If a complete reading is unavailable, including for grade six, “long” and uncommon hazards, the game schedules the whole line from its word bank. This keeps each linked sequence with the same voice set. Unknown words can still use the browser speech service when available.
+All spoken calls come from this one performer and play at the recorded pitch. Complete takes are preferred. The editor extracts “six” from “sixty”, “left” and “right” from the grade-five takes, “into” from a linked call and the exit grades for “tightens” from the countdown. A 30 m link uses “into”. Both standalone and linked finishes use “to finish”.
+
+For a rock beside a corner, the co-driver calls “don’t cut”. Other hazards without a named recording use “caution”. The display retains the exact hazard, distances and modifiers, including “long”, “flat”, “keep left” and “keep right”. If the recording is unavailable, the display keeps working without switching speakers.
+
+## Archived word bank
+
+The older word bank is excluded from gameplay and the standalone build. The following credits and reproduction instructions apply to the archived source files only.
 
 The adapted mono bank `codriver.wav` and cue sheet `calls.json` are distributed under [Creative Commons Attribution-ShareAlike 3.0 Unported](https://creativecommons.org/licenses/by-sa/3.0/). The recordings are excerpts of individual spoken words, edited and combined for the game. The speakers have no affiliation with the project.
 

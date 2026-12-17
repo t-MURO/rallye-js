@@ -68,12 +68,29 @@ bounds = {
     "hairpin right": (158.23, 158.96),
     "into hairpin right": (159.99, 160.93),
     "to finish": (177.19, 177.67),
+    "tightens": (68.97, 69.52),
+    # The countdown supplies the exit grade after "tightens".
+    "5": (0.23, 0.73),
+    "4": (1.19, 1.67),
+    "3": (2.23, 2.75),
+    "2": (3.38, 3.81),
+    "1": (4.42, 4.78),
+}
+# Mid-take edits use exact boundaries without the usual silence padding.
+# Take "six" from "sixty", the directions from the grade-five takes,
+# and the link from "into one left". All are the same performer.
+excerpts = {
+    "6": (108.45, 108.823),
+    "left": (54.855, 55.26),
+    "right": (60.941, 61.33),
+    "into": (12.78, 13.052),
 }
 sheet = {}
 with wave.open(str(out / "rally-calls.wav"), "wb") as bank:
     bank.setparams((1, 2, rate, 0, "NONE", "NONE"))
-    for phrase, (start, end) in bounds.items():
-        clip = audio[round(rate * (start - 0.04)) : round(rate * (end + 0.06))].copy()
+    padded = {key: (a - 0.04, b + 0.06) for key, (a, b) in bounds.items()}
+    for phrase, (start, end) in (padded | excerpts).items():
+        clip = audio[round(rate * start) : round(rate * end)].copy()
         clip -= clip.mean()
         clip = 0.81 * np.tanh(0.33 * clip / np.std(clip))
         clip[:120] *= np.linspace(0, 1, 120)

@@ -12,11 +12,10 @@ export function createShifter(shift) {
   const gear = get("gear");
   const revs = get("revs");
   const rpm = get("rpm");
-  const boost = get("boost");
   const lamp = get("shiftLamp");
   const touch = get("touch");
   const padHint = get("padShift");
-  let manual, boostPercent;
+  let manual;
 
   addEventListener("keydown", (event) => {
     if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
@@ -35,7 +34,7 @@ export function createShifter(shift) {
     };
   }
 
-  function update(body, spec) {
+  function update(body) {
     write(speed, Math.round(Math.abs(body.v) * 3.6));
     if (manual !== body.manual) {
       manual = body.manual;
@@ -47,15 +46,6 @@ export function createShifter(shift) {
     write(rpm, Math.round(body.rpm / 50) * 50);
     const rev = Math.min(1, body.rpm / body.redline);
     revs.style.clipPath = `inset(0 ${100 - Math.round(100 * rev)}% 0 0)`;
-    const percent = spec.offBoost === 1 ? null : Math.round(body.boost * 100);
-    if (percent !== boostPercent) {
-      boostPercent = percent;
-      boost.hidden = percent === null;
-      if (!boost.hidden) {
-        boost.style.setProperty("--boost", percent + "%");
-        boost.setAttribute("aria-valuenow", percent);
-      }
-    }
     const upshift =
       body.manual &&
       body.gear > 0 &&

@@ -100,9 +100,9 @@ async function load(index, renderer) {
   const hands = createHands(car, scene, index, controls.handConfig);
   const driver = {
     ...controls,
-    update(inside, steer, v, rpm, gear, boost, body, dt = 0) {
+    update(inside, steer, v, rpm, gear, body, dt = 0) {
       for (const pane of windows) pane.visible = !inside;
-      controls.update(inside, steer, v, rpm, gear, boost, body, dt);
+      controls.update(inside, steer, v, rpm, gear, body, dt);
       hands.update(inside, body, dt, body?.showHands);
     },
   };

@@ -42,7 +42,7 @@ try {
   await page.getByText("Resume").click();
   await page.waitForFunction(() => level() > 0.03);
   await page.click("#pause");
-  await page.getByRole("button", { name: "Stage select" }).click();
+  await page.getByRole("button", { name: "Main menu" }).click();
   await page.click("#audio");
   await page.click("#start");
   await page.keyboard.down("w");

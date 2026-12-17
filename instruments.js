@@ -4,11 +4,12 @@ const unit = (value) => Math.max(0, Math.min(1, value));
 
 // Engine wear drives the warning lamps. Legacy events use crash damage.
 // These secondary readings are estimates for the original instrument faces.
-export function readInstruments(spec, rpm, gear, boost, body = {}) {
+export function readInstruments(spec, rpm, gear, body = {}) {
   const damage = unit(body.wear?.engine ?? body.damage ?? 0);
   const load = unit((rpm - spec.idle) / (spec.redline - spec.idle));
   const oil = (1.65 + 3.65 * unit(load * 2.7)) * (1 - 0.87 * damage);
-  const water = 84 + 6 * boost + 29 * damage;
+  const throttle = unit(body.throttle ?? 0);
+  const water = 84 + 6 * load + 29 * damage;
   const oilTemp = 86 + 15 * load + 24 * damage;
   const volts = 13.8 - Number(!!body.lights) * 0.2 - 2 * damage;
   const oilWarning = damage > 0.45 && oil < 3.2;
@@ -31,6 +32,7 @@ export function readInstruments(spec, rpm, gear, boost, body = {}) {
           ? "RPM"
           : "";
   return {
+    throttle,
     oil,
     water,
     oilTemp,

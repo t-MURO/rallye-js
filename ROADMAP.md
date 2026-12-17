@@ -21,7 +21,7 @@ The sections below describe the original feature set. The earlier verification f
 
 - [x] Keep editable modules for physics, tracks, cars, audio and UI. Build one offline HTML file from those sources.
 - [x] Sample the road under all four wheels. Show independent travel, braking dive, acceleration squat and body roll. Let reduced contact affect steering and braking.
-- [x] Tune each car’s steering, grip, brakes and boost response. Make it possible to initiate a slide and recover with throttle and countersteering.
+- [x] Tune each car’s steering, grip, brakes and throttle response. Make it possible to initiate a slide and recover with throttle and countersteering.
 - [x] Allow takeoff over crests, reduced control in the air and damped landings.
 
 - [x] Drive with car-specific gearing, manual or automatic shifts, load transfer, per-wheel traction and unrestricted rotation.
@@ -63,7 +63,7 @@ The original stages use fictional routes inspired by their locations. Each count
 
 - [x] Give visual and optional spoken co-driver calls early enough to brake. Keep visual cues available when speech is unavailable.
 - [x] Show a 3, 2, 1, GO countdown. Start the clock only when the car is released.
-- [x] Add distinct gravel strikes under the car and landing thumps. Check the existing turbo flutter, exhaust pops and gearshift effects in both camera positions.
+- [x] Add distinct gravel strikes under the car and landing thumps. Check exhaust pops and gearshift effects in both camera positions.
 
 - [x] Link co-driver calls with recorded English clips, adjustable lead, hazard warnings and a two-note preview.
 - [x] Fit the gloves to each wheel and animate gear selection and handbrake pulls.

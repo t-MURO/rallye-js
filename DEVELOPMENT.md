@@ -46,7 +46,7 @@ In **Events → Historic career**, the 20-minute repair budget is separate from 
 
 ## Vehicle tuning
 
-The four original cars use selectable rally gearing and peak torque figures from the [WRC97](https://tech-racingcars.wikidot.com/subaru-impreza-gc8-wrc97), [Sport quattro](https://tech-racingcars.wikidot.com/audi-sport-quattro-s1), [Evo VI](https://tech-racingcars.wikidot.com/mitsubishi-lancer-evo-vi) and [WRC2004](https://tech-racingcars.wikidot.com/subaru-impreza-gd-wrc2004) specification sheets. The intermediate torque curve points, effective tire radius, shift times, turbo response, axle splits and chassis response are gameplay approximations. The same simulation state drives the audio, instruments and HUD, including when audio is muted.
+The four original cars use selectable rally gearing and peak torque figures from the [WRC97](https://tech-racingcars.wikidot.com/subaru-impreza-gc8-wrc97), [Sport quattro](https://tech-racingcars.wikidot.com/audi-sport-quattro-s1), [Evo VI](https://tech-racingcars.wikidot.com/mitsubishi-lancer-evo-vi) and [WRC2004](https://tech-racingcars.wikidot.com/subaru-impreza-gd-wrc2004) specification sheets. The intermediate torque curve points, effective tire radius, shift times, axle splits and chassis response are gameplay approximations. The same simulation state drives the audio, instruments and HUD, including when audio is muted.
 
 The other eleven powertrains are documented in [Historic car powertrains](design/POWERTRAINS.md). Keep the car indices stable across garage entries, meshes, thumbnails, engine sounds, replay recordings and saved times. The garage can sort cards independently by year.
 
@@ -92,7 +92,7 @@ The endurance test applies steering and pedals only in its own browser. It takes
 | --- | --- |
 | `main.js`, `index.html`, `style.css` | Menus, loader, input, HUD and race lifecycle |
 | `physics.js`, `handling.js` | Car setup, control response, suspension, tire contact, weight transfer and wheel poses |
-| `garage.js`, `historic.js`, `drivetrain.js`, `shifting.js` | Car specifications, gearing, torque, boost, shift controls and instruments |
+| `garage.js`, `historic.js`, `drivetrain.js`, `shifting.js` | Car specifications, gearing, torque, shift controls and instruments |
 | `locations.js`, `regions.js`, `routes.js` | Stage catalogue, centreline, curvature, elevation, projection and reverse direction |
 | `stage.js`, `stage-mesh.js`, `terrain.js` | Streamed 80 m sections, surface hazards and wheel contact heights |
 | `scenery.js`, `regional-scenery.js`, `landmarks.js`, `settlements.js`, `vegetation.js`, `crowd.js`, `race-signs.js` | Roadside objects, villages, spectators and timing gates |
@@ -117,9 +117,9 @@ The endurance test applies steering and pedals only in its own browser. It takes
 | `hands.js`, `cockpit-controls.js`, `driver.js`, `mirrors.js`, `instruments.js`, `windshield.js` | Cockpit controls, gauges and visibility |
 | `vite.config.js`, `export.mjs` | Embed assets and write the standalone release |
 
-The GLB assets are in `models/` and the favicon is in the repository root. For offline play, only the exported HTML is needed. Recorded calls use a [local clip bank](sounds/CODRIVER.md) and share a Web Audio output with the engine. Browser speech is a fallback. Once enabled, the co-driver can run with the engine muted.
+The GLB assets are in `models/` and the favicon is in the repository root. For offline play, only the exported HTML is needed. Recorded calls use a [local clip bank](sounds/CODRIVER.md) and share a Web Audio output with the engine. The intercom uses one speaker at the original pitch. If audio is unavailable, the on-screen instructions continue. Once enabled, the co-driver can run with the engine muted.
 
-Run `npm run instruments` to compile the dashboard materials and check mirror pixels in day and night lighting. Run `npm run radio` after building to exercise audio overlap, cancellation, levels, cockpit preferences and playback in the standalone file with speech synthesis disabled. Set `SHOTS` to a directory to capture the browser views.
+Run `npm run instruments` to compile the dashboard materials and check mirror pixels in day and night lighting. Run `npm run radio` after building to exercise single-speaker playback, audio overlap, cancellation, levels, cockpit preferences and playback in the standalone file with speech synthesis disabled. Set `SHOTS` to a directory to capture the browser views.
 
 Stage progress `body.d` measures horizontal distance along the centreline. `body.X` is the lateral offset, positive to the right, and `body.angle` is world yaw. Use `course.route.point(d, offset)` and `course.route.project(x, z, nearD)` for the two directions of conversion. Use `course.ground(d, offset)` for contact with the triangular road mesh and `course.y(d)` for the smooth elevation baseline. The scenery seed and survey run forward for both directions. Reverse mode maps the same buildings, obstacles and hazards into the return journey. Advance vehicle physics in steps of at most 10 ms.
 

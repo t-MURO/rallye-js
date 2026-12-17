@@ -1,5 +1,5 @@
 import { callTiming } from "./call-timing.js";
-import cues from "./sounds/calls.json" with { type: "json" };
+import cues from "./sounds/rally-calls.json" with { type: "json" };
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createNotes } from "./notes.js";
@@ -39,33 +39,19 @@ test("an S bend yields separate, opposite calls even if its net turn is zero", (
   assert.match(notes.update(115, 20), /RIGHT ↱ 3/);
 });
 
-test("speech is opt-in, called once per bend, and cancelled on reset or mute", (t) => {
-  const lines = [];
-  let stops = 0;
-  globalThis.SpeechSynthesisUtterance = class {
-    constructor(text) {
-      this.text = text;
-    }
-  };
-  globalThis.speechSynthesis = {
-    speak: (line) => lines.push(line.text),
-    cancel: () => stops++,
-  };
-  t.after(() => {
-    delete globalThis.speechSynthesis;
-    delete globalThis.SpeechSynthesisUtterance;
-  });
-  const notes = createNotes(bend);
+test("speech is opt-in, called once per bend, and cancelled on reset or mute", () => {
+  const race = recorder(bend);
+  const { notes, lines } = race;
   notes.update(70, 25, false);
   assert.deepEqual(lines, []);
   for (let d = 72; d < 105; d++) notes.update(d, 25, true);
   assert.deepEqual(lines, ["left 3"]);
   notes.update(105, 25, false);
-  assert.equal(stops, 1);
+  assert.equal(race.stops, 1);
   notes.cancel();
   notes.update(78, 20, true);
   notes.cancel();
-  assert.equal(stops, 2);
+  assert.equal(race.stops, 2);
   assert.deepEqual(lines, ["left 3", "left 3"]);
 });
 
@@ -236,38 +222,28 @@ test("only an inside rock prompts don't cut and survey never loads a remote chun
   }
 });
 
-test("missing or failed voice clips use browser speech, with a silent visual fallback", (t) => {
+test("failed recordings keep visual notes and never invoke browser speech", (t) => {
   const lines = [];
-  globalThis.SpeechSynthesisUtterance = class {
-    constructor(text) {
-      this.text = text;
-    }
-  };
-  globalThis.speechSynthesis = {
-    speak(line) {
-      lines.push(line.text);
-    },
-    cancel() {},
-  };
+  globalThis.SpeechSynthesisUtterance = class {};
+  globalThis.speechSynthesis = { speak: (line) => lines.push(line) };
   t.after(() => {
     delete globalThis.SpeechSynthesisUtterance;
     delete globalThis.speechSynthesis;
   });
-  for (const say of [
-    () => false,
-    () => {
-      throw Error("missing clip");
+  for (const voice of [
+    undefined,
+    { say: () => false },
+    {
+      say() {
+        throw Error("missing clip");
+      },
     },
   ]) {
-    const notes = createNotes(bend, { say });
-    notes.update(78, 20, true);
+    const notes = createNotes(bend, voice);
+    assert.match(notes.update(78, 20, true), /LEFT 3/);
     notes.cancel();
   }
-  assert.deepEqual(lines, ["left 3", "left 3"]);
-  globalThis.speechSynthesis.speak = () => {
-    throw Error("not supported");
-  };
-  assert.match(createNotes(bend).update(78, 20, true), /LEFT 3/);
+  assert.deepEqual(lines, []);
 });
 
 test("clip durations delay the next call without blocking it indefinitely", () => {
@@ -294,10 +270,9 @@ test("clip durations delay the next call without blocking it indefinitely", () =
 });
 
 test("pace notes in both directions use the recorded English vocabulary and cover the full stage", () => {
-  const words = new Set(Object.keys(cues));
   const heard = new Set();
   for (let n = 0; n < stages.length; n++)
-    for (const variant of [0, 1, 2])
+    for (const variant of [0, 1, 2, 3])
       for (const reverse of [false, true]) {
         const info = previewRoute(n, variant, reverse);
         const { len, character } = info;
@@ -327,9 +302,12 @@ test("pace notes in both directions use the recorded English vocabulary and cove
         const { notes, lines } = recorder(course, true);
         for (let d = 0; d <= len; d += 2) notes.update(d, 20, true);
         const tokens = lines.join(" ").replaceAll(",", "").split(" ");
-        for (const word of tokens) {
-          assert.ok(words.has(word), "Missing voice clip for " + word);
-          heard.add(word);
+        for (const word of tokens) heard.add(word);
+        for (const line of lines) {
+          const timing = callTiming(line);
+          assert.ok(timing, line);
+          for (const clip of timing.clips)
+            assert.ok(Object.hasOwn(cues, clip.word), line);
         }
         const turns = survey(course).calls.filter((c) => c.side).length;
         assert.equal(
@@ -358,49 +336,26 @@ test("pace notes in both directions use the recorded English vocabulary and cove
     assert.ok(heard.has(hazard), hazard);
 });
 
-test("a voice pack becoming ready cancels the last browser utterance", (t) => {
-  let browserStops = 0,
-    clipStops = 0,
-    prepared = false;
-  const lines = [];
-  globalThis.SpeechSynthesisUtterance = class {
-    constructor(text) {
-      this.text = text;
-    }
-  };
-  globalThis.speechSynthesis = {
-    speak(line) {
-      lines.push(line.text);
-    },
-    cancel() {
-      browserStops++;
-    },
-  };
-  t.after(() => {
-    delete globalThis.SpeechSynthesisUtterance;
-    delete globalThis.speechSynthesis;
-  });
-  const notes = createNotes(
-    { ...bend, len: 400, yaw: (d) => bend.yaw(d) - bend.yaw(d - 90) },
-    {
-      say(text) {
-        if (!prepared) return false;
-        lines.push("clip " + text);
-        return true;
+test("a late recording plays the current call once and skips expired calls", () => {
+  for (const readyAt of [78, 150]) {
+    const lines = [];
+    let prepared = false;
+    const notes = createNotes(
+      { ...bend, len: 400, yaw: (d) => bend.yaw(d) - bend.yaw(d - 90) },
+      {
+        say(text) {
+          if (!prepared) return false;
+          lines.push(text);
+          return true;
+        },
       },
-      cancel() {
-        clipStops++;
-      },
-    },
-  );
-  notes.update(70, 20, true);
-  prepared = true;
-  notes.update(150, 20, true);
-  assert.deepEqual(lines, ["left 3", "clip right 3"]);
-  assert.equal(browserStops, 1);
-  notes.cancel();
-  assert.equal(browserStops, 1);
-  assert.equal(clipStops, 1);
+    );
+    notes.update(70, 20, true);
+    prepared = true;
+    notes.update(readyAt, 20, true);
+    notes.update(readyAt + 1, 20, true);
+    assert.deepEqual(lines, [readyAt === 78 ? "left 3" : "right 3"]);
+  }
 });
 
 test("the co-driver warns before narrow village gates even at a short lead setting", () => {

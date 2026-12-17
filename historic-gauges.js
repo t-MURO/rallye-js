@@ -4,8 +4,6 @@ const full = Math.PI * 2;
 const unit = (value) => Math.max(0, Math.min(1, value));
 
 export function dialScale(key, spec, index) {
-  // Scale values are in simulation units. Printed RPM and boost use their
-  // conventional face markings. Boost is an estimate from normalized load.
   switch (key) {
     case "rpm": {
       const high = index < 9 ? 10000 : 9000;
@@ -28,9 +26,8 @@ export function dialScale(key, spec, index) {
       return [0, 8, 4, "OIL bar", 1];
     case "volts":
       return [8, 16, 4, "VOLTS", 1];
-    case "boost":
-      if (spec.induction === "supercharger") return [0, 1, 5, "BOOST bar", 1.5];
-      return [0, 1, 6, "BOOST bar", 3, 0.91];
+    case "throttle":
+      return [0, 1, 4, "GAS %", 100];
     case "watch":
       return [0, 60, 12, "SEC", 1];
     case "minutes":

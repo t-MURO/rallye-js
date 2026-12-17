@@ -90,6 +90,8 @@ try {
   await key("ArrowRight");
   await focus("#settings");
   await key("Enter");
+  await focus("#language");
+  await key("ArrowDown");
   await focus("#damageEnabled");
   await key("ArrowDown");
   await focus("#ghost");

@@ -6,15 +6,17 @@ Build once with `npm ci` and `npm run build`. Open `dist/index.html` in a WebGL 
 
 ## Start a stage
 
+Choose **Settings → Language** from the main menu or while paused. English is the default. Choose **Deutsch** or **Español** to change the interface and on-screen pace notes. The browser remembers your choice. Spoken calls stay in English.
+
 Use **arrow keys** to move through menus, **Enter** to choose and **Escape** to go back. In settings and setup, use **↑ ↓** to move between controls and **← →** to adjust values. **Enter** or **Space** toggles a checkbox.
 
 Choose **Stage setup** for the route, elevation profile, weather, time of day, tires and gearbox. Select the grid counter between the arrows for a gallery of all ten countries, then select the stage name to pick a route. Each country offers a classic stage, a second route and a longer endurance stage. Each has a reverse direction with its own records. Clear, rain, snow and fog work with day, dusk and night. Dynamic weather brings in a front during the run, then clears again. Use **L** for lights and **V** for wipers.
 
 Drive with WASD or the arrow keys. Hold S or Down at a stop to reverse. Turn into a tight bend, tap Space (H/B on touchscreens) to lock the rear wheels, then release and countersteer as grip returns. Short pulls keep more speed. Snow takes longer to regain grip than tarmac. Use F to toggle fullscreen, C to switch views, R to recover and Escape to pause. Choose **Pause → Settings** to adjust controls, sound, graphics and cockpit preferences mid-stage. **Done** or Escape returns to the pause menu. Vehicle damage changes apply to the next run. Recovery adds three seconds. On touchscreens, use the on-screen buttons. A lower pace-note number means a tighter turn.
 
-**Co-driver** shows a corner grade, distance and up to two following notes. Enable **Spoken pace notes** in Settings to hear linked directions, distances and hazard calls, including cuts beside rocks. Choose a lead time of 1.5 to 5.5 seconds. At high speed a severe hazard can trigger an earlier warning. The recorded English words play offline, independently of engine sound. See [recording credits and the call vocabulary](sounds/CODRIVER.md).
+**Co-driver** shows a corner grade, distance and up to two following notes. Enable **Spoken pace notes** in Settings to hear linked directions, distances and hazard calls, including cuts beside rocks. Choose a lead time of 1.5 to 5.5 seconds. At high speed a severe hazard can trigger an earlier warning. One male co-driver reads all calls in English, even offline with engine sound muted. For hazards outside his vocabulary, listen for “caution” and check the on-screen note. See [recording credits and the call vocabulary](sounds/CODRIVER.md).
 
-**Manual gearbox** uses E to shift up and Q to shift down. On a controller use D-pad up and down. On touchscreens use + and −. Shift when the lamp lights. The gearbox holds the selected gear at the limiter and rejects downshifts that would over-rev the engine. Holding the brake at rest still engages reverse. The boost gauge shows the fraction of available boost.
+**Manual gearbox** uses E to shift up and Q to shift down. On a controller use D-pad up and down. On touchscreens use + and −. Shift when the lamp lights. The gearbox holds the selected gear at the limiter and rejects downshifts that would over-rev the engine. Holding the brake at rest still engages reverse.
 
 **Tires** default to Auto. Choose Gravel, Tarmac, Wet or Snow to override the recommendation. Brake before a bend to load the front wheels. Lifting off the throttle or flicking the wheel from one side to the other can rotate the rear. A long handbrake pull can spin the car completely around. The chase camera follows the car through the spin. Steering remains fully manual.
 
@@ -66,7 +68,7 @@ Select the car name to browse all 15 models by year and class. Use the arrows be
 
 Try the same tight bend in the Stratos, the 037 and the Delta S4. The first two send power to the rear wheels. The Stratos has a naturally aspirated V6 and the 037 a belt-driven supercharger. The S4 combines a low-speed blower, a turbo and all-wheel drive. See the [powertrain sources and estimates](design/POWERTRAINS.md) and [instrument references](design/HISTORIC_CABINS.md).
 
-Drag the car on stage select to inspect it. Double-click to reset the angle. Keyboard users can focus the preview, turn with the left and right arrows and press Home to reset. The preview angle is independent of driving physics.
+Drag the car on the main menu to inspect it. Double-click to reset the angle. Keyboard users can focus the preview, turn with the left and right arrows and press Home to reset. The preview angle is independent of driving physics.
 
 The cars use original Blender meshes, including full cockpits, running gear and bodywork. The years in the menu describe the car specifications. Markings follow specific photographed examples, which sometimes competed in later seasons. Dimensions, panel contours, typefaces and small decals are approximate.
 
@@ -128,7 +130,7 @@ The reconstruction combines those references. It does not establish the precise 
 
 ## Engine audio
 
-Each car has a separate [engine recording and license](sounds/ENGINES.md). The Quattro uses a 1985 Sport Quattro S1 recording. Several other cars use related engines or different generations. The 037 and S4 add a modeled supercharger. Forests, villages and tunnels reflect the engine sound differently. The [co-driver](sounds/CODRIVER.md) combines performed rally calls with a recorded word bank for additional vocabulary.
+Each car has a separate [engine recording and license](sounds/ENGINES.md). The Quattro uses a 1985 Sport Quattro S1 recording. Several other cars use related engines or different generations. The 037 and S4 add a modeled supercharger. Forests, villages and tunnels reflect the engine sound differently. The [co-driver](sounds/CODRIVER.md) uses a single set of recorded rally calls.
 
 The four original sources are listed below. The full table documents all fifteen recordings and the processing used to prepare the loops.
 
@@ -137,8 +139,8 @@ The four original sources are listed below. The full table documents all fifteen
 - [Mitsubishi Lancer Evolution VI](https://commons.wikimedia.org/wiki/File:Mitsubishi_Lancer_Evolution_VI_-_engine_and_exhaust_sound_%28YouTube_p2UANOqploM%29.opus) by prone · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) · `sounds/evo.wav`
 - [Subaru WRX STI · Tomei exhaust](https://commons.wikimedia.org/wiki/File:Subaru_WRX_STI_with_Tomei_exhaust_-_engine_and_exhaust_sound_%28YouTube_t9X874j-g1E%29.opus) by Light Heart Media · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) · `sounds/wrx.wav`
 
-The engine mix follows the displayed gear, speed and throttle. Throttle attack, spool delay, timbre, shift cuts, wastegate flutter and overrun bursts vary between runs. Intake, road noise, boost and shift transients are synthesized. The cockpit filters the exterior mix.
+The engine mix follows the displayed gear, speed and throttle. Throttle attack, timbre, shift cuts and overrun bursts vary between runs. Intake, road noise and shift transients are synthesized. The cockpit filters the exterior mix.
 
 ## Graphics
 
-**Settings → Graphics quality** offers Performance, Balanced and High. Performance reduces pixel density, shadow and road texture resolution. High uses 2048 × 3072 road textures and captures the surrounding stage for paint and window reflections. Balanced uses the sky panorama and weather lighting. All three show suspension travel, hot discs, boost-cut flames and impact damage when damage is enabled. Daylight uses a reduced copy of [Kloofendal 48d Partly Cloudy (Pure Sky)](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) by Greg Zaal and Jarod Guest, [CC0](https://polyhaven.com/license). Dusk and night lighting are procedural.
+**Settings → Graphics quality** offers Performance, Balanced and High. Performance reduces pixel density, shadow and road texture resolution. High uses 2048 × 3072 road textures and captures the surrounding stage for paint and window reflections. Balanced uses the sky panorama and weather lighting. All three show suspension travel, hot discs, exhaust flames on shifts and lift-off and impact damage when damage is enabled. Daylight uses a reduced copy of [Kloofendal 48d Partly Cloudy (Pure Sky)](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) by Greg Zaal and Jarod Guest, [CC0](https://polyhaven.com/license). Dusk and night lighting are procedural.

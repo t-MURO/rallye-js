@@ -76,6 +76,7 @@ try {
   await page.keyboard.down("e"); // browser auto-repeat
   await page.keyboard.up("e");
   await speed(38);
+  assert.doesNotMatch(await page.innerText("#telemetry"), /boost/i);
   await shot("gear-driving");
   assert.equal(await page.textContent("#gear"), "2");
   await page.keyboard.up("w");
@@ -125,7 +126,7 @@ try {
   );
   await page.keyboard.up("s");
   await page.keyboard.press("Escape");
-  await button("Stage select");
+  await button("Main menu");
   await page.click("#setup");
   await page.selectOption("#gearbox", "Auto");
   await button("Apply");

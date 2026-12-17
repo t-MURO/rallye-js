@@ -132,7 +132,7 @@ export function stepWear(
     km * (0.002 + 0.002 * throttle + 0.02 * spin + 0.025 * lock * throttle);
   if (shifted) wear.drivetrain += 0.00026 + 0.00046 * throttle;
   wear.engine +=
-    km * (0.0028 + 0.0055 * (body.boost ?? 0) ** 2) +
+    km * (0.0028 + 0.0055 * (throttle * rpm) ** 2) +
     dt *
       throttle *
       (rpm * 0.00006 +
