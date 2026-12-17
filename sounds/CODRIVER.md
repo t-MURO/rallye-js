@@ -1,5 +1,15 @@
 # Recorded co-driver
 
+## Rally calls
+
+`rally-calls.wav` and `rally-calls.json` adapt [Rally Co-Driver Pacenote Cues](https://freesound.org/people/SentientMattress/sounds/833028/) by SentientMattress, 2025, under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). The original performer recorded the corners, hairpins, jumps, crests, warnings and distances. The player reads a combination such as “four left, into three right” using two complete takes. The notes still display LEFT 4 and RIGHT 3. This is a performed rally voice pack. No professional driver affiliation is claimed.
+
+The bank was trimmed, faded, levelled and resampled to mono 24 kHz PCM. The source asks that the voice stay out of generative AI systems. The conversion uses conventional signal processing only. To reproduce it, pass the [public MP3](https://cdn.freesound.org/previews/833/833028_6423580-hq.mp3) as the argument to `python3 design/rally-calls.py` with ffmpeg and NumPy installed.
+
+## Additional vocabulary
+
+If a complete reading is unavailable, including for grade six, “long” and uncommon hazards, the game schedules the whole line from its word bank. This keeps each linked sequence with the same voice set. Unknown words can still use the browser speech service when available.
+
 The adapted mono bank `codriver.wav` and cue sheet `calls.json` are distributed under [Creative Commons Attribution-ShareAlike 3.0 Unported](https://creativecommons.org/licenses/by-sa/3.0/). The recordings are excerpts of individual spoken words, edited and combined for the game. The speakers have no affiliation with the project.
 
 ## Recordings

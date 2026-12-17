@@ -23,6 +23,37 @@ try {
     const { makeEngine } = await import("/engine.js");
     const { resetDrivetrain, stepDrivetrain, drivetrains } =
       await import("/drivetrain.js");
+    const { reflections } = await import("/acoustics.js");
+    const energy = [];
+    for (const zone of ["open", "forest", "village", "tunnel"]) {
+      // Feed one isolated pulse into the wet bus and compare the delayed
+      // output after the dry signal has stopped. No random engine noise here.
+      const ctx = new OfflineAudioContext(2, 24000, 24000);
+      const source = ctx.createBufferSource();
+      source.buffer = ctx.createBuffer(1, 1, 24000);
+      source.buffer.getChannelData(0)[0] = 1;
+      const update = reflections(ctx, source, ctx.destination);
+      update(
+        0,
+        false,
+        zone === "tunnel",
+        zone === "village",
+        zone === "forest",
+      );
+      source.start(0.5);
+      const result = await ctx.startRendering();
+      const left = result.getChannelData(0),
+        right = result.getChannelData(1);
+      const power = left.reduce(
+        (sum, v, i) => sum + v * v + right[i] * right[i],
+        0,
+      );
+      if (!left.some((v, i) => Math.abs(v - right[i]) > 1e-5))
+        throw Error("Missing stereo reflections");
+      if (power <= (energy.at(-1) ?? 0))
+        throw Error("Incorrect reflection level in " + zone);
+      energy.push(power);
+    }
     const runs = [];
     for (let i = 0; i < drivetrains.length; i++) {
       for (let j = 0; j < 2; j++) {
@@ -45,6 +76,17 @@ try {
               impact: frame === 320 ? 0.5 : 0,
               slip: 0,
               surface: 0,
+              tunnel: t > 4 && t < 5.7,
+              forest: t < 2.8,
+              village: t >= 2.8 && t < 4,
+              heave: Math.sin(t * 7) * 0.63,
+              corners: Array(4).fill({
+                contact: 1,
+                treadSpeed: speed + 1,
+                roadSpeed: speed,
+                slipRatio: 0.11,
+                loose: 0.37,
+              }),
             },
             t,
           );

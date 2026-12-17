@@ -128,7 +128,7 @@ try {
   await page.click("#start");
   await page.keyboard.down("w");
   await page.waitForFunction(
-    () => window.clips >= 2 && document.getElementById("noteQueue").textContent,
+    () => window.clips >= 1 && document.getElementById("noteQueue").textContent,
   );
   if (process.env.SHOTS)
     await page.screenshot({ path: resolve(process.env.SHOTS, "radio.jpg") });

@@ -426,7 +426,7 @@ function render(dt = 0, cameraView = view) {
     $("lights").ariaPressed = String(weather.lights);
   if ($("wipers").ariaPressed !== String(weather.wipers))
     $("wipers").ariaPressed = String(weather.wipers);
-  runningGearEffects(car, body, dt, state === "race");
+  runningGearEffects(car, body, dt, state === "race", sound ? audio.flash : 0);
   if (!inside) reflectStage(renderer, course, car, performance.now());
   if (inside) driver?.mirror?.(renderer, scene);
   renderer.render(scene, camera);
@@ -845,6 +845,15 @@ function loop(now) {
     slip,
     rearLock: body.rearLock,
     surface: course.biome,
+    tunnel: !!course.inTunnel?.(d),
+    village: !!course.inVillage?.(d),
+    forest: ["Finland", "Sweden", "Japan", "Wales", "Germany"].includes(
+      course.country,
+    ),
+    corners: body.corners,
+    heave: body.heave,
+    differential: body.tune?.lock,
+    gearing: body.tune?.gearing,
     landing,
     impact,
     airborne: body.airborne,

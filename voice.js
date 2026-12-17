@@ -1,5 +1,6 @@
 import { outputFor } from "./audio-output.js";
 import recording from "./sounds/codriver.wav?inline";
+import rallyCalls from "./sounds/rally-calls.wav?inline";
 import { callTiming } from "./call-timing.js";
 
 export function createRadio(getContext) {
@@ -7,6 +8,7 @@ export function createRadio(getContext) {
     bus,
     loading,
     bank,
+    performance,
     activeUntil = 0,
     duration = 0;
   const sources = new Set();
@@ -20,10 +22,13 @@ export function createRadio(getContext) {
         bus.connect(outputFor(ctx));
       }
       if (ctx.state === "suspended" && !ctx.startRendering) await ctx.resume();
-      loading ??= fetch(recording)
-        .then((r) => r.arrayBuffer())
-        .then((raw) => ctx.decodeAudioData(raw));
-      bank = await loading;
+      const decode = async (url) =>
+        ctx.decodeAudioData(await (await fetch(url)).arrayBuffer());
+      loading ??= Promise.all([
+        decode(recording),
+        decode(rallyCalls).catch(() => null),
+      ]);
+      [bank, performance] = await loading;
       return true;
     } catch {
       loading = null;
@@ -39,7 +44,7 @@ export function createRadio(getContext) {
 
   function say(text) {
     if (!bank || (ctx.state !== "running" && !ctx.startRendering)) return false;
-    const phrase = callTiming(text);
+    const phrase = callTiming(text, !!performance);
     if (!phrase) return false;
     const now = ctx.currentTime;
     // A long rendering hitch can leave an obsolete queued phrase. Never
@@ -48,7 +53,7 @@ export function createRadio(getContext) {
     const start = Math.max(now + 0.012, activeUntil);
     for (const { at, offset, duration, speed } of phrase.clips) {
       const node = ctx.createBufferSource();
-      node.buffer = bank;
+      node.buffer = phrase.performance ? performance : bank;
       node.playbackRate.value = speed;
       node.connect(bus);
       sources.add(node);

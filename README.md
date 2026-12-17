@@ -111,9 +111,9 @@ The reconstruction combines those references. It does not establish the precise 
 
 ## Engine audio
 
-The eleven cars added to the original lineup use synthesized engine cycles. Each has a profile in `combustion.js` for the firing pulses and exhaust tone. The 037 and S4 add a supercharger whine. These sounds are interpretations.
+Each car has a separate [engine recording and license](sounds/ENGINES.md). The Quattro uses a 1985 Sport Quattro S1 recording. Several other cars use related engines or different generations. The 037 and S4 add a modeled supercharger. Forests, villages and tunnels reflect the engine sound differently. The [co-driver](sounds/CODRIVER.md) combines performed rally calls with a recorded word bank for additional vocabulary.
 
-The other four cars use recordings. Five sections per recording were filtered, pitch-tracked, resampled, normalized and crossfaded into seamless engine cycles. The following licenses apply to the individual adapted WAV banks. The Subaru exhaust setups are approximations, not recordings of the specific works cars. Sources via Wikimedia Commons.
+The four original sources are listed below. The full table documents all fifteen recordings and the processing used to prepare the loops.
 
 - [Subaru Impreza STI · modified exhaust](https://commons.wikimedia.org/wiki/File:Subaru_Impreza_STI_with_modified_exhaust_-_engine_and_exhaust_sound_%28YouTube_7c4BSSRq3bo%29.opus) by Great Explorer · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) · `sounds/impreza.wav`
 - [1985 Audi Sport Quattro S1](https://commons.wikimedia.org/wiki/File:Audi_Sport_Quattro_S1_%281985%29.ogg) by Edvvc · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) · `sounds/quattro.wav`

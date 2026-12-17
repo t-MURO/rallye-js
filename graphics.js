@@ -136,7 +136,7 @@ function fit(car) {
   return { hubs, flame, rig, glass, flash: 0, throttle: 0 };
 }
 
-export function runningGearEffects(car, body, dt, racing) {
+export function runningGearEffects(car, body, dt, racing, flash = 0) {
   if (!car.userData.detailed) return;
   if (!fitted.has(car)) fitted.set(car, fit(car));
   const parts = fitted.get(car);
@@ -171,6 +171,7 @@ export function runningGearEffects(car, body, dt, racing) {
     body.boost > 0.26
   )
     parts.flash = 0.13;
+  if (racing && flash > 0) parts.flash = Math.max(parts.flash, flash * 0.13);
   parts.shifting = body.shiftTimer > 0;
   parts.throttle = body.throttle;
   parts.flame.visible = parts.flash > 0;
