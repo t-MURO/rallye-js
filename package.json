@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "A browser-based 3D rally time trial",
   "scripts": {
-    "test": "node test.mjs",
+    "test": "node --test handling.test.js && node test.mjs",
     "dev": "vite",
     "build": "vite build"
   },

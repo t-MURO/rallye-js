@@ -31,6 +31,20 @@ try {
         () => parseInt(document.querySelector("#speed").innerText) > 8,
       );
       await page.keyboard.up("w");
+      await page.keyboard.down("Space");
+      await page.waitForFunction(
+        () => parseInt(document.querySelector("#speed").innerText) === 0,
+        null,
+        { timeout: 3500 },
+      );
+      await page.keyboard.down("w");
+      await page.waitForTimeout(350);
+      assert.equal(parseInt(await page.innerText("#speed")), 0);
+      await page.keyboard.up("Space");
+      await page.waitForFunction(
+        () => parseInt(document.querySelector("#speed").innerText) > 5,
+      );
+      await page.keyboard.up("w");
       await page.keyboard.press("c");
       await page.waitForSelector("#hud:not(.driver)");
       await page.click("#pause");

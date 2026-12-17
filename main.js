@@ -1,3 +1,4 @@
+import { vehicleState, stepVehicle, rollWheels } from "./handling";
 import "@fontsource/barlow/latin-600.css";
 import "@fontsource/barlow/latin-700.css";
 import "@fontsource/barlow-condensed/latin-800.css";
@@ -27,10 +28,7 @@ let stage = 0,
   assist = true;
 let d = 0,
   X = 0,
-  v = 0,
-  angle = 0,
-  slip = 0,
-  steer = 0,
+  motion = vehicleState(),
   timer = 0,
   keys = {};
 const audio = gameAudio();
@@ -54,8 +52,11 @@ for (let i = 0; i < 48; i++) {
 let particle = 0,
   emit = 0;
 function trail(dt) {
+  const { v, slip, rearLock } = motion;
   const moving =
-    Math.abs(v) > 4 && !cockpit && (stage !== 1 || Math.abs(slip) > 0.15);
+    Math.abs(v) > 4 &&
+    !cockpit &&
+    (stage !== 1 || Math.abs(slip) > 0.15 || rearLock > 0.55);
   emit += dt * Math.min(42, Math.abs(v) * 1.8);
   if (moving && emit >= 1) {
     const side = particle % 2 ? 1 : -1,
@@ -209,11 +210,11 @@ function changeCar(i) {
 function reset(pos) {
   for (const p of dust) p.visible = false;
   d = pos;
-  angle = course.yaw(d);
+  motion = vehicleState(course.yaw(d));
   X = course.x(d);
-  v = slip = steer = 0;
 }
 function render() {
+  const { v, angle, steer, slip } = motion;
   const { scene, y, dome, mountains } = course;
   let menu = state === "menu",
     narrow = camera.aspect < 1;
@@ -232,7 +233,7 @@ function render() {
   car.visible = !inside || !!driver;
   car.updateMatrixWorld(true);
   car.userData.brakeLight.emissiveIntensity =
-    !menu && (keys.KeyS || keys.ArrowDown || keys.Space) ? 2 : 0.12;
+    !menu && (keys.KeyS || keys.ArrowDown) ? 2 : 0.12;
   if (menu) {
     const k = narrow ? 0.95 : Math.max(0.89, 1.47 / camera.aspect);
     camera.position.set(-5.45 * k, 1.91 * k, -6.32 * k);
@@ -372,49 +373,38 @@ function physics(dt) {
   const { x, yaw } = course,
     offset = (X - x(d)) * Math.cos(yaw(d)),
     off = Math.abs(offset) > 4.32;
-  let grip = stages[stage][4] * (off ? 0.55 : 1),
-    gas = keys.KeyW || keys.ArrowUp,
-    brake = keys.KeyS || keys.ArrowDown,
-    hand = keys.Space;
   const turn =
     Number(!!(keys.KeyA || keys.ArrowLeft)) -
     Number(!!(keys.KeyD || keys.ArrowRight));
-  steer += (turn - steer) * (1 - Math.exp(-dt * 7));
-  const accel = (cars[vehicle][2] / cars[vehicle][3]) * 33;
-  v +=
-    dt *
-    ((gas ? (v < 0 ? 15 : accel) : brake ? (v > 0 ? -15 : -5) : 0) *
-      Math.sqrt(grip) -
-      v * (off ? 0.54 : 0.023) -
-      v * Math.abs(v) * 0.0028);
-  v = Math.max(-10, v);
-  if (hand || (!gas && !brake))
-    v = Math.sign(v) * Math.max(0, Math.abs(v) - dt * (hand ? 10 : 1.4));
-  const rate =
-    ((steer * clamp(v / 9, -1, 1) * 1.48) / (1 + Math.abs(v) * 0.022)) *
-    (hand ? 1.65 : 1);
-  angle += rate * dt;
-  if (assist && v > 0)
-    angle +=
-      clamp(yaw(d + v * 0.28) - angle - offset * 0.034, -0.75, 0.75) *
-      dt *
-      (turn ? 0.42 : 1.3);
-  angle = clamp(angle, -1.47, 1.47);
-  slip +=
-    (-rate * Math.min(1, Math.abs(v) / 20) - slip * grip * (hand ? 1.3 : 6)) *
-    dt;
-  slip = clamp(slip, -0.76, 0.76);
+  const correction = assist
+    ? clamp(
+        yaw(d + motion.v * 0.28) - motion.angle - offset * 0.034,
+        -0.75,
+        0.75,
+      ) * (turn ? 0.42 : 1.3)
+    : 0;
+  stepVehicle(
+    motion,
+    {
+      turn,
+      correction,
+      off,
+      grip: stages[stage][4] * (off ? 0.55 : 1),
+      accel: (cars[vehicle][2] / cars[vehicle][3]) * 33,
+      gas: keys.KeyW || keys.ArrowUp,
+      brake: keys.KeyS || keys.ArrowDown,
+      hand: keys.Space,
+    },
+    dt,
+  );
+  const { angle, slip, v } = motion;
   X -= Math.sin(angle + slip) * v * dt;
   d += Math.cos(angle + slip) * v * dt;
   if (Math.abs(offset) > 7 || d < -5) {
     reset(Math.max(0, d));
     timer += 3;
   }
-  for (let wheel of car.userData.wheels) {
-    wheel.rotation.order = "YXZ";
-    wheel.rotation.x -= (v * dt) / (wheel.userData.radius || 0.36);
-    if (wheel.position.z < 0) wheel.rotation.y = steer * 0.38;
-  }
+  rollWheels(car.userData.wheels, motion, dt);
   timer += dt;
 }
 let last = 0,
@@ -429,6 +419,7 @@ function loop(now) {
     physics(step);
     dt -= step;
   }
+  const { v, steer, slip, rearLock } = motion;
   const speed = Math.abs(v),
     gear = Math.min(6, 1 + Math.floor(speed / 9));
   const drive = v < 0 ? keys.KeyS || keys.ArrowDown : keys.KeyW || keys.ArrowUp;
@@ -438,6 +429,7 @@ function loop(now) {
     gear: v < 0 ? 1 : gear,
     inside: cockpit,
     slip,
+    rearLock,
     surface: stage,
   });
   if (cockpit) {
@@ -467,7 +459,7 @@ function loop(now) {
 $("settings").onclick = () => {
   dialog(
     "SETTINGS",
-    '<label>Steering assist <input type="checkbox" id="assist"></label><label>Engine sound <input type="checkbox" id="sound"></label><p>Use arrow keys or WASD to drive. Hold brake to reverse. Resetting adds 3 seconds.</p>' +
+    '<label>Steering assist <input type="checkbox" id="assist"></label><label>Engine sound <input type="checkbox" id="sound"></label><p>Use arrow keys or WASD to drive. Hold brake to reverse. Tap Space or H/B while turning, then release and countersteer. Resetting adds 3 seconds.</p>' +
       modelCredits +
       soundCredits,
     [["Done", () => $("modal").close()]],

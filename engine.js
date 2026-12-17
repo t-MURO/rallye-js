@@ -171,7 +171,7 @@ export async function makeEngine(ctx, index) {
     spoolTime = profile.spool,
     variation = 0;
   function update(
-    { speed, drive, gear: nextGear, inside, slip, surface },
+    { speed, drive, gear: nextGear, inside, slip, rearLock = 0, surface },
     time = ctx.currentTime,
   ) {
     const dt = Math.max(0.001, Math.min(0.15, time - last));
@@ -254,7 +254,7 @@ export async function makeEngine(ctx, index) {
       rolling.amp,
       clamp(moving / 32) *
         ((surface === 1 ? 0.037 : 0.078) +
-          Math.min(0.14, Math.abs(slip) * 0.26)),
+          Math.min(0.17, Math.abs(slip) * 0.26 + rearLock * 0.09)),
     );
     set(master.gain, inside ? 0.75 : 0.89);
   }
