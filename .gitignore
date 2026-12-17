@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.DS_Store
+
+__pycache__/
+*.blend[0-9]*
+
+# Archived third-party models, unused by the game
+/models/evo.glb
+/models/impreza.glb
+/models/wrx.glb

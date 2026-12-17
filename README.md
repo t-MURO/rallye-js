@@ -1,0 +1,76 @@
+# Rallye
+
+Open `dist/index.html` in a WebGL 2 browser to play offline. The four time trials use original routes and stylized models inspired by historic rally cars. The displayed specifications are gameplay values.
+
+Drive with WASD or the arrow keys. Hold S or Down at a stop to reverse. Use Space to slide through a bend, C to switch views, R to recover and Escape to pause. Recovery adds three seconds. On touchscreens, use the on-screen buttons. Steering assist can be disabled from the stage menu. A lower pace-note number means a tighter turn.
+
+For development, run `npm ci` and `npm run dev`. Run `npm run build` to regenerate the standalone file. After building, `npm test` runs the Chrome smoke test with Playwright, including a shortened course for the finish and best-time checks.
+
+## Complete Blender cars
+
+Drag the car on stage select to inspect it. Double-click to reset the angle. Keyboard users can focus the preview, turn with the left and right arrows and press Home to reset. The preview angle is independent of driving physics.
+
+The cars use original Blender meshes, including full cockpits, running gear and bodywork. The years in the menu describe the car specifications. Markings follow specific photographed examples, which sometimes competed in later seasons. Dimensions, panel contours, typefaces and small decals are approximate.
+
+| Blender file in design/ | Reference | Event markings |
+|---|---|---|
+| `impreza-rally.blend` | [Girardo’s R19 WRC](https://girardo.com/car/1997-subaru-impreza-wrc97-3/) | Portugal 1998, no. 3 |
+| `evo-rally.blend` | [Mitsubishi’s 1999 season](https://www.mitsubishi-motors.com/en/brand/motorsports/wrc/1999/index.html), [Tamiya 24220, page 10](https://cdn.simba-dickie-group.de/downloads/300024220/300024220_Mistubishi_Lancer_Evo_VI_WRC.pdf#page=10) | New Zealand 1999, no. 1 |
+| `wrx-rally.blend` | [Girardo’s WT53 SRT](https://girardo.com/car/2004-subaru-impreza-wrc-2004/) | Sweden 2005, no. 5 |
+
+With Blender 4.3's bpy installed, run `python design/impreza_body.py`, `python design/evo_body.py` or `python design/wrx_body.py`. Each loads the corresponding cockpit scene, adds its own body and graphics, and uses `design/exterior.py` for wheels, seats, harnesses and cage. Regeneration overwrites the full scene and its matching GLB in `models/`. Preserve separate copies of any manual edits. Use the Exterior, Rear three quarter, Profile and Driver cameras to inspect the assembled models.
+
+The Vite build compresses each GLB independently. The offline game uses the browser's DecompressionStream API when a car is selected. Each model retains TireFL, TireFR, TireRL and TireRR pivots, Glazing and BrakeLens materials and its instrument pivots.
+
+## Archived third-party vehicle models
+
+The original downloads remain in the project for reference. They are excluded from the current game. Their noncommercial licenses still apply to those separate assets.
+
+| Mesh | Creator | License |
+|---|---|---|
+| [Subaru Impreza](https://sketchfab.com/3d-models/subaru-impreza-7fb4298d5d8f4185b25bb2c43d7f3787) | SpatialNeglect (jeandiz) | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) |
+| [Mitsubishi Lancer Evo VI Rally](https://sketchfab.com/3d-models/mitsubishi-lancer-evo-vi-rally-a1879f19abf2423a9c80f1df25038de4) | SpatialNeglect (jeandiz) | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) |
+| [Subaru Impreza WRX STI 2004 sedan](https://sketchfab.com/3d-models/subaru-impreza-wrx-sti-2004-sedan-2236d2d7bcde4ae590f821d1ccabadfd) | SpatialNeglect (jeandiz) | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) |
+
+Downloaded via [Objaverse](https://huggingface.co/datasets/allenai/objaverse). Meshes were optimized, textures compressed to WebP, scale and shading adjusted, wheels rigged and brake lighting added. The first Subaru is a period approximation. The later one has the 2004 Monte Carlo livery.
+
+## Driver view
+
+Press C during a race or select First person before starting. Each car has its own Blender cockpit, steering assembly and instruments. The lightweight fallback uses the original 2D dashboard while detailed models load. Only the quattro has a working centre mirror.
+
+### Subaru and Mitsubishi cockpits
+
+The standalone cockpit scenes open on the overview camera and include Instruments and Driver cameras. The full car files include these modules in both camera views. Steering and primary gauges animate. Switches, auxiliary channels and navigation instruments are visual details. Dimensions, hidden fittings and hard-to-read legends are estimates.
+
+- **1997 Impreza** — [Girardo’s R19 WRC gallery](https://girardo.com/car/1997-subaru-impreza-wrc97-3/) shows the ivory Prodrive display, blue rev arc, MOMO wheel and switch banks. See `design/impreza-cockpit.blend`.
+- **1999 Lancer Evolution VI** — [FIA A-5585, page 18](https://historicdb.fia.com/sites/default/files/car_attachment/1601044202/homologation_form_number_5585_group_a.pdf#page=18) and [Tamiya 24220, page 6](https://cdn.simba-dickie-group.de/downloads/300024220/300024220_Mistubishi_Lancer_Evo_VI_WRC.pdf#page=6) informed the fascia and competition layout. A [competition Evo VI photograph](https://images.collectingcars.com/004244/DSC00862.jpg?q=75&w=1080) shows a different, right-hand-drive build. The works car’s exact event configuration remains unverified. See `design/evo-cockpit.blend`.
+- **2004 Impreza** — [Girardo’s WT53 SRT gallery](https://girardo.com/car/2004-subaru-impreza-wrc-2004/) shows the amber display, Sparco steering wheel and carbon switch console. This chassis also competed in 2005. See `design/wrx-cockpit.blend`.
+
+With Blender 4.3's bpy installed, run `python design/impreza.py`, `python design/evo.py` or `python design/wrx.py` from the project root. Each generator uses `design/cabin.py` and overwrites that car's native scene and GLB. Keep manual edits separately. The game uses Steering and Display pivots, plus Needle on the Evo. After building, `node checkCabins.mjs` drives all four cars offline and captures each dashboard at rest and in motion.
+
+## 1985 Sport quattro S1 E2
+
+The shell, cockpit, lettering, steering wheel and running gear were built from scratch in Blender. The car is a Sanremo-inspired interpretation. See the [FIA homologation photos on page 83](https://historicdb.fia.com/sites/default/files/car_attachment/1601077801/homologation_form_number_264_group_b.pdf#page=83) for the controls and cooling layout.
+
+Open `design/Sport-quattro-S1.blend` for the editable scene with exterior and driver cameras. The Blender 4.3 Python script `design/quattro.py` regenerates both the native scene and the optimized game export from an empty scene. Running it overwrites both, so save manual edits separately. For manual exports preserve the four Tire pivots and the Steering, SpeedNeedle and RevNeedle nodes used by `quattro.js`.
+
+### Cockpit references
+
+The Blender scene opens on the **Cockpit overview** camera. **Instruments** gives an oblique detail view. **Driver** and **Exterior** are also available. The overview and detail cameras use near clipping to look past the seats. For a full assembly view, switch out of camera view.
+
+- [FIA homologation B-264, extension 12/01 ES, photo X2, PDF page 83](https://historicdb.fia.com/sites/default/files/car_attachment/1601077801/homologation_form_number_264_group_b.pdf#page=83) supplies the eight instrument positions, flat carrier, paired vents, centre switch banks and co-driver ducts. The steering wheel is absent in this image.
+- [1985 Audi Quattro E2, Beast of Burden](https://www.supercars.net/blog/beast-of-burden/) and its [cockpit photograph](https://www.supercars.net/blog/wp-content/uploads/2011/06/PRO201106-p3.jpg) show the solid-spoke MOMO wheel, blue horn button, white rail, VDO speedometer, yellow-green tachometer markings, red pull knob and black switchgear on a car raced at the 1985 RAC Rally.
+- [Martin Eschborn’s photograph of an E2 in 2006](https://www.flickr.com/photos/eschborn/3406715011) helps identify the auxiliary dial labels and column bellows. Its steering wheel differs from the RAC car.
+
+The reconstruction combines those references. It does not establish the precise Sanremo configuration. Unreadable legends, individual switch functions and some dial ranges remain uncertain. The speedometer, rev counter and steering wheel animate in game. The small gauges, trip counters and switches are visual details.
+
+## Engine audio
+
+Five sections per recording were filtered, pitch-tracked, resampled, normalized and crossfaded into seamless engine cycles. The following licenses apply to the individual adapted WAV banks. The Subaru exhaust setups are approximations, not recordings of the specific works cars. Sources via Wikimedia Commons.
+
+- [Subaru Impreza STI · modified exhaust](https://commons.wikimedia.org/wiki/File:Subaru_Impreza_STI_with_modified_exhaust_-_engine_and_exhaust_sound_%28YouTube_7c4BSSRq3bo%29.opus) by Great Explorer · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) · `sounds/impreza.wav`
+- [1985 Audi Sport Quattro S1](https://commons.wikimedia.org/wiki/File:Audi_Sport_Quattro_S1_%281985%29.ogg) by Edvvc · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) · `sounds/quattro.wav`
+- [Mitsubishi Lancer Evolution VI](https://commons.wikimedia.org/wiki/File:Mitsubishi_Lancer_Evolution_VI_-_engine_and_exhaust_sound_%28YouTube_p2UANOqploM%29.opus) by prone · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) · `sounds/evo.wav`
+- [Subaru WRX STI · Tomei exhaust](https://commons.wikimedia.org/wiki/File:Subaru_WRX_STI_with_Tomei_exhaust_-_engine_and_exhaust_sound_%28YouTube_t9X874j-g1E%29.opus) by Light Heart Media · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) · `sounds/wrx.wav`
+
+The engine mix follows the displayed gear, speed and throttle. Throttle attack, spool delay, timbre, shift cuts, wastegate flutter and overrun bursts vary between runs. Intake, road noise, boost and shift transients are synthesized. The cockpit filters the exterior mix.

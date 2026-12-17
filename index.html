@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1,user-scalable=no"
+    />
+    <link rel="icon" href="data:," />
+    <title>Rallye — Stage Select</title>
+  </head>
+  <body>
+    <div id="world"></div>
+    <div id="menu">
+      <header>
+        <div class="logo">RALLYE<span></span></div>
+        <div class="tools">
+          <button id="audio" aria-label="Toggle sound"></button
+          ><button id="settings" aria-label="Settings">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="m10 3-.6 2.2-2 .9-2.1-.9-2.1 3.6L5 10.4v3.2l-1.8 1.6 2.1 3.6 2.1-.9 2 .9L10 21h4l.6-2.2 2-.9 2.1.9 2.1-3.6-1.8-1.6v-3.2l1.8-1.6-2.1-3.6-2.1.9-2-.9L14 3Z"
+              />
+              <circle cx="12" cy="12" r="3.3" />
+            </svg>
+          </button>
+        </div>
+      </header>
+      <div
+        id="turntable"
+        tabindex="0"
+        role="group"
+        aria-label="Rotate car with left and right arrows. Home resets the view."
+        title="Drag to rotate. Double-click to reset."
+      ></div>
+      <section id="stage">
+        <div class="eyebrow"><i></i> STAGE SELECT</div>
+        <h1 id="country"></h1>
+        <div id="location">
+          <span id="flag"></span><strong id="track"></strong>
+        </div>
+        <div id="stats"></div>
+        <div class="selector">
+          <button id="prev" aria-label="Previous stage">‹</button>
+          <div id="dots"></div>
+          <button id="next" aria-label="Next stage">›</button>
+        </div>
+      </section>
+      <div id="bottom">
+        <div class="row">
+          <div class="panel car">
+            <button id="left" aria-label="Previous car">‹</button>
+            <div class="info">
+              <small id="era"></small><b id="model"></b>
+              <div id="spec"></div>
+            </div>
+            <button id="right" aria-label="Next car">›</button>
+          </div>
+          <button class="panel camera" id="view">
+            <svg viewBox="0 0 24 24">
+              <path d="M3 7h4l2-3h6l2 3h4v13H3Z" />
+              <circle cx="12" cy="13" r="4" /></svg
+            ><span><small>CAMERA</small><b id="mode"></b></span><em>⌄</em>
+          </button>
+          <button id="start" class="primary">
+            START STAGE <span>❯❯</span>
+          </button>
+        </div>
+        <footer>
+          <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Drive</span
+          ><span><kbd>SPACE</kbd> Handbrake</span
+          ><span><kbd>C</kbd> Camera</span><span><kbd>R</kbd> Reset</span
+          ><span><kbd>ESC</kbd> Pause</span>
+        </footer>
+      </div>
+    </div>
+    <div id="hud" hidden>
+      <div id="time"></div>
+      <div id="progress"><div></div></div>
+      <button id="pause">Ⅱ</button>
+      <div id="note"></div>
+      <div id="speed"></div>
+      <div id="touch">
+        <button data-key="KeyA">◀</button><button data-key="KeyD">▶</button
+        ><button data-key="Space">H/B</button><button data-key="KeyS">▼</button
+        ><button data-key="KeyW">▲</button>
+      </div>
+      <button id="swap">CAM</button>
+    </div>
+    <dialog id="modal"></dialog>
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>
