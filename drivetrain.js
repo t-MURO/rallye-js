@@ -1,3 +1,4 @@
+import { historic } from "./historic.js";
 import { cars } from "./garage.js";
 
 // One rally gear set per car, in garage order. Gear and final-drive options
@@ -103,6 +104,7 @@ export const drivetrains = [
     offBoost: 0.63,
     frontShare: 0.48,
   },
+  ...historic.map((entry) => entry.powertrain),
 ].map((spec, index) => ({ ...spec, mass: cars[index][3] }));
 
 const unit = (value) => Math.min(1, Math.max(0, value));
@@ -211,13 +213,29 @@ export function stepDrivetrain(
   // Cut fuel until revs fall clear of the limiter. Retain some turbo speed
   // through short sequential shifts, with a faster dump on a full lift.
   body.limiter = coupledRpm >= redline - (body.limiter ? 65 : 0);
-  const demand =
-    throttle *
-    unit((body.rpm - idle) / (spec.fullBoost - idle)) *
-    (shifting ? 0.62 : 1);
-  body.boost +=
-    (demand - body.boost) *
-    -Math.expm1(-dt / (demand > body.boost ? spec.spool : 0.135));
+  // The Stratos has no compressor. A belt-driven blower builds pressure
+  // immediately at low revs. The S4 carries that response until its turbo
+  // can take over, without treating the two compressors as additive power.
+  if (spec.induction === "natural") {
+    body.boost = 0;
+  } else {
+    const demand =
+      throttle *
+      unit((body.rpm - idle) / (spec.fullBoost - idle)) *
+      (shifting ? 0.62 : 1);
+    const release = spec.induction === "supercharger" ? 0.045 : 0.135;
+    body.boost +=
+      (demand - body.boost) *
+      -Math.expm1(-dt / (demand > body.boost ? spec.spool : release));
+    if (spec.induction === "twincharger") {
+      const blower =
+        throttle *
+        0.65 *
+        unit((body.rpm - idle) / 730) *
+        unit((5300 - body.rpm) / 1400);
+      body.boost = Math.max(blower, body.boost);
+    }
+  }
   const engineTorque =
     torqueAt(spec.torque, body.rpm) *
     (spec.offBoost + (1 - spec.offBoost) * body.boost);

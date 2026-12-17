@@ -1,6 +1,6 @@
 import * as T from "three";
 import { makeWindshield } from "./windshield.js";
-import { sampleClimate } from "./climate.js";
+import { sampleClimate, roadWetness } from "./climate.js";
 import { carFinish, createAtmosphere } from "./atmosphere.js";
 import { createTracks } from "./tracks.js";
 
@@ -89,7 +89,7 @@ function sprayTexture() {
   return map;
 }
 
-function makeSpray(stage) {
+function makeSpray(stage, country) {
   const count = 320;
   const particles = Array.from({ length: count }, () => ({
     p: new T.Vector3(),
@@ -112,8 +112,13 @@ function makeSpray(stage) {
   cloud.instanceMatrix.setUsage(T.DynamicDrawUsage);
   const matrix = new T.Matrix4();
   const scale = new T.Vector3();
-  const dry = new T.Color([0xe9c69e, 0xabadb1, 0xe3f5ff, 0xd58450][stage]);
-  const mud = new T.Color(stage === 1 ? 0x9aafbf : 0x845431);
+  const dirt = { Greece: 0xd9c4a4, Portugal: 0xd69b69, Wales: 0x9a7959 };
+  const dry = new T.Color(
+    dirt[country] ?? [0xe9c69e, 0xabadb1, 0xe3f5ff, 0xd58450][stage],
+  );
+  const mud = new T.Color(
+    stage === 1 ? 0x9aafbf : country === "Wales" ? 0x583a26 : 0x845431,
+  );
   const ice = new T.Color(0xe1ecf5);
   const waterTint = new T.Color(0xbde4ef);
   let next = 0,
@@ -142,9 +147,16 @@ function makeSpray(stage) {
         const side = next % 2 ? 1 : -1;
         const front = water && next % 4 < 2;
         const impulse = water ? Math.min(1, speed / 21) : 0;
-        particle.p
-          .set(side * 0.87, 0.13, front ? -1.32 : 1.48)
-          .applyMatrix4(car.matrixWorld);
+        const wheel =
+          car.userData.wheels?.[(front ? 0 : 2) + (side > 0 ? 1 : 0)];
+        if (wheel)
+          particle.p.set(
+            wheel.position.x + side * 0.065,
+            wheel.position.y - (wheel.userData.radius ?? 0.33) + 0.11,
+            wheel.position.z + (front ? 0 : 0.15),
+          );
+        else particle.p.set(side * 0.87, 0.13, front ? -1.32 : 1.48);
+        particle.p.applyMatrix4(car.matrixWorld);
         particle.v
           .set(
             side *
@@ -222,12 +234,13 @@ export function createWeather(course, stage) {
   if (course.roadMaterial) roads.add(course.roadMaterial);
   if (course.propsMaterial) props.add(course.propsMaterial);
   for (const mat of roads) mat.flatShading = true;
-  const atmosphere = createAtmosphere(course, roads, props);
+  const atmosphere = createAtmosphere(course, roads, props, lamp);
   const tracks = createTracks(course, stage);
   const glass = makeWindshield();
   const rain = makeFall(1450, true),
     snow = makeFall(1300, false);
-  const spray = makeSpray(stage);
+  const country = course.character?.country;
+  const spray = makeSpray(stage, country);
   const objects = [
     lamp,
     lamp.target,
@@ -256,6 +269,7 @@ export function createWeather(course, stage) {
   const wipers = () => wiperOverride ?? climate.rain + climate.snow > 0.06;
   function sample(d) {
     sampleClimate(mode, stage, d / (course.len || 1), climate);
+    climate.wetness = roadWetness(country, climate.rain, climate.snow);
     return api;
   }
   function lighting() {
@@ -291,7 +305,7 @@ export function createWeather(course, stage) {
     for (const mat of roads)
       mat.color
         .set(0xffffff)
-        .lerp(wetRoad, climate.rain)
+        .lerp(wetRoad, climate.wetness)
         .lerp(snowRoad, climate.snow);
   }
   function configure(weather, time) {
@@ -329,8 +343,8 @@ export function createWeather(course, stage) {
     const tunnel = !!course.inTunnel?.(body.d);
     const water = !!course.inWater?.(body.d);
     const wet = tunnel ? 0 : climate.rain;
+    const surfaceWater = tunnel ? 0 : climate.wetness;
     const flakes = tunnel ? 0 : climate.snow;
-    atmosphere.update(elapsed, climate, car, tunnel);
     rain.field.visible = wet > 0.001;
     snow.field.visible = flakes > 0.001;
     if (rain.field.visible) rain.update(elapsed, camera, wet);
@@ -338,13 +352,18 @@ export function createWeather(course, stage) {
     if (vehicle !== car) {
       finish?.dispose();
       vehicle = car;
-      finish = carFinish(car, atmosphere, stage);
+      finish = carFinish(car, atmosphere, stage, country);
       reflectors = [];
       car.traverse((o) => {
         if (o.material?.name === "Lamp reflector") reflectors.push(o.material);
       });
     }
-    finish.update(racing ? dt : 0, body, wet, water);
+    finish.update(racing ? dt : 0, body, surfaceWater, water);
+    // The crew fits the lamp pod before a low-visibility stage. Switching
+    // the lights off or driving out of fog leaves the hardware in place.
+    if (car.userData.lightPod)
+      car.userData.lightPod.visible =
+        night || dusk || mode === "Fog" || mode === "Dynamic";
     for (const mat of reflectors) {
       mat.emissive.set(0xffefbf);
       mat.emissiveIntensity = headlights() ? 2 : 0;
@@ -352,14 +371,16 @@ export function createWeather(course, stage) {
     lamp.position.set(0, 0.84, -1.32).applyMatrix4(car.matrixWorld);
     lamp.target.position.set(0, -0.55, -23).applyMatrix4(car.matrixWorld);
     lamp.intensity = headlights() ? 66 : 0;
+    atmosphere.update(elapsed, climate, car, tunnel);
     spray.cloud.visible = active;
-    if (active) spray.update(dt, car, body, wet, flakes, water, camera);
+    if (active)
+      spray.update(dt, car, body, surfaceWater, flakes, water, camera);
     if (racing && dt > 0) tracks.update(dt, body, water);
     const grit = water
       ? 4.5
       : stage === 1 || body.airborne
         ? 0
-        : (stage === 3 ? 0.22 : 0.09) + wet * 0.56;
+        : (stage === 3 ? 0.22 : 0.09) + surfaceWater * 0.56;
     glass.update(
       racing ? dt : 0,
       racing && view === 1,
@@ -410,6 +431,9 @@ export function createWeather(course, stage) {
     },
     get rain() {
       return climate.rain;
+    },
+    get wetness() {
+      return climate.wetness;
     },
     get snow() {
       return climate.snow;

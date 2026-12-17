@@ -101,7 +101,9 @@
         <div id="stats"></div>
         <div class="selector">
           <button id="prev" aria-label="Previous country">‹</button>
-          <div id="dots"></div>
+          <button id="countryPicker" aria-label="Choose country" title="All countries">
+  <svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>
+  <span id="countryCount"></span></button>
           <button id="next" aria-label="Next country">›</button>
           <button
             id="setup"
@@ -119,10 +121,10 @@
         <div class="row">
           <div class="panel car">
             <button id="left" aria-label="Previous car">‹</button>
-            <div class="info">
+            <button class="info" id="garage" aria-label="Choose car" title="Open garage">
               <small id="era"></small><b id="model"></b>
-              <div id="spec"></div>
-            </div>
+              <span id="spec"></span>
+            </button>
             <button id="right" aria-label="Next car">›</button>
           </div>
           <button class="panel camera" id="view">

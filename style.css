@@ -39,7 +39,6 @@ footer,
 #stats,
 .eyebrow,
 .panel,
-#dots,
 footer span {
   display: flex;
   align-items: center;
@@ -192,21 +191,6 @@ h1 {
 .selector button {
   width: 40px;
   height: 40px;
-}
-#dots {
-  gap: 7px;
-}
-#dots button {
-  border: 0;
-  border-radius: 0;
-  height: 5px;
-  width: 25px;
-  padding: 0;
-  background: #ffffff65;
-  transform: skew(-20deg);
-}
-#dots .active {
-  background: #ff492d;
 }
 #bottom {
   bottom: 4%;
@@ -1172,12 +1156,6 @@ dialog details {
     padding: 0 10px;
     gap: 6px;
   }
-  #dots {
-    gap: 4px;
-  }
-  #dots button {
-    width: 18px;
-  }
   #dashInfo {
     top: 26%;
     font-size: 12px;
@@ -1264,9 +1242,6 @@ dialog details {
     padding: 0 10px;
     font-size: 14px;
   }
-  #dots button {
-    width: 20px;
-  }
 }
 @media (max-height: 500px) and (min-width: 600px) {
   .selector {
@@ -1275,12 +1250,6 @@ dialog details {
   #setup {
     font-size: 13px;
     padding: 0 9px;
-  }
-  #dots button {
-    width: 16px;
-  }
-  #dots {
-    gap: 5px;
   }
   dialog {
     width: min(720px, 94vw);
@@ -1327,9 +1296,6 @@ dialog details {
   }
   #setup svg {
     display: none;
-  }
-  #dots button {
-    width: 14px;
   }
   .selector {
     gap: 7px;
@@ -1411,12 +1377,6 @@ dialog details {
     width: 35px;
     height: 35px;
   }
-  #dots {
-    gap: 3px;
-  }
-  #dots button {
-    width: 11px;
-  }
   #setup {
     font-size: 12px;
     padding: 0 6px;
@@ -1435,12 +1395,6 @@ dialog details {
   }
 }
 @media (min-width: 361px) and (max-width: 620px) and (orientation: landscape) {
-  #dots {
-    gap: 4px;
-  }
-  #dots button {
-    width: 12px;
-  }
   .selector {
     gap: 7px;
   }

@@ -74,7 +74,7 @@ function hazards(course, calls, distance) {
       end: distance(end),
       voice: kind,
       label: kind.toUpperCase(),
-      danger: ["jump", "ice", "water", "crossing"].includes(kind),
+      danger: ["jump", "ice", "water", "crossing", "village"].includes(kind),
     });
   }
   for (const [kind, predicate] of Object.entries(zones)) {

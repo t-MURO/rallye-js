@@ -1,7 +1,6 @@
 import * as T from "three";
 import { createObstacles } from "./impacts.js";
-import { stageFeatures } from "./landmarks.js";
-import { makeTerrain } from "./terrain.js";
+import { roadProfile, randomStream } from "./road-profile.js";
 import { createRoadTexture } from "./road-textures.js";
 import { drawScenery, createCrowd } from "./scenery.js";
 import { batch } from "./stage-mesh.js";
@@ -10,16 +9,7 @@ import { createSky } from "./sky.js";
 import { previewRoute } from "./locations.js";
 export { stages } from "./locations.js";
 
-function randomStream(seed) {
-  return () =>
-    (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
-}
-
 const stride = 80;
-const zero = () => 0;
-
-// A single fixed terrain and object layout is shared by both directions.
-// Only the progress coordinate and side change at the game boundary.
 export function makeStage(index, variant = 0, reverse = false) {
   const info = previewRoute(index, variant, reverse);
   const {
@@ -35,30 +25,13 @@ export function makeStage(index, variant = 0, reverse = false) {
     sky,
   } = info;
   const scene = new T.Scene();
-  const toRace = (d) => (reverse ? len - d : d);
-  const side = reverse ? -1 : 1;
-  const toWorld = (d, lane = 0) => route.point(toRace(d), side * lane);
-  const limit = (d, s) => route.limit(toRace(d), s * side);
-  const y = (d) => route.y(toRace(d));
-  const features = stageFeatures(n, len, character);
-  const terrain = makeTerrain(
-    n,
-    {
-      x: zero,
-      y,
-      yaw: zero,
-      heading: (d) => route.yaw(toRace(d)),
-      len,
-      features,
-    },
-    randomStream(seed),
-  );
-  const ground = (d, offset) => terrain.ground(toRace(d), side * offset);
+  const { x, terrain, features, ground, toRace, side, toWorld, limit, y } =
+    roadProfile(info);
   const skyBox = createSky(scene, haze, sky, randomStream(seed + 1), info);
   const roadMaterial = new T.MeshLambertMaterial({
     vertexColors: true,
     side: T.DoubleSide,
-    map: createRoadTexture(n),
+    map: createRoadTexture(n, character),
   });
   const propsMaterial = new T.MeshBasicMaterial({
     side: T.DoubleSide,
@@ -67,7 +40,7 @@ export function makeStage(index, variant = 0, reverse = false) {
   const chunks = new Map(),
     surfaces = [],
     props = [];
-  const crowd = createCrowd(scene, props, toWorld);
+  const crowd = createCrowd(scene, props, toWorld, propsMaterial.color);
   const mapPoint = ([lane, h, z]) => [lane * side, h, -toRace(-z)];
   const first = -320,
     last = Math.ceil((len + 260) / stride) * stride;
@@ -188,7 +161,7 @@ export function makeStage(index, variant = 0, reverse = false) {
     roadMaterial,
     propsMaterial,
     surfaces,
-    x: zero,
+    x,
     y: route.y,
     yaw: route.yaw,
     ground,

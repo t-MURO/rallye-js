@@ -1,3 +1,4 @@
+import { rangeWeight } from "./regions.js";
 // All distances are metres along the road centreline in the horizontal plane.
 // Three.js looks down -Z. Positive yaw turns left and positive offsets go right.
 const { PI, sin, cos, abs, min, max } = Math;
@@ -17,7 +18,62 @@ function elbow(t, length) {
   return (u - transition / 2) / arc;
 }
 
-function profile({ len, biome, variant, seed }) {
+// Vary the cadence as well as the speed: military roads run in straighter
+// blocks, vineyards have squared turns, and Japanese lanes rarely straighten.
+function regionalHeading(character, d, phase) {
+  const u = d / character.rhythm[character.variant];
+  switch (character.country) {
+    case "Greece":
+      return (
+        0.51 * sin(u / 67 + phase) +
+        0.28 * sin(u / 29 + 1.5 * phase) +
+        0.21 * sin(u / 16 + 1.2) +
+        0.087 * sin(u / 8)
+      );
+    case "Portugal":
+      return (
+        0.42 * sin(u / 52 + phase) +
+        0.34 * sin(u / 30) +
+        0.18 * sin(u / 15 + phase) +
+        0.105 * sin(u / 9.3)
+      );
+    case "Japan":
+      return (
+        0.5 * sin(u / 45 + phase) +
+        0.29 * sin(u / 26 + 1.55 * phase) +
+        0.19 * sin(u / 15) +
+        0.115 * sin(u / 11 + phase)
+      );
+    case "Wales":
+      return (
+        0.42 * sin(u / 87 + phase) +
+        0.44 * sin(u / 31 + 0.9 * phase) +
+        0.11 * sin(u / 11) +
+        0.15 * sin(u / 17 + phase)
+      );
+    case "Italy":
+      return (
+        0.52 * sin(u / 54 + phase) +
+        0.3 * sin(u / 25) +
+        0.19 * sin(u / 16 + 0.6 * phase) +
+        0.096 * sin(u / 9.5 + phase)
+      );
+    case "Germany": {
+      const field =
+        0.53 * Math.tanh(2.5 * sin(u / 47 + phase)) +
+        0.29 * Math.tanh(1.7 * sin(u / 19)) +
+        0.19 * sin(u / 88);
+      const range =
+        0.56 * Math.tanh(3.2 * sin(u / 73)) +
+        0.33 * Math.tanh(2.3 * sin(u / 42 + phase)) +
+        0.14 * sin(u / 13);
+      const blend = rangeWeight(character, d);
+      return (1 - blend) * field + blend * range;
+    }
+  }
+}
+
+function profile({ len, biome, variant, seed, character = {} }) {
   const phase = ((seed % 257) / 257) * 2 * PI;
   function base(d) {
     const u = d / (1 - biome * 0.029);
@@ -31,12 +87,28 @@ function profile({ len, biome, variant, seed }) {
     );
   }
   const pairs = [];
-  if (biome === 1 || variant === 2) {
-    const first = biome === 1 ? [144, 246, 185][variant] : 590;
-    const spacing =
-      biome === 1 ? [520, 495, 655][variant] : [1340, 0, 1620, 1900][biome];
+  const regional = !!character.rhythm;
+  const hasPasses = regional
+    ? !(
+        (character.country === "Germany" && variant === 1) ||
+        (character.country === "Wales" && variant === 0)
+      )
+    : biome === 1 || variant === 2;
+  if (hasPasses) {
+    const first = regional
+      ? character.passes[0] + variant * 51
+      : biome === 1
+        ? [144, 246, 185][variant]
+        : 590;
+    const spacing = regional
+      ? character.passes[1] * [1, 0.9, 1.15][variant]
+      : biome === 1
+        ? [520, 495, 655][variant]
+        : [1340, 0, 1620, 1900][biome];
     for (let d = first, i = 0; d + 260 < len; i++) {
-      const radius = (biome === 1 ? 16 : 21) + 2 * ((i + variant) % 3);
+      const radius =
+        (biome === 1 ? 16 : character.country === "Greece" ? 17 : 21) +
+        2 * ((i + variant) % 3);
       const length = PI * radius + 8;
       const gap = 45 + 8 * ((i + 1) % 3);
       const start = d - length / 2;
@@ -50,12 +122,15 @@ function profile({ len, biome, variant, seed }) {
       });
       // Preserve the original Turini landmarks. Elsewhere, vary the length
       // of the approach and the rhythm of the following section by stage.
-      d += spacing * (variant === 0 ? 1 : 1 + 0.17 * sin(i * 2.7 + phase));
+      d +=
+        spacing *
+        (!regional && variant === 0 ? 1 : 1 + 0.17 * sin(i * 2.7 + phase));
     }
   }
   function heading(d) {
     let a;
-    if (variant === 0) a = -Math.atan(base(d + 0.5) - base(d - 0.5));
+    if (regional) a = regionalHeading(character, d, phase);
+    else if (variant === 0) a = -Math.atan(base(d + 0.5) - base(d - 0.5));
     else {
       const u = d / [1, 0.9, 0.82, 1.15][biome];
       a =
@@ -65,7 +140,9 @@ function profile({ len, biome, variant, seed }) {
         0.11 * sin(u / 10.5 + biome);
       if (variant === 2) a = 0.83 * a + 0.32 * sin(u / 172);
     }
-    a *= ease((d - 12) / 32) * ease((len - d - 18) / 42);
+    a *=
+      ease((d - 12) / (regional ? 46 : 32)) *
+      ease((len - d - 18) / (regional ? 48 : 42));
     for (const { start, length, gap, end, direction } of pairs) {
       if (d < start - 108 || d > end + 108) continue;
       if (d < start) return a * ease((start - d - 60) / 48);
@@ -81,7 +158,7 @@ function profile({ len, biome, variant, seed }) {
   // Put blind crests before braking zones. Away from the passes the crests
   // are broader and less frequent on snow than on the Finnish gravel roads.
   const crests = pairs.map(({ start }) => start - 23);
-  const spacing = [305, 515, 450, 390][biome];
+  const spacing = character.crestGap ?? [305, 515, 450, 390][biome];
   for (
     let d = 104 + (variant ? seed % 105 : biome * 32);
     d < len - 65;
@@ -99,7 +176,14 @@ function profile({ len, biome, variant, seed }) {
       (9 / 147) * cos(u / 147);
     const terrain = rolling * [1, 0.93, 0.67, 0.85][biome];
     let grade = terrain;
-    if (variant === 1) {
+    if (regional) {
+      const scale = character.country === "Germany" ? 0.46 : 0.76;
+      const trend = character.rises[variant];
+      grade =
+        terrain * scale +
+        (variant === 2 ? trend * sin(d / 670 + phase) : trend) +
+        0.027 * sin(d / 218 + phase);
+    } else if (variant === 1) {
       // The short technical stages descend through successive braking zones.
       grade =
         0.65 * terrain +
@@ -138,6 +222,7 @@ export function createRoute({
     biome,
     variant,
     seed,
+    character,
   });
   const count = Math.ceil(len);
   const step = len / count;

@@ -1,3 +1,4 @@
+import { historic } from "./historic.js";
 import {
   vehicleState,
   stepVehicle as updateHandling,
@@ -133,6 +134,7 @@ const setups = [
     brake: 16,
     stability: 6.4,
   },
+  ...historic.map((entry) => entry.chassis),
 ];
 
 function sampleRoad(body, course) {
@@ -175,6 +177,7 @@ export function resetVehicle(body, course, car, vehicle, pos) {
   for (const c of corners) c.arm = c.z - centerZ;
   Object.assign(body, {
     d: pos,
+    footprint: car.userData.footprint,
     X: course.route ? 0 : course.x(pos),
     ...vehicleState(course.yaw(pos)),
     damage: 0,

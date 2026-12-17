@@ -1,3 +1,6 @@
+import { safariHerd, pasture } from "./wildlife.js";
+import { regionalProps, regionalRoad } from "./regional-scenery.js";
+import { isConcrete } from "./regions.js";
 import { tree, understory } from "./vegetation.js";
 import { box, crowdSite, spectators, mountainRoad } from "./landmarks.js";
 import { bridge, crossing, village, house } from "./settlements.js";
@@ -48,6 +51,24 @@ function escarpment(b, at, d, extent) {
   }
 }
 
+// The ploughed shelf joins the individual piles between snow poles.
+function snowbank(b, at, d, side) {
+  function edge(z) {
+    const height = 0.73 + 0.18 * cos(z * 0.31) + 0.17 * sin(z * 0.58 + side);
+    const lane = 5.38 + 0.09 * sin(z * 0.83);
+    return [
+      at(z, side * lane, -0.15),
+      at(z, side * (lane + 0.22), height * 0.66),
+      at(z, side * (lane + 0.64), height),
+      at(z, side * (lane + 1.94), -0.13),
+    ];
+  }
+  const a = edge(d),
+    c = edge(d + 2);
+  for (let i = 0; i < 3; i++)
+    b.quad(a[i], a[i + 1], c[i + 1], c[i], [0xbbd2e7, 0xe8f2fd, 0xffffff][i]);
+}
+
 function ford(b, at, d, rand, limit) {
   for (let i = 0; i < 20; i++) {
     const x = (rand() - 0.5) * 22;
@@ -75,6 +96,7 @@ function ford(b, at, d, rand, limit) {
 }
 
 function grassTuft(b, at, d, lane, grass, rand, dry) {
+  b = b.rigid?.(d) ?? b;
   const [x, y, z] = at(d, lane, -0.04);
   const height = (0.11 + rand() ** 2 * 0.42) * (dry ? 1.4 : 1);
   const color = rand() < 0.3 ? (dry ? 0xf5c873 : 0xb6b860) : grass;
@@ -91,7 +113,7 @@ function grassTuft(b, at, d, lane, grass, rand, dry) {
   }
 }
 
-function pothole(b, at, { d, lane, depth }) {
+function pothole(b, at, { d, offset: lane, depth }) {
   const center = at(d, lane, 0.014);
   let edge, rim;
   for (let i = 0; i <= 10; i++) {
@@ -142,6 +164,9 @@ export function drawScenery({
   props = [],
 }) {
   const at = (d, u, h = 0) => [u, ground(d, u) + h, -d];
+  const { country } = character;
+  const regional = !!character.rhythm;
+  const cliffs = character.cliff ?? (n === 1 && !regional);
   terrain.draw(surface, from, road, grass);
   for (const hole of terrain.holes)
     if (hole.d >= from && hole.d < from + 80) pothole(b, at, hole);
@@ -149,13 +174,34 @@ export function drawScenery({
     from >= 0 &&
     from % 400 === 0 &&
     (n === 0 || n === 2) &&
+    !regional &&
     !features.siteAt(from + 42) &&
     limit(from + 42, -1) > 16;
-  if (cabin) house(b, at, from + 42, -1, 10.4, 6, n, rand, character);
+  if (cabin) {
+    const first = from === 0 && !character.variant;
+    const style = first
+      ? {
+          ...character,
+          farm: true,
+          facades: n === 0 ? [0xf5c447] : [0xad3129],
+          roof: n === 0 ? 0x934537 : 0xf5f8fc,
+        }
+      : character;
+    house(b, at, from + 42, -1, 10.4, first ? 8 : 6, n, rand, style);
+  }
   for (let d = from; d < from + 80; d += 2) {
     const site = features.siteAt(d + 1);
     if (site?.type === "bridge") {
-      bridge(b, at, d, site, obstacles, n, terrain.waterLevels.get(site));
+      bridge(
+        b,
+        at,
+        d,
+        site,
+        obstacles,
+        n,
+        terrain.waterLevels.get(site),
+        features.halfWidth(d),
+      );
       continue;
     }
     if (site?.type === "village") {
@@ -165,14 +211,30 @@ export function drawScenery({
     if (site?.type === "crossing" && d === site.center)
       crossing(b, at, d, obstacles, limit);
     const tunnel = features.inTunnel(d + 1);
+    const fafe =
+      country === "Portugal" && character.variant === 0 && d >= 44 && d < 56;
+    const turini =
+      country === "Monaco" && character.variant === 0 && d >= 132 && d < 152;
     const crowd =
-      crowdSite(d, len) && !site && !tunnel && !features.inWater(d + 1);
+      (crowdSite(d, len) || fafe || turini) &&
+      !site &&
+      !tunnel &&
+      !features.inWater(d + 1);
     const crowdSide = (n === 1 ? 1 : -1) * (Math.floor(d / 320) % 2 ? -1 : 1);
-    if (crowd) spectators(b, d, crowdSide, at, n, obstacles, props, character);
+    if (crowd) {
+      const row = fafe ? (d - 44) / 2 : turini ? (d - 132) / 2 : undefined;
+      spectators(b, d, crowdSide, at, n, obstacles, props, character, row);
+      if (fafe)
+        spectators(b, d, -crowdSide, at, n, obstacles, props, character, row);
+    }
     const wall =
-      n === 1 && (tunnel || (!site && !crowd && d > 18 && d % 200 < 100));
-    if (wall) mountainRoad(b, d, at, obstacles, tunnel);
-    if (tunnel) continue;
+      tunnel || (cliffs && !site && !crowd && d > 18 && d % 200 < 100);
+    if (wall) mountainRoad(b, d, at, obstacles, features.inTunnel);
+    if (tunnel) {
+      if (country === "Japan")
+        regionalRoad(b, at, d, character, features.halfWidth(d));
+      continue;
+    }
     if (features.inWater(d + 1)) {
       ford(b, at, d, rand, limit);
       continue;
@@ -180,16 +242,31 @@ export function drawScenery({
 
     const w = features.halfWidth(d);
     const snow = n === 2;
+    if (regional && !site) regionalRoad(b, at, d, character, w);
     const stone =
       character.stone ?? [0x948578, 0x897d70, 0xb8cdda, 0x995d42][n];
     for (const s of [-1, 1]) {
       const extent = limit(d, s);
+      const field =
+        country === "Wales" && s === 1 && d % 480 >= 56 && d % 480 < 140;
+      const safari = country === "Kenya" && s === 1 && d >= 146 && d < 202;
       if (!site && !crowd) {
-        if (n === 1 && s === -1 && d > 18 && (d % 128 < 72 || wall))
+        if (snow) snowbank(b, at, d, s);
+        if (field && d < len - 14) pasture(b, at, d, extent);
+        if (safari) safariHerd(b, at, d, extent);
+        if (regional && d >= 12 && d < len - 14)
+          regionalProps(b, at, d, s, extent, character, obstacles);
+        if (cliffs && s === -1 && d > 18 && (d % 128 < 72 || wall))
           escarpment(b, at, d, extent);
         if (rand() < (snow ? 0.1 : 0.43))
           understory(b, at, d + 1, s * (5.2 + rand() * 2.2), n, rand);
-        const radius = snow ? 0.98 + rand() * 0.36 : 0.15 + rand() ** 3 * 1.4;
+        const radius = snow
+          ? 0.98 + rand() * 0.36
+          : country === "Germany"
+            ? 0.09 + rand() * 0.23
+            : country === "Greece"
+              ? 0.36 + rand() ** 2 * 1.41
+              : 0.15 + rand() ** 3 * 1.4;
         const u = s * (5.2 + radius + rand() * (snow ? 0.35 : 2));
         if (abs(u) + radius < extent) {
           rock(b, at, d, u, radius, stone, rand, snow);
@@ -227,7 +304,7 @@ export function drawScenery({
         !site &&
         !(s > 0 && terrain.shore[d]) &&
         !(s < 0 && cabin && abs(d - from - 42) < 8) &&
-        !(s === crowdSide && crowd)
+        !(crowd && (s === crowdSide || fafe))
       ) {
         const count =
           character.density ??
@@ -239,8 +316,33 @@ export function drawScenery({
         const trees = Math.floor(count + rand());
         for (let i = 0; i < trees; i++) {
           const z = d + rand() * 2;
-          const u = 6.9 + rand() ** 1.65 * 43;
+          const clearance =
+            country === "Germany" && !isConcrete(character, d)
+              ? 32
+              : regional
+                ? 8.2
+                : 6.9;
+          const forest = country === "Japan" || country === "Wales";
+          const u =
+            clearance + rand() ** (forest ? 1.86 : 1.65) * (forest ? 33 : 43);
+          if (
+            regional &&
+            u < 20 &&
+            ((country === "Italy" && s === 1 && abs((d % 728) - 72) < 45) ||
+              (country === "Greece" && s === 1 && abs((d % 652) - 58) < 17) ||
+              (country === "Portugal" &&
+                s === -1 &&
+                abs((d % 650) - 58) < 23) ||
+              (country === "Japan" && s === 1 && abs((d % 618) - 54) < 21) ||
+              (country === "Wales" &&
+                abs((d % 192) - (s === 1 ? 52 : 148)) < 5))
+          )
+            continue;
           if (u + 2 > extent || (abs(z) < 12 && u < 12)) continue;
+          if (cliffs && s < 0 && u > 7.6 && u < 17.3) continue;
+          if ((field || safari) && u < 31) continue;
+
+          if (cabin && s === -1 && u < 18 && abs(d - from - 42) < 23) continue;
           if (
             z < 5 &&
             z > -115 &&
@@ -253,37 +355,60 @@ export function drawScenery({
           const h =
             (n === 3 ? 3.5 + rand() * 4.6 : 4.7 + rand() * 9.8) *
             (z < 0 && s > 0 ? 0.68 : 1);
-          tree(b, at, z, s * u, h, character.leaf ?? leaf, n, rand);
+          const height =
+            h *
+            (country === "Japan"
+              ? 1.38
+              : country === "Portugal"
+                ? 1.6
+                : country === "Greece"
+                  ? 0.8
+                  : 1);
+          tree(
+            b,
+            at,
+            z,
+            s * u,
+            height,
+            character.leaf ?? leaf,
+            n,
+            rand,
+            country,
+          );
           if (u < 10.5) {
             const p = at(z, s * u);
             obstacles.add(p, p, 0.26, "tree");
           }
         }
       }
-      if (site || wall || (crowd && s === crowdSide)) continue;
+      if (site || wall || (crowd && (s === crowdSide || fafe))) continue;
       if (d % 16 === 0) {
         const p = at(d, s * (w + 0.66));
-        box(b, p, 0.125, 0.75, 0.115, snow ? 0xdc4424 : 0xeee8da);
+        const high = snow ? 1.84 : 0.75;
+        box(b, p, 0.125, high, 0.115, snow ? 0xdc4424 : 0xeee8da);
         box(
           b,
-          [p[0], p[1] + 0.62, p[2]],
+          [p[0], p[1] + high - 0.13, p[2]],
           0.14,
           0.15,
           0.13,
           snow ? 0xffefe3 : 0xee4e2a,
+          "reflector",
         );
       }
+      if (country === "Germany" || field) continue;
       if (((d % 110) + 110) % 110 < 42) {
         const u = s * 5.95;
+        const top = snow ? 1.47 : 0.82;
         obstacles.add(at(d, u), at(d + 2, u), 0.06, "barrier");
         b.quad(
-          at(d, u, 0.69),
-          at(d, u, 0.82),
-          at(d + 2, u, 0.82),
-          at(d + 2, u, 0.69),
+          at(d, u, top - 0.13),
+          at(d, u, top),
+          at(d + 2, u, top),
+          at(d + 2, u, top - 0.13),
           d % 4 ? 0xffffff : 0xff462a,
         );
-        if (d % 4 === 0) box(b, at(d, u), 0.08, 0.99, 0.08, 0x554331);
+        if (d % 4 === 0) box(b, at(d, u), 0.08, top + 0.17, 0.08, 0x554331);
       }
     }
   }

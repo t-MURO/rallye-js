@@ -2,7 +2,7 @@ import * as T from "three";
 import { batch } from "./stage-mesh.js";
 
 // Use one local texture atlas for both gates and every direction board.
-function signAtlas(country) {
+function signAtlas(country, festival) {
   const canvas = document.createElement("canvas");
   canvas.width = 2048;
   canvas.height = 1024;
@@ -78,6 +78,18 @@ function signAtlas(country) {
       }
     });
   }
+  if (festival)
+    tile("fafe", 804, 408, 1238, 274, (w, h) => {
+      rect(0, 0, w, h, "#126547");
+      rect(w * 0.4, 0, w * 0.6, h, "#c0272b");
+      for (const x of [0, w - 210])
+        for (let i = 0; i < 5; i++)
+          for (let j = 0; j < 6; j++) {
+            if ((i + j) % 2) rect(x + 42 * i, 46 * j, 42, 46, white);
+          }
+      rect(0, h - 11, w, 11, "#efb637");
+      label("FAFE", w / 2, h / 2 + 4, 224, white, 686);
+    });
   for (const [i, name] of ["S1", "S2", "S3", "150 M"].entries()) {
     tile(name, i * 366, 696, 360, 278, (w, h) => {
       rect(0, 0, w, h, ink);
@@ -96,9 +108,11 @@ function signAtlas(country) {
 export function raceSigns(course) {
   const { scene, route, ground, len, propsMaterial } = course;
   const structure = batch(scene);
-  const { map, tiles } = signAtlas(course.country);
+  const festival = course.country === "Portugal" && course.variant === 0;
+  const { map, tiles } = signAtlas(course.country, festival);
   const verts = [],
-    uv = [];
+    uv = [],
+    light = [];
   const point = (d, lane, h) => {
     const p = route.point(d, lane);
     return [p.x, h, p.z];
@@ -121,6 +135,9 @@ export function raceSigns(course) {
         z - offset * Math.sin(yaw),
       );
       uv.push(u ? u1 : u0, v ? v1 : v0);
+      light.push(
+        key === "start" || key === "finish" || key === "fafe" ? -1 : 1,
+      );
     }
   }
   function strut(a, b, r, color) {
@@ -204,6 +221,25 @@ export function raceSigns(course) {
   }
   gate(8, "start");
   gate(len, "finish");
+  if (festival) {
+    const d = course.reverse ? len - 42 : 42;
+    const base = route.y(d) + 0.5;
+    for (const s of [-1, 1]) {
+      const pole = (lane, h) => point(d, s * lane, base + h);
+      for (const lane of [5.65, 6.18])
+        strut(pole(lane, -1.7), pole(lane, 6.42), 0.095, 0x29303c);
+      for (let i = 0; i < 8; i++) {
+        const left = i % 2 ? 5.65 : 6.18;
+        strut(
+          pole(left, i * 0.57),
+          pole(11.83 - left, (i + 1) * 0.57),
+          0.048,
+          0xb5b7b4,
+        );
+      }
+    }
+    panel("fafe", d - 0.12, 0, base + 4.32, 12.76, 2.24);
+  }
 
   function board(key, d, s, width, height) {
     const lane = (course.halfWidth(d) + 0.68) * s;
@@ -234,10 +270,13 @@ export function raceSigns(course) {
   const geometry = new T.BufferGeometry();
   geometry.setAttribute("position", new T.Float32BufferAttribute(verts, 3));
   geometry.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
+  geometry.setAttribute("rallyLight", new T.Int8BufferAttribute(light, 1));
   const signs = new T.Mesh(
     geometry,
     new T.MeshBasicMaterial({ map, side: T.DoubleSide }),
   );
+  signs.material.color = propsMaterial.color;
+  course.signMaterial = signs.material;
   scene.add(signs);
   const lights = [];
   const shape = new T.CircleGeometry(0.122, 16);

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
-import { sampleClimate } from "./climate.js";
+import { sampleClimate, roadWetness } from "./climate.js";
 import { carFinish } from "./atmosphere.js";
 import { createTracks } from "./tracks.js";
 import { createRoute } from "./routes.js";
@@ -67,6 +67,7 @@ test("weather changes visibility and grip, lights follow the car, shelter stops 
     },
   };
   const car = new T.Group();
+  car.userData.lightPod = new T.Group();
   car.position.set(1, 2, -15);
   car.updateMatrixWorld(true);
   const body = { v: 18, d: 15, slip: 0 };
@@ -79,6 +80,7 @@ test("weather changes visibility and grip, lights follow the car, shelter stops 
   tick();
   const clear = scene.fog.density;
   assert.equal(api.grip, 1);
+  assert.equal(car.userData.lightPod.visible, false);
   assert.equal(lamp.intensity, 0);
   api.configure("Rain", "Night");
   tick();
@@ -91,6 +93,7 @@ test("weather changes visibility and grip, lights follow the car, shelter stops 
   for (let i = 0; i < 20; i++) tick();
   assert.equal(lamp.intensity, 0);
   assert.equal(blades, 0);
+  assert.equal(car.userData.lightPod.visible, true);
   const dirty = marks;
   assert.ok(dirty > 50);
   body.d = 45;
@@ -111,6 +114,7 @@ test("weather changes visibility and grip, lights follow the car, shelter stops 
   tick();
   assert.equal(api.current, "Rain");
   assert.ok(api.wipers && rain.visible);
+  assert.equal(car.userData.lightPod.visible, true);
   api.toggleWipers();
   tick();
   assert.equal(api.wipers, false);
@@ -301,4 +305,12 @@ test("tarmac marks require a skid and their storage remains bounded on long stag
   assert.equal(geometry.drawRange.count, geometry.index.count);
   assert.equal(gravel.count, 0);
   assert.ok(geometry.attributes.position.getZ(0) < -5000);
+});
+
+test("wet Welsh surfaces still spray after rain, while a dry location clears", () => {
+  assert.equal(roadWetness("Wales", 0, 0), 0.32);
+  assert.equal(roadWetness("Wales", 0, 1), 0);
+  assert.equal(roadWetness("Wales", 1, 0), 1);
+  assert.equal(roadWetness("Greece", 0, 0), 0);
+  assert.ok(roadWetness("Wales", 0.5, 0) > 0.5);
 });

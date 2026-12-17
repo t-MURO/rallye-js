@@ -1,3 +1,4 @@
+import { stages } from "./locations.js";
 import { chromium } from "playwright";
 import { driveLine } from "./test-driver.mjs";
 import { createServer } from "vite";
@@ -114,7 +115,7 @@ try {
   await page.click("#championship");
   await shot("intro");
   await page.getByText("Start championship", { exact: true }).click();
-  for (let stage = 0; stage < 4; stage++) {
+  for (let stage = 0; stage < stages.length; stage++) {
     await page.waitForFunction(
       (stage) => testRace.state === "race" && testRace.stage === stage,
       stage,
@@ -141,7 +142,7 @@ try {
     await page.waitForFunction(
       () => !document.querySelector("#countdown").textContent,
     );
-    const position = [55, 255, 95, 160][stage];
+    const position = [55, 255, 95, 160][stage] ?? 145;
     const calls = await page.evaluate((d) => testRace.sample(d, 24), position);
     console.log("cockpit draw calls", stage, calls);
     assert.ok(calls > 0);
@@ -164,7 +165,7 @@ try {
       await page.evaluate(() => testRace.rally.results.length),
       stage + 1,
     );
-    if (stage < 3) {
+    if (stage < stages.length - 1) {
       const repair = page.getByText(/Repair & continue/);
       if (await repair.count()) {
         const cost = await page.evaluate(() => testRace.rally.repairCost);
@@ -178,14 +179,22 @@ try {
     }
   }
   assert.equal(await page.innerText("#modal h2"), "CHAMPIONSHIP FINISH");
-  assert.equal(
-    await page.evaluate(
-      () =>
-        Object.keys(localStorage).filter((k) => k.startsWith("rallye-ghost-"))
-          .length,
-    ),
-    4,
-  );
+  await page.waitForFunction(async (total) => {
+    const db = await new Promise((resolve, reject) => {
+      const open = indexedDB.open("rallye-js");
+      open.onsuccess = () => resolve(open.result);
+      open.onerror = () => reject(open.error);
+    });
+    try {
+      return await new Promise((resolve, reject) => {
+        const request = db.transaction("ghosts").objectStore("ghosts").count();
+        request.onsuccess = () => resolve(request.result === total);
+        request.onerror = () => reject(request.error);
+      });
+    } finally {
+      db.close();
+    }
+  }, stages.length);
   await page.getByText("Watch replay", { exact: true }).click();
   await page.keyboard.press("Escape");
   await page.waitForSelector("#modal[open]");

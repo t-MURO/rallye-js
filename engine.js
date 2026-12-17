@@ -1,3 +1,5 @@
+import { historicSounds, synthBank } from "./combustion.js";
+import { historic } from "./historic.js";
 import { outputFor } from "./audio-output.js";
 import { drivetrains } from "./drivetrain.js";
 import impreza from "./sounds/impreza.wav?inline";
@@ -35,6 +37,7 @@ const profiles = [
     flutter: 11,
     pops: 0.56,
   },
+  ...historic.map(({ slug }) => historicSounds[slug]),
 ];
 const random = (lo, hi) => lo + (hi - lo) * Math.random();
 const clamp = (x) => Math.max(0, Math.min(1, x));
@@ -44,7 +47,12 @@ const banks = new Map();
 
 // Each recording contains five aligned sections, each 60 four-stroke cycles
 // at 512 samples/cycle. All voices share one clock to prevent phasing on shifts.
-async function bankFor(ctx, url) {
+async function bankFor(ctx, profile) {
+  if (!profile.bank) {
+    if (!banks.has(profile)) banks.set(profile, synthBank(ctx, profile));
+    return banks.get(profile);
+  }
+  const url = profile.bank;
   if (!banks.has(url))
     banks.set(
       url,
@@ -68,7 +76,7 @@ async function bankFor(ctx, url) {
 export async function makeEngine(ctx, index) {
   const spec = drivetrains[index],
     profile = profiles[index],
-    clips = await bankFor(ctx, profile.bank);
+    clips = await bankFor(ctx, profile);
   const sources = [];
   const master = ctx.createGain();
   master.gain.value = 0;
@@ -148,6 +156,7 @@ export async function makeEngine(ctx, index) {
     burst(time, 340, 0.53 * strength, 0.135, 1.3);
   }
   function release(t, intensity, shift) {
+    if (!profile.whistle) return;
     const count = shift ? 2 : Math.floor(random(3, 7));
     const flutter = profile.flutter * random(0.83, 1.14);
     for (let i = 0; i < count; i++) {
@@ -200,6 +209,7 @@ export async function makeEngine(ctx, index) {
       water = false,
       wipers = false,
       rain = 0,
+      wetness = rain,
     },
     time = ctx.currentTime,
   ) {
@@ -252,7 +262,9 @@ export async function makeEngine(ctx, index) {
       Math.min(4, (4 * (rev - 0.16)) / 0.84 + tone * load - 0.44 * (1 - load)),
     );
     const volume =
-      (0.16 + 0.14 * rev + 0.25 * load + 0.094 * boost) * (cut ? 0.42 : 1);
+      (profile.collector ? 0.58 : 1) *
+      (0.16 + 0.14 * rev + 0.25 * load + 0.094 * boost) *
+      (cut ? 0.42 : 1);
     layers.forEach(({ source, amp }, i) => {
       set(source.playbackRate, rate, 0.019);
       const blend = Math.cos(Math.min(1, Math.abs(morph - i)) * Math.PI * 0.5);
@@ -269,10 +281,10 @@ export async function makeEngine(ctx, index) {
     set(intake.amp, load * (0.028 + 0.069 * rev) * attack);
     set(
       turbo.frequency,
-      profile.whistle * (0.39 + 0.61 * boost + 0.035 * variation),
+      (profile.whistle || 1000) * (0.39 + 0.61 * boost + 0.035 * variation),
       0.064,
     );
-    set(spool.amp, boost * (index === 1 ? 0.121 : 0.075));
+    set(spool.amp, profile.whistle ? boost * (index === 1 ? 0.121 : 0.075) : 0);
     set(road.frequency, surface === 1 ? 410 : surface === 2 ? 170 : 270);
     set(
       rolling.amp,
@@ -280,7 +292,7 @@ export async function makeEngine(ctx, index) {
         ((surface === 1 ? 0.037 : 0.078) +
           Math.min(0.17, Math.abs(slip) * 0.26 + rearLock * 0.09)),
     );
-    const wet = water ? 1 : rain;
+    const wet = water ? 1 : wetness;
     const rollingSpeed = airborne ? 0 : clamp(moving / 28);
     set(spray.frequency, 980 + rollingSpeed * 1350);
     set(wetTires.amp, wet * rollingSpeed * (water ? 0.22 : 0.069));

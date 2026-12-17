@@ -10,6 +10,17 @@ export function driveLine(course, body, inputs) {
   const turn = Math.atan2(Math.sin(diff), Math.cos(diff));
   inputs.axis = Math.max(-1, Math.min(1, turn * 4.4));
   let speed = 26;
+  // Commit to an entry speed before a blind jump or downhill village
+  // approach. A late correction in the air cannot change the car's line.
+  if (Array.isArray(course.features)) {
+    for (const site of course.features) {
+      if (site.start > d + 105) break;
+      if (site.end < d || site.type === "bridge") continue;
+      const target = site.type === "village" ? 16 : 19;
+      const room = Math.max(0, site.start - d - 32);
+      speed = Math.min(speed, Math.sqrt(target ** 2 + 10 * course.grip * room));
+    }
+  }
   for (let t = 0; t <= 60; t += 5) {
     const bend = Math.abs(course.yaw(d + t + 5) - course.yaw(d + t - 5)) / 10;
     const grip = course.grip * (course.onIce?.(d + t) ? 0.48 : 1);

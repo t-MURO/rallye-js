@@ -2,7 +2,7 @@
 
 The standalone release includes the features listed below. Open [the local game](http://127.0.0.1:4173/) while the server is running. See [development and test instructions](DEVELOPMENT.md) to reproduce the release.
 
-Choose **Stage setup** for the route, elevation profile, weather and light. Choose **Championship** to drive all four countries in one car. **Settings** includes spoken calls, cockpit field of view, personal-best ghost and controller calibration.
+Choose **Stage setup** for the route, elevation profile, weather and light. Choose **Championship** to drive all ten countries in one car. **Settings** includes spoken calls, cockpit field of view, personal-best ghost and controller calibration.
 
 ## 1. Handling and the build
 
@@ -16,6 +16,12 @@ Choose **Stage setup** for the route, elevation profile, weather and light. Choo
 
 Steering is manual. The handling tests cover hands-off steering and a Finnish crest taken at two speeds.
 
+## Historic garage
+
+- [x] Drive 15 cars from 1975 to 2004. Filter by Group 4, Group B, Group A and WRC.
+- [x] Match vehicle length, width and wheel locations to the models for barrier and tree contacts.
+- [x] Model rear-wheel drive, all-wheel drive, naturally aspirated, supercharged, turbocharged and twincharged engines.
+
 ## 2. Stages
 
 The stages use fictional routes inspired by their locations. Each country has three routes including an endurance stage. All can be driven in either direction with separate personal bests.
@@ -24,12 +30,18 @@ The stages use fictional routes inspired by their locations. Each country has th
 - [x] Stream nearby road and scenery sections while racing, resetting and replaying.
 - [x] Show animated spectators, camera flashes, start lights and direction boards.
 
-| Stage | In the current build | Additional features |
-| --- | --- | --- |
-| Finland · Ouninpohja | Gravel, crests, jumps, lakes, wooden cabins and forest | Variable forest density |
-| Monaco · Col de Turini | Patched tarmac, edge lines and cliffs | Hairpins, tunnels and stone walls |
-| Sweden · Värmland | Snowbanks, packed tracks, drifts and frozen lakes | Ice patches and snowfall |
-| Kenya · Lake Naivasha | Washouts, corrugated dirt, rocks, dust and acacias | Deeper ruts, larger dust clouds and river crossings |
+| Country | Stages (km) | Surface | Roadside features |
+| --- | --- | --- | --- |
+| Finland | Ouninpohja 3.24 · Päijälä 4.88 · Lake District 13.60 | Gravel | Blind crests, a yellow farmhouse jump, forest cabins and lakes |
+| Monaco | Col de Turini 3.82 · Peïra Cava 5.46 · Alpine Traverse 11.52 | Tarmac | Patched asphalt, clifftop roads, hairpin crowds and tunnels |
+| Sweden | Värmland 2.96 · Finnskogen 4.28 · Icebound Lakes 10.80 | Snow | Snow poles, timber huts, ploughed banks, ice patches and frozen lakes |
+| Kenya | Lake Naivasha 4.15 · Sleeping Warrior 5.98 · Rift Valley 16.40 | Gravel | Corrugated dirt, acacias, washouts and giraffes beyond the ford |
+| Greece | Bauxites 4.36 · Elatia 6.14 · Parnassus 14.72 | Gravel | Rocky mountain cuts, rough bends and blue-domed chapels |
+| Portugal | Fafe 3.92 · Arganil 5.86 · Serra da Lousã 13.94 | Gravel | Red earth, hillside windmills, a spectator arch and the Fafe jump |
+| Japan | Isegami 3.78 · Ena 5.26 · Mikawa Highlands 12.64 | Tarmac | Narrow cedar lanes, shrine gates, convex mirrors and tunnels |
+| Wales | Dyfi 4.08 · Hafren 5.62 · Clocaenog Forest 15.18 | Gravel | Muddy ruts, timber stacks, grazing sheep, dry-stone walls and fords |
+| Italy | Sanremo 4.24 · Colle d’Oggia 5.74 · Ligurian Alps 13.88 | Tarmac | Cliffside switchbacks, olive terraces, bell towers and tunnels |
+| Germany | Mosel 3.86 · Baumholder 5.46 · Saar Valley 14.26 | Tarmac and concrete | Vineyard lanes, concrete training roads and roadside tank blocks |
 
 - [x] Place spectators, photographers, marshals and sponsor banners at safe viewing points.
 - [x] Review each stage from the cockpit at racing speed. Check scenery placement, road edges and rendering cost in mobile emulation.
@@ -62,7 +74,7 @@ The stages use fictional routes inspired by their locations. Each country has th
 
 - [x] Record a personal-best ghost for each car and stage. Provide a visibility toggle and discard incompatible recordings after route changes.
 - [x] Show sector times and signed green/red differences against the best completed run.
-- [x] Combine all four countries into a championship with cumulative times, penalties and repairs.
+- [x] Combine all ten countries into a championship with cumulative times, penalties and repairs.
 - [x] Support controllers with analog steering, throttle and braking, configurable dead zones and clear button prompts.
 
 ## 7. Cameras and presentation
@@ -71,10 +83,13 @@ The stages use fictional routes inspired by their locations. Each country has th
 - [x] Preview the route and elevation before starting each stage.
 - [x] Add a finish celebration and cinematic replay with a skip option.
 
+- [x] Fit removable auxiliary lights to ten cars when preparing for dusk, night, fog or changing conditions.
+- [x] Store personal-best traces in IndexedDB and migrate existing local recordings.
+
 ## Verification
 
 - Automated tests cover controls, damage, vehicle dynamics, road geometry, timing, weather, speech, ghosts and replays.
 - Chrome loaded every car and country from the standalone HTML and the localhost release. Checks included fullscreen, view changes, the countdown, pause, recovery and restart controls.
-- A simulated driver completed the original four championship stages in rain at dusk. The separate route test covered all 24 original-country routes and directions in changing weather. The event check exercised repair costs, replay playback and skipping, all four ghost saves and the final standings.
+- A simulated driver completed the ten championship stages in rain at dusk. The separate driving test exercised all 900 car, route and direction combinations under changing weather. Automated driving checks use simulated inputs, with recoveries allowed after a crash. The event check exercised repair costs, replay playback and skipping, all ten ghost saves and the final standings.
 - The mobile check used Chrome touch emulation with a simulated standard gamepad. Rendering cost varies with stage, weather and view. Actual phone frame rates and physical controller compatibility remain unverified.
-- Offline Web Audio rendered eight mixes across four cars in both exterior and cockpit views. All stayed below digital clipping. Speech availability and local record storage depend on the browser.
+- Offline Web Audio rendered 30 mixes across 15 cars in both exterior and cockpit views. All stayed below digital clipping. Spoken directions use the offline audio bank. Saved records depend on the browser’s storage quota.

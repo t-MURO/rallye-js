@@ -10,6 +10,7 @@ import { gameAudio } from "./engine";
 import { modelCredits } from "./credits";
 import { soundCredits, radioCredits } from "./soundCredits";
 import { cars } from "./garage.js";
+import { flag, openGallery, moveInGallery } from "./gallery.js";
 import { buildCar } from "./car";
 import { drivetrains, gearLabel } from "./drivetrain.js";
 import { stages, makeStage } from "./stage";
@@ -141,7 +142,7 @@ function sampleConditions(distance) {
   if (conditions === "Dynamic") weather.sample(distance);
   course.weather = weather.current ?? conditions;
   course.grip = stages[stage][4] * weather.grip;
-  course.wetness = weather.rain ?? Number(conditions === "Rain");
+  course.wetness = weather.wetness;
   course.snowfall = weather.snow ?? Number(conditions === "Snow");
 }
 function stageSetup() {
@@ -196,12 +197,9 @@ function changeStage(i, variant, reverse) {
   $("country").textContent = country.toUpperCase();
   $("track").textContent = track + (course.reverse ? " · Reverse" : "");
   $("track").title = "Choose a stage and direction";
-  $("flag").style.background = [
-    "linear-gradient(90deg,transparent 28%,#064597 28% 47%,transparent 47%),linear-gradient(white 37%,#064597 37% 63%,white 63%)",
-    "linear-gradient(#e12443 50%,white 50%)",
-    "linear-gradient(90deg,transparent 28%,#ffd82e 28% 47%,transparent 47%),linear-gradient(#065596 37%,#ffd82e 37% 63%,#065596 63%)",
-    "linear-gradient(black 30%,white 30% 35%,#bd182c 35% 65%,white 65% 70%,green 70%)",
-  ][stage];
+  $("flag").innerHTML = flag(stage);
+  $("countryCount").textContent =
+    String(stage + 1).padStart(2, "0") + " / " + stages.length;
   $("stats").innerHTML =
     "<span>" +
     icon('<path d="M4 20 9 4m11 16L15 4m-3 0v3m0 4v3m0 4v2"/>') +
@@ -215,14 +213,6 @@ function changeStage(i, variant, reverse) {
     ) +
     '<span id="conditions"></span></span>';
   applyConditions();
-  $("dots").innerHTML = "";
-  stages.forEach(([name], j) => {
-    let b = document.createElement("button");
-    b.ariaLabel = name;
-    b.className = j === stage ? "active" : "";
-    b.onclick = () => loadStage(j);
-    $("dots").append(b);
-  });
   changeCar(vehicle);
 }
 let requestId = 0;
@@ -273,44 +263,50 @@ function removeCar() {
   }
 }
 function changeCar(i) {
-  removeCar();
   const id = ++requestId;
   $("model").dataset.quality = "loading";
   vehicle = (i + cars.length) % cars.length;
-  car = buildCar(vehicle);
+  const requested = vehicle;
   $("start").disabled = true;
-  vehicleReady = detailedCar(vehicle, renderer)
+  // Leave the previous paintwork on screen while the selected GLB loads.
+  // The procedural fallback is only built when the asset actually fails.
+  vehicleReady = detailedCar(requested, renderer)
+    .catch((err) => {
+      if (id !== requestId) return;
+      console.warn("Detailed model unavailable", err);
+      return buildCar(requested);
+    })
     .then((model) => {
       if (id !== requestId) return;
       removeCar();
       car = model;
       for (const pivot of car.userData.wheels) pivot.rotation.set(0, 0, 0);
       course.scene.add(car);
-      $("model").dataset.quality = "detailed";
+      $("model").dataset.quality = car.userData.detailed
+        ? "detailed"
+        : "fallback";
       reset(0);
       render();
-    })
-    .catch((err) => {
-      console.error(err);
-      if (id === requestId) $("model").dataset.quality = "fallback";
+      $("start").disabled = false;
     });
-  vehicleReady.finally(() => {
-    if (id === requestId) $("start").disabled = false;
-  });
-  course.scene.add(car);
   const [name, year, hp, weight] = cars[vehicle];
   $("model").textContent = name;
   const { gears, frontShare } = drivetrains[vehicle];
   const layout = frontShare === 0 ? "RWD" : frontShare === 1 ? "FWD" : "AWD";
-  $("era").textContent = year + "  /  " + cars[vehicle][6];
+  $("era").textContent =
+    year +
+    "  /  " +
+    cars[vehicle][6] +
+    "  ·  " +
+    String(vehicle + 1).padStart(2, "0") +
+    "/" +
+    cars.length;
   $("spec").innerHTML =
     `${hp} hp · ${layout} · <span class="ratios">${gears.length}-spd · </span>${weight.toLocaleString("en-US")}&nbsp;kg`;
   $("hood").setAttribute(
     "fill",
     "#" + cars[vehicle][4].toString(16).padStart(6, "0"),
   );
-  reset(0);
-  render();
 }
 function reset(pos) {
   inputs.shift = 0;
@@ -335,6 +331,7 @@ function render(dt = 0) {
   );
   const driver = car.userData.driver;
   const inside = !menu && view === 1;
+  body.raceTime = menu ? 0 : clock.elapsed;
   body.lights = weather.lights;
   body.wipers = weather.wipers;
   body.night = course.inTunnel?.(d)
@@ -492,7 +489,7 @@ function championshipIntro() {
     "CHAMPIONSHIP",
     `<p>${cars[vehicle][0]} · ${conditions} · ${daylight}</p>
    ${standings(entry, stages)}
-   <p class="hint">Four stages, one car. ${body.damageEnabled ? "Damage carries over. Between stages, repair for up to 20 seconds or keep your time and drive with reduced performance." : "Vehicle damage is off."}</p>`,
+   <p class="hint">${stages.length} stages, one car. ${body.damageEnabled ? "Damage carries over. Between stages, repair for up to 20 seconds or keep your time and drive with reduced performance." : "Vehicle damage is off."}</p>`,
     [
       [
         "Start championship",
@@ -652,7 +649,8 @@ function loop(now) {
     limiter: body.limiter,
     inside,
     speaking: radio.playing,
-    rain: course.inTunnel?.(d) ? 0 : course.wetness,
+    rain: course.inTunnel?.(d) ? 0 : weather.rain,
+    wetness: course.inTunnel?.(d) ? 0 : course.wetness,
     water: !!course.inWater?.(d),
     wipers: weather.wipers,
     slip,
@@ -769,6 +767,14 @@ $("modal").oncancel = (e) => {
 };
 $("skip").onclick = results;
 $("championship").onclick = championshipIntro;
+$("countryPicker").onclick = () =>
+  openGallery(dialog, "country", stage, (i) => {
+    if (i !== stage) loadStage(i);
+  });
+$("garage").onclick = () =>
+  openGallery(dialog, "vehicle", vehicle, (i) => {
+    if (i !== vehicle) changeCar(i);
+  });
 $("setup").onclick = $("track").onclick = stageSetup;
 $("lights").onclick = () => weather.toggleLights();
 $("wipers").onclick = () => weather.toggleWipers();
@@ -807,7 +813,10 @@ onkeydown = (e) => {
     return;
   }
   if (!loading.hidden) return;
-  if ($("modal").open) return;
+  if ($("modal").open) {
+    if (moveInGallery(document.activeElement, e.key)) e.preventDefault();
+    return;
+  }
   if (state === "replay") {
     if (!e.repeat && ["Space", "Enter", "Escape"].includes(e.code)) {
       e.preventDefault();
@@ -815,6 +824,8 @@ onkeydown = (e) => {
     }
     return;
   }
+  if (state === "menu" && e.code === "Space" && e.target.tagName === "BUTTON")
+    return;
   if (e.code === "Space" || e.code.startsWith("Arrow")) e.preventDefault();
   keys[e.code] = true;
   if (e.repeat) return;
@@ -862,12 +873,19 @@ startController((pad, previous) => {
   );
   Object.assign(padKeys, { axis, throttle, brake, Space: hand });
   if (!loading.hidden || !document.hasFocus()) return buttons;
-  if ($("modal").open) navigateDialog($("modal"), pressed);
-  else if (state === "menu") {
+  if ($("modal").open) {
+    const dir = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].find(
+      (_, i) => pressed(i + 12),
+    );
+    if (!dir || !moveInGallery(document.activeElement, dir))
+      navigateDialog($("modal"), pressed);
+  } else if (state === "menu") {
     if (pressed(14)) loadStage(stage - 1);
     else if (pressed(15)) loadStage(stage + 1);
     else if (pressed(4)) changeCar(vehicle - 1);
     else if (pressed(5)) changeCar(vehicle + 1);
+    else if (pressed(12)) $("countryPicker").click();
+    else if (pressed(13)) $("garage").click();
     else if (pressed(2)) stageSetup();
     else if (pressed(3)) championshipIntro();
     else if (pressed(0) || pressed(9)) start();

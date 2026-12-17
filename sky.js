@@ -36,7 +36,7 @@ export function createSky(scene, haze, sky, rand, info) {
     }),
   );
   scene.add(dome);
-  const mountains = panorama(scene, rand, info);
+  const mountains = panorama(scene, rand, info, dome.material.uniforms.low);
   return { sun, dome, mountains };
 }
 
@@ -99,7 +99,7 @@ const profiles = {
     colors: [0x485f41, 0x688065, 0x9ca99e],
   },
 };
-function panorama(scene, rand, { biome = 0, character } = {}) {
+function panorama(scene, rand, { biome = 0, character } = {}, horizon) {
   const profile =
     profiles[character?.country] ??
     profiles[["Finland", "Monaco", "Sweden", "Kenya"][biome]];
@@ -173,6 +173,26 @@ function panorama(scene, rand, { biome = 0, character } = {}) {
     transparent: true,
     depthWrite: false,
   });
+  // The valley meets the same haze as the streamed road and treeline.
+  // Atmospheric perspective is angular here, so the distant summits remain
+  // visible even when the camera sits high above a downhill hairpin.
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.horizonTint = horizon;
+    shader.vertexShader =
+      "varying float valley;\n" +
+      shader.vertexShader.replace(
+        "#include <project_vertex>",
+        `#include <project_vertex>
+      valley = 1.-smoothstep(-.015,.105,position.y/length(position.xz));`,
+      );
+    shader.fragmentShader =
+      "varying float valley; uniform vec3 horizonTint;\n" +
+      shader.fragmentShader.replace(
+        "#include <color_fragment>",
+        `#include <color_fragment>
+      diffuseColor.rgb = mix(diffuseColor.rgb, horizonTint, .08+.8*valley);`,
+      );
+  };
   material.forceSinglePass = true;
   const mountainMesh = mountain.finish(material);
   mountainMesh.renderOrder = -5;

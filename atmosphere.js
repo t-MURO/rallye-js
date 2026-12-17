@@ -106,21 +106,44 @@ if (rallyWet > .001 && rallyLane > .01) {
 }
 `;
 
+// The road is Lambert shaded by Three's spotlight. Scenery uses baked
+// vertex colours, so carry the same cone into that batch. Evaluate it at
+// vertices to keep mirrors and low-end GPUs inexpensive.
+const beamShader = `
+rallyBeam = vec2(0.,max(0.,-rallyLight));
+if (rallyLampOn > .0) {
+  vec3 ray = rallyWorld - rallyLamp;
+  float depth = dot(ray,rallyAxis);
+  float distanceSq = max(0.01,dot(ray,ray));
+  float cone = smoothstep(.845,.975,depth*inversesqrt(distanceSq));
+  float power = mix(.59/(1.+distanceSq*.0015),1.48,max(0.,rallyLight));
+  rallyBeam.x = cone*power*(1.-smoothstep(27.,76.,depth));
+}
+`;
+const propLight = `
+float evening = 1.-smoothstep(.07,.6,diffuse.b);
+diffuseColor.rgb += vec3(1.,.844,.63) * rallyBeam.x;
+diffuseColor.rgb += vec3(1.,.87,.64) * (rallyBeam.y * evening);
+#include <map_fragment>
+`;
+
 function patchStage(material, uniforms, road) {
   material.customProgramCacheKey = () => (road ? "rally-wet" : "rally-mist");
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
-    const lane = road ? "varying float rallyLane;" : "";
+    const lane = road ? "varying float rallyLane;" : "varying vec2 rallyBeam;";
     const varyings = "varying vec3 rallyWorld;" + lane;
     shader.vertexShader =
       varyings +
-      (road ? "attribute float roadMask;\n" : "\n") +
+      (road
+        ? "attribute float roadMask;\n"
+        : "attribute float rallyLight; uniform vec3 rallyLamp, rallyAxis; uniform float rallyLampOn;\n") +
       shader.vertexShader.replace(
         "#include <project_vertex>",
         `
         #include <project_vertex>
         rallyWorld = (modelMatrix*vec4(transformed,1.)).xyz;
-        ${road ? "rallyLane = roadMask;" : ""}
+        ${road ? "rallyLane = roadMask;" : beamShader}
       `,
       );
     shader.fragmentShader =
@@ -136,11 +159,16 @@ function patchStage(material, uniforms, road) {
         "#include <opaque_fragment>",
         wetShader + "\n#include <opaque_fragment>",
       );
+    else
+      shader.fragmentShader = shader.fragmentShader.replace(
+        "#include <map_fragment>",
+        propLight,
+      );
   };
   material.needsUpdate = true;
 }
 
-export function createAtmosphere(course, roads, props) {
+export function createAtmosphere(course, roads, props, lamp) {
   const sky = course.dome.material;
   const map = noiseTexture();
   const uniforms = {
@@ -151,21 +179,30 @@ export function createAtmosphere(course, roads, props) {
     roadLevel: { value: 0 },
     rallyWet: { value: 0 },
     rallyHorizon: sky.uniforms.low,
+    rallyLamp: { value: lamp.position },
+    rallyAxis: { value: new T.Vector3() },
+    rallyLampOn: { value: 0 },
   };
   Object.assign(sky.uniforms, uniforms);
 
   for (const mat of roads) patchStage(mat, uniforms, true);
   for (const mat of props) patchStage(mat, uniforms, false);
+  if (course.signMaterial) patchStage(course.signMaterial, uniforms, false);
   return {
     uniforms,
     update(elapsed, climate, car, sheltered) {
+      uniforms.rallyLampOn.value = lamp.intensity;
+      if (lamp.intensity)
+        uniforms.rallyAxis.value
+          .subVectors(lamp.target.position, lamp.position)
+          .normalize();
       uniforms.windTime.value = elapsed;
       uniforms.cloudCover.value = climate.cloud;
       uniforms.bankDensity.value = sheltered
         ? 0
         : Math.min(0.76, (climate.fog - 0.007) * 28);
       uniforms.roadLevel.value = car.position.y;
-      uniforms.rallyWet.value = sheltered ? 0 : climate.rain;
+      uniforms.rallyWet.value = sheltered ? 0 : (climate.wetness ?? climate.rain);
     },
     dispose() {
       map.dispose();
@@ -205,7 +242,7 @@ outgoingLight += rallyHorizon*strip*(.018+.25*grazing)*(.42+rallyWet)*(1.-coatin
 // Detailed cars are cached across stage changes. The renderer can also
 // reuse each compiled material program, so keep its uniform handles stable.
 const finishes = new WeakMap();
-export function carFinish(car, atmosphere, biome) {
+export function carFinish(car, atmosphere, biome, country) {
   const materials = new Map();
   const uniforms = finishes.get(car) ?? {
     rallyNoise: { value: null },
@@ -217,7 +254,8 @@ export function carFinish(car, atmosphere, biome) {
   };
   finishes.set(car, uniforms);
   uniforms.dirtLoad.value = 0;
-  uniforms.dirtColor.value.set([0x96643a, 0x6b6660, 0xd4e1e9, 0xac5627][biome]);
+  const soil={Greece:0xad936d, Portugal:0xad5d32, Wales:0x56391e};
+  uniforms.dirtColor.value.set(soil[country] ?? [0x96643a, 0x6b6660, 0xd4e1e9, 0xac5627][biome]);
   uniforms.rallyNoise.value = atmosphere.uniforms.rallyNoise.value;
   uniforms.rallyHorizon.value = atmosphere.uniforms.rallyHorizon.value;
   car.traverse((o) => {

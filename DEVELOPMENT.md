@@ -36,9 +36,9 @@ Choose **Stage setup** to inspect the route and elevation. The schematic shows t
 | Skip replay | Escape, Space or Enter | A, B or Start |
 | Fullscreen | F | Browser controls |
 
-Hold the brake at a stop to reverse. On touchscreens use the HUD buttons. In the stage menu use controller left/right to pick a country, bumpers to change car, X for setup, Y for championship, View for settings and A to start. Use up/down in dialogs, left/right for values and A to confirm. Calibrate steering and trigger dead zones separately in Settings.
+Hold the brake at a stop to reverse. On touchscreens use the HUD buttons. In the stage menu use controller left/right to pick a country, bumpers to change car, D-pad up for the country gallery, D-pad down for the garage, X for setup, Y for championship, View for settings and A to start. Use up/down in dialogs, left/right for values and A to confirm. Calibrate steering and trigger dead zones separately in Settings.
 
-A championship starts in Finland with the selected car and conditions, then continues through Monaco, Sweden and Kenya. Vehicle damage is off by default. Collisions still slow the car. Enable **Vehicle damage** in Settings to apply lasting damage during a run. Damage reduces engine power, braking and steering response. Recovery keeps damage. Between stages, continuing without service carries damage forward. A repair restores full performance and adds one second for each started five percent of damage, up to 20 seconds. Stage times already include reset penalties. Leaving the championship ends the current run.
+A championship starts in Finland with the selected car and conditions, then continues through Monaco, Sweden, Kenya, Greece, Portugal, Japan, Wales, Italy and Germany. Vehicle damage is off by default. Collisions still slow the car. Enable **Vehicle damage** in Settings to apply lasting damage during a run. Damage reduces engine power, braking and steering response. Recovery keeps damage. Between stages, continuing without service carries damage forward. A repair restores full performance and adds one second for each started five percent of damage, up to 20 seconds. Stage times already include reset penalties. Leaving the championship ends the current run.
 
 At the finish, a ten-second replay shows a driving highlight and the final approach. Skip it to view sector times and standings, or watch it again from the results. The translucent ghost appears when your best run is close enough to compare and fades as the cars overlap.
 
@@ -46,14 +46,18 @@ At the finish, a ten-second replay shows a driving highlight and the final appro
 
 The four original cars use selectable rally gearing and peak torque figures from the [WRC97](https://tech-racingcars.wikidot.com/subaru-impreza-gc8-wrc97), [Sport quattro](https://tech-racingcars.wikidot.com/audi-sport-quattro-s1), [Evo VI](https://tech-racingcars.wikidot.com/mitsubishi-lancer-evo-vi) and [WRC2004](https://tech-racingcars.wikidot.com/subaru-impreza-gd-wrc2004) specification sheets. The intermediate torque curve points, effective tire radius, shift times, turbo response, axle splits and chassis response are gameplay approximations. The same simulation state drives the audio, instruments and HUD, including when audio is muted.
 
+The other eleven powertrains are documented in [Historic car powertrains](design/POWERTRAINS.md). Keep the car indices stable across garage entries, meshes, thumbnails, engine sounds, replay recordings and saved times. The garage can sort cards independently by year.
+
 ## Extended checks
 
 Run `npm run drive` against the built release to exercise manual shifting, touch input, the tachometer, gear selection, pause, recovery and reverse. Run `npm run bench` to compare each car's launch, 100 km/h braking distance and maximum speed over 45 seconds. This uses a flat test road, full throttle and automatic shifting. The stopping test starts with settled suspension and the gear reached at 100 km/h.
 
 
-Run `npm run roads` to test settings, representative routes, scene streaming, hazards, grip changes and the finish. Set `MATRIX=1` for every course and direction. The test drives via the same steering and pedal inputs as the player in 10 ms substeps. It renders selected checkpoints, not every physics step. Use `npm run weather` to render and check skies, precipitation, tracks, spray and the cockpit in Chrome.
+Run `npm run roads` to test settings, representative routes, scene streaming, hazards, grip changes and the finish. Set `MATRIX=1` for every course and direction. Set `GARAGE=1` to repeat each stage across the fleet or `CAR=4,5` to specify garage indices. For example, `MATRIX=1 ONLY=0-2-r,5-2-r CAR=4,5 CONDITIONS=Rain DAYLIGHT=Night npm run roads` runs two cars on two reverse endurance stages. Each reported recovery includes its location and last contact. The test drives via the same steering and pedal inputs as the player in 10 ms substeps. It renders selected checkpoints, not every physics step. Use `npm run weather` to render and check skies, precipitation, tracks, spray and the cockpit in Chrome.
 
-Run `npm run event` for the accelerated full-route championship test with mobile and gamepad emulation. It uses a test driver injected into the development server by Playwright. Run `npm run audio` for the eight offline Web Audio mixes. Both checks start and stop their own temporary Vite servers. Set `SHOTS` to an existing directory to save browser screenshots during event or smoke tests.
+Run `npm run event` for the accelerated full-route championship test with mobile and gamepad emulation. It uses a test driver injected into the development server by Playwright. Run `npm run audio` for 30 offline Web Audio mixes. Both checks start and stop their own temporary Vite servers. Set `SHOTS` to an existing directory to save browser screenshots during event or smoke tests.
+
+Run `npm run gallery` and `npm run cabins` on a fresh build to check vehicle and country selection, phone layouts and every driving camera. Run `npm run instruments` to check line of sight from the seat positions, warning lights and gauges. Run `npm run radio` to check spoken pace notes and independent volume settings. Use `npm run previews` after changing car meshes or the locations used for the country gallery.
 
 ## Source map
 
@@ -61,21 +65,23 @@ Run `npm run event` for the accelerated full-route championship test with mobile
 | --- | --- |
 | `main.js`, `index.html`, `style.css` | Menus, loader, input, HUD and race lifecycle |
 | `physics.js`, `handling.js` | Car setup, control response, suspension, tire contact, weight transfer and wheel poses |
-| `garage.js`, `drivetrain.js`, `shifting.js` | Car specifications, gearing, torque, boost, shift controls and instruments |
-| `locations.js`, `routes.js` | Stage catalogue, centreline, curvature, elevation, projection and reverse direction |
+| `garage.js`, `historic.js`, `drivetrain.js`, `shifting.js` | Car specifications, gearing, torque, boost, shift controls and instruments |
+| `locations.js`, `regions.js`, `routes.js` | Stage catalogue, centreline, curvature, elevation, projection and reverse direction |
 | `stage.js`, `stage-mesh.js`, `terrain.js` | Streamed 80 m sections, surface hazards and wheel contact heights |
-| `scenery.js`, `landmarks.js`, `settlements.js`, `vegetation.js`, `crowd.js`, `race-signs.js` | Roadside objects, villages, spectators and timing gates |
+| `scenery.js`, `regional-scenery.js`, `landmarks.js`, `settlements.js`, `vegetation.js`, `crowd.js`, `race-signs.js` | Roadside objects, villages, spectators and timing gates |
 | `sky.js`, `atmosphere.js`, `climate.js`, `tracks.js` | Horizons, mist, shaders, weather fronts, skid marks and gravel |
-| `impacts.js` | Tree and barrier contacts, impact forces and damage |
+| `impacts.js`, `footprint.js` | Tree and barrier contacts, impact forces and damage |
 | `weather.js`, `windshield.js` | Lighting, precipitation, spray, dust, glass and wipers |
 | `championship.js`, `event-ui.js`, `preview.js` | Standings, service costs, stage setup and profiles |
 | `controls.js` | Gamepad input and calibration |
 | `replay.js` | Personal-best recording, playback, finish camera and confetti |
 | `camera.js` | Chase, cockpit, hood and bumper views |
 | `notes.js`, `timing.js` | Co-driver cues, countdown, sector times and personal bests |
+| `gallery.js`, `design/previews.mjs` | Vehicle and country selection, preview generation |
+| `historic-driver.js`, `historic-gauges.js` | Model-specific cockpit data, controls and gauge layouts |
 | `detailed.js`, `driver.js`, `quattro.js` | Detailed models and cockpit instruments |
 | `car.js`, `livery.js`, `cockpit.js` | Vehicle specifications and fallback graphics |
-| `engine.js`, `audio-output.js`, `sounds/` | Engine samples, weather sound, output levels and sound effects |
+| `engine.js`, `combustion.js`, `audio-output.js`, `sounds/` | Engine samples, weather sound, output levels and sound effects |
 | `pace-survey.js`, `notes.js`, `voice.js`, `call-timing.js` | Stage survey, call scheduling and recorded word playback |
 | `hands.js`, `cockpit-controls.js`, `driver.js`, `mirrors.js`, `instruments.js`, `windshield.js` | Cockpit controls, gauges and visibility |
 | `vite.config.js`, `export.mjs` | Embed assets and write the standalone release |
@@ -86,4 +92,4 @@ Run `npm run instruments` to compile the dashboard materials and check mirror pi
 
 Stage progress `body.d` measures horizontal distance along the centreline. `body.X` is the lateral offset, positive to the right, and `body.angle` is world yaw. Use `course.route.point(d, offset)` and `course.route.project(x, z, nearD)` for the two directions of conversion. Use `course.ground(d, offset)` for contact with the triangular road mesh and `course.y(d)` for the smooth elevation baseline. The scenery seed and survey run forward for both directions. Reverse mode maps the same buildings, obstacles and hazards into the return journey. Advance vehicle physics in steps of at most 10 ms.
 
-Timing stores the cumulative splits from the fastest complete run per car, stage and route signature. Weather and time of day share the same record. Ghosts use the same route signature to discard recordings after the course changes. Earlier records are left untouched. Browser storage is specific to the origin, so the file and localhost can have different records.
+Timing stores the cumulative splits from the fastest complete run per car, stage and route signature. Weather and time of day share the same record. Ghosts use the same route signature to discard recordings after the course changes. The game loads legacy localStorage recordings, migrates them to IndexedDB after a successful transaction and falls back to localStorage when IndexedDB is unavailable. Storage quotas vary by browser. Run `npm run storage` to populate every car/route pair in a temporary Chrome profile, reload and verify all traces. Browser storage is specific to the origin, so the file and localhost can have different records.

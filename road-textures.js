@@ -3,7 +3,7 @@ import { CanvasTexture, RepeatWrapping } from "three";
 // One repeating strip covers the entire 18 m verge-to-verge cross section.
 // Keep the texture neutral so the road, rock and grass vertex colors still
 // respond to the stage palette, weather and light.
-export function createRoadTexture(stage) {
+export function createRoadTexture(stage, character = {}) {
   const size = 1024,
     length = 1536;
   const canvas = document.createElement("canvas");
@@ -83,6 +83,18 @@ export function createRoadTexture(stage) {
       for (let j = 0; j < 11; j++)
         ctx.lineTo((x += 9 * (random() - 0.54)), (y += random() * 8));
       ctx.stroke();
+    }
+  }
+  if (character.country === "Wales") {
+    ctx.fillStyle = "#321e1666";
+    for (let i = 0; i < 45; i++) {
+      const side = i % 2 ? 1 : -1;
+      ctx.fillRect(
+        size / 2 + side * (42 + random() * 21),
+        random() * length,
+        3 + random() * 4,
+        45 + random() * 115,
+      );
     }
   }
   // Distant terrain clamps to the edge of the strip. A quiet edge avoids

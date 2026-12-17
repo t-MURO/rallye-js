@@ -32,7 +32,8 @@ export const soundCredits =
         `<p><a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:${file}">${title}</a> by ${author} · <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/${license}/3.0/">CC ${license.toUpperCase()} 3.0</a></p>`,
     )
     .join("") +
-  "<p>Recordings from Wikimedia Commons were excerpted, filtered, pitch-aligned and looped. Each adapted sample bank retains its listed license. Subaru samples represent similar exhaust setups.</p></details>";
+  "<p>Recordings from Wikimedia Commons were excerpted, filtered, pitch-aligned and looped. Each adapted sample bank retains its listed license. Subaru samples represent similar exhaust setups.</p>" +
+  "<p>The eleven additional cars use synthesized firing pulses, exhaust harmonics and induction sounds.</p></details>";
 
 export const radioCredits = `<details><summary>Co-driver recordings &amp; licenses</summary>
 <p>Numbers, “long” and “caution” © 2009 Bernadette Perrin-Riou and Mary Maury, WimsEdu. <a target="_blank" rel="noopener" href="https://fsi-languages.yojik.eu/audiocollections/audiocollections.html#eng-wims-mary">English words and numbers</a> · <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/3.0/us/">CC BY 3.0 US</a>.</p>

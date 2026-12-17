@@ -1,8 +1,9 @@
+import { drawFlag } from "./crowd-flags.js";
 import * as T from "three";
 
 // Moving parts share a single, small mesh. The static bodies and poles live in
 // the scenery batch. Distance culling avoids updating crowds between sectors.
-export function createCrowd(scene, props, toWorld) {
+export function createCrowd(scene, props, toWorld, ambient) {
   const geometry = new T.BufferGeometry();
   const positions = new T.BufferAttribute(
     new Float32Array(4096 * 3),
@@ -20,10 +21,12 @@ export function createCrowd(scene, props, toWorld) {
   mesh.frustumCulled = false;
   scene.add(mesh);
   const tint = new T.Color();
-  let count,
+  let flash,
+    count,
     frame = -1;
   function quad(a, b, c, d, col, scale = 1) {
     tint.set(col).multiplyScalar(scale);
+    if (ambient && !flash) tint.multiply(ambient);
     for (const v of [a, b, c, a, c, d]) {
       positions.setXYZ(count, ...v);
       colors.setXYZ(count++, tint.r, tint.g, tint.b);
@@ -37,6 +40,7 @@ export function createCrowd(scene, props, toWorld) {
     for (const item of props) {
       const { d, lane, y, side, type, stage } = item;
       if (Math.abs(distance - d) > 140) continue;
+      flash = type === "flash";
       const point = (u, h, z) => {
         const { x, z: worldZ } = toWorld(d + z, lane + u * side);
         return [x, y + h, worldZ];
@@ -48,33 +52,7 @@ export function createCrowd(scene, props, toWorld) {
             h - 0.12 * t * t + 0.055 * t * Math.cos(time * 4 + t * 8),
             1.65 * t,
           );
-        for (let i = 0; i < 6; i++) {
-          const a = i / 6,
-            b = (i + 1) / 6;
-          const stripe = (lo, hi, col) =>
-            quad(
-              fly(a, lo),
-              fly(b, lo),
-              fly(b, hi),
-              fly(a, hi),
-              col,
-              0.92 + 0.08 * Math.sin(i + time * 5),
-            );
-          if (stage === 0 || stage === 2) {
-            const field = stage === 0 ? 0xffffff : 0x1363ab,
-              cross = stage === 0 ? 0x16568a : 0xffd12d;
-            stripe(0, 0.38, i === 2 ? cross : field);
-            stripe(0.38, 0.59, cross);
-            stripe(0.59, 0.97, i === 2 ? cross : field);
-          } else if (stage === 1) {
-            stripe(0, 0.49, 0xffffff);
-            stripe(0.49, 0.97, 0xcd2c38);
-          } else {
-            stripe(0, 0.31, 0x278447);
-            stripe(0.31, 0.66, 0xbe2933);
-            stripe(0.66, 0.97, 0x26272b);
-          }
-        }
+        drawFlag(stage, fly, quad, time);
       } else if (type === "flash") {
         if (Math.abs(distance - d) > 40 || Math.sin(time * 5.1 + d * 4) < 0.986)
           continue;

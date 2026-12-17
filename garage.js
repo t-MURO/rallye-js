@@ -1,3 +1,4 @@
+import { historic } from "./historic.js";
 // The order is part of the save format. Append new entries to keep personal
 // bests and garage selections associated with their original vehicle.
 export const cars = [
@@ -13,4 +14,5 @@ export const cars = [
     "GROUP A",
   ],
   ["Subaru Impreza WRX STI", "2004", 320, 1230, 0x075dd9, 0xffdb14, "WRC"],
+  ...historic.map((entry) => entry.car),
 ];

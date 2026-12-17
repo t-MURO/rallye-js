@@ -35,3 +35,9 @@ export function sampleClimate(mode, biome, progress, result = {}) {
         : "Clear";
   return result;
 }
+
+// Surface water lingers in the shaded Welsh forest even after the sky
+// clears. Dry weather must still turn off precipitation, wipers and rain audio.
+export function roadWetness(country, rain, snow) {
+  return country === "Wales" ? rain + (1 - rain) * (1 - snow) * 0.32 : rain;
+}

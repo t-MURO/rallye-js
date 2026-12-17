@@ -15,7 +15,11 @@
     "roads": "node road-smoke.mjs",
     "weather": "node weather-smoke.mjs",
     "radio": "node radio-smoke.mjs",
-    "instruments": "node instrument-smoke.mjs"
+    "instruments": "node instrument-smoke.mjs",
+    "previews": "node design/previews.mjs",
+    "gallery": "node gallery-smoke.mjs",
+    "cabins": "node checkCabins.mjs",
+    "storage": "node storage-smoke.mjs"
   },
   "keywords": [],
   "author": "",

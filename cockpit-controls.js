@@ -144,12 +144,16 @@ function partition(part, { bounds, exclude, materials, fixedBand }, pivot) {
 }
 
 export function movingControl(scene, config, name) {
-  const pivot = new Group();
-  pivot.name = name;
-  pivot.position.fromArray(config.pivot);
   const part = scene.getObjectByName(config.part);
-  if (part) partition(part, config, pivot);
-  scene.add(pivot);
+  // Newer exports keep each control and its origin in a dedicated group.
+  // Legacy cabins share one material batch, so extract only the moving faces.
+  const pivot = !config.bounds && part ? part : new Group();
+  if (pivot !== part) {
+    pivot.position.fromArray(config.pivot);
+    if (part) partition(part, config, pivot);
+    scene.add(pivot);
+  }
+  pivot.name = name;
   const grip = new Vector3().fromArray(config.grip).sub(pivot.position);
   return {
     pivot,

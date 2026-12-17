@@ -1,3 +1,4 @@
+import { cars } from "./garage.js";
 import { createRoute } from "./routes.js";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -109,18 +110,18 @@ test("a verge hit scrubs speed without teleporting or steering the car", () => {
   assert.equal(body.angle, -0.6);
 });
 
-test("the four cars have distinct steering and boost responses", () => {
+test("the garage has distinct steering and boost responses", () => {
   const angles = new Set(),
     boosts = new Set();
-  for (let index = 0; index < 4; index++) {
+  for (let index = 0; index < cars.length; index++) {
     const { body, run } = setup(undefined, index);
     body.v = 10;
     run(22, { KeyW: true, KeyA: true });
     angles.add(body.angle);
     boosts.add(body.boost);
   }
-  assert.equal(angles.size, 4);
-  assert.equal(boosts.size, 4);
+  assert.equal(angles.size, cars.length);
+  assert.equal(boosts.size, cars.length);
 });
 
 test("the same Finnish gravel crest is planted at low speed and a jump at high speed", () => {
@@ -156,7 +157,7 @@ test("suspension is stable across the physics step range", () => {
 });
 
 test("braking during a backwards slide after a 180 never adds speed", () => {
-  for (let index = 0; index < 4; index++) {
+  for (let index = 0; index < cars.length; index++) {
     const { body, course, run } = setup(undefined, index);
     // Enter at a small angle across the road to leave enough room for the spin.
     course.x = (d) => -0.16 * d;

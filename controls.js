@@ -45,7 +45,9 @@ export function startController(onPad) {
 
 export function navigateDialog(dialog, pressed) {
   const items = Array.from(
-    dialog.querySelectorAll("input:enabled, select, button:enabled, summary"),
+    dialog.querySelectorAll(
+      "input:enabled, select, button:enabled:not([hidden]), summary",
+    ),
   );
   const current = document.activeElement;
   const i = items.indexOf(current);

@@ -94,7 +94,7 @@ export function createMirrors(car, cockpit, profile) {
     mirrors.add(housing, stem);
   }
   for (const sign of fitting.side ? [-1, 1] : []) {
-    const [x, y, z, width, height, yaw, roll] = fitting.side;
+    const [x, y, z, width, height, yaw, roll, pitch = 0] = fitting.side;
     const pane = glass(
       sign < 0 ? "Left mirror" : "Right mirror",
       width,
@@ -103,7 +103,7 @@ export function createMirrors(car, cockpit, profile) {
       0.26,
     );
     pane.position.set(sign * x, y, z);
-    pane.rotation.set(0, sign * yaw, sign * roll, "YZX");
+    pane.rotation.set(pitch, sign * yaw, sign * roll, "YZX");
     pane.translateZ(0.0075);
   }
   let last = -Infinity;

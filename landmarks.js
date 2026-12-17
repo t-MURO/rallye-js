@@ -1,10 +1,14 @@
+import { rangeWeight } from "./regions.js";
 export function stageFeatures(stage, len, character = {}) {
   const windowAt = (d, first, spacing, half) => {
     const center = first + spacing * Math.round((d - first) / spacing);
     return center >= first && center < len - 50 && Math.abs(center - d) < half;
   };
-  const inTunnel = (d) => stage === 1 && windowAt(d, 272, 1040, 32);
-  const inWater = (d) => stage === 3 && windowAt(d, 160, 720, 6);
+  const tunnel = character.tunnel ?? [272, 1040, 32];
+  const inTunnel = (d) =>
+    stage === 1 && tunnel !== false && windowAt(d, ...tunnel);
+  const inWater = (d) =>
+    (character.fords ?? stage === 3) && windowAt(d, 160, 720, 6);
   const onIce = (d) => stage === 2 && windowAt(d, 95, 246, 11);
   const sites = [];
   let seed = (character.seed ?? 1979) + stage;
@@ -49,15 +53,32 @@ export function stageFeatures(stage, len, character = {}) {
   }
   sites.sort((a, b) => a.start - b.start);
   const siteAt = (d) => sites.find((s) => d >= s.start && d < s.end);
+  const width = character.width ?? 4.35;
+  // Let the shoulders recede through forest cuts and vineyard lanes, then
+  // open out again. The same canonical distance is used in both directions.
+  function openWidth(d) {
+    if (!character.narrowing) return width;
+    const fade = Math.min(1, Math.max(0, Math.min(d - 15, len - d - 15) / 48));
+    const narrowing =
+      0.5 +
+      0.3 * Math.sin(d / 69 + (character.seed ?? 0) * 0.023) +
+      0.2 * Math.cos(d / 27);
+    const range = 0.32 * rangeWeight(character, d);
+    return width + fade * (range - character.narrowing * narrowing);
+  }
   const halfWidth = (d) => {
+    const open = openWidth(d);
     for (const s of sites) {
       if (d < s.start - 14) break;
       if (s.type === "crossing" || d > s.end + 14) continue;
       const t = Math.max(0, s.start - d, d - s.end) / 14;
-      const inset = s.type === "bridge" ? 0.98 : 1.17;
-      return 4.35 - inset * (1 - t * t * (3 - 2 * t));
+      const span =
+        s.type === "bridge"
+          ? Math.min(3.37, width - 0.1)
+          : Math.min(3.18, width - 0.23);
+      return open - (open - span) * (1 - t * t * (3 - 2 * t));
     }
-    return 4.35;
+    return open;
   };
   return {
     inTunnel,
@@ -65,6 +86,7 @@ export function stageFeatures(stage, len, character = {}) {
     onIce,
     sites,
     siteAt,
+    openWidth,
     halfWidth,
     inVillage: (d) => siteAt(d)?.type === "village",
     onBridge: (d) => siteAt(d)?.type === "bridge",
@@ -74,7 +96,7 @@ export function stageFeatures(stage, len, character = {}) {
 
 // Small solid shapes go into the existing 80 m scenery batch, keeping the
 // number of draw calls independent of the number of people and signs.
-export function box(b, [x, y, z], w, h, depth, color) {
+export function box(b, [x, y, z], w, h, depth, color, light) {
   const edges = [
     [x - w / 2, z - depth / 2],
     [x + w / 2, z - depth / 2],
@@ -85,9 +107,17 @@ export function box(b, [x, y, z], w, h, depth, color) {
     top = edges.map(([X, Z]) => [X, y + h, Z]);
   for (let i = 0; i < 4; i++) {
     const j = (i + 1) % 4;
-    b.quad(base[i], base[j], top[j], top[i], color, [0.72, 0.88, 1, 0.8][i]);
+    b.quad(
+      base[i],
+      base[j],
+      top[j],
+      top[i],
+      color,
+      [0.72, 0.88, 1, 0.8][i],
+      light,
+    );
   }
-  b.quad(...top, color, 1.08);
+  b.quad(...top, color, 1.08, light);
 }
 function spectator(b, p, side, id, stage, props) {
   const at = (u, h, z) => [p[0] + u * side, p[1] + h, p[2] + z];
@@ -164,6 +194,7 @@ export function spectators(
   obstacles,
   props,
   character = {},
+  id = ((d - 28) % 320) / 2,
 ) {
   const lane = side * 5.45;
   const near = point(d, lane, 0),
@@ -183,7 +214,6 @@ export function spectators(
       i === 2 ? 0xffffff : 0xff482a,
     );
   }
-  const id = ((d - 28) % 320) / 2;
   if (props && (id === 0 || id === 4)) {
     const pole = point(d + 0.18, side * 7.12, 0);
     box(b, pole, 0.055, 3.8, 0.055, 0xe3e0cf);
@@ -205,7 +235,8 @@ export function spectators(
   }
 }
 
-export function mountainRoad(b, d, point, obstacles, tunnel) {
+export function mountainRoad(b, d, point, obstacles, inTunnel) {
+  const tunnel = inTunnel(d + 1);
   for (const side of [-1, 1]) {
     const at = (z, h, inset = 0) => point(d + z, side * (5.2 + inset), h);
     const top = tunnel ? 4.6 : side < 0 ? 1.58 : 0.87;
@@ -270,15 +301,18 @@ export function mountainRoad(b, d, point, obstacles, tunnel) {
         at(2, 0.76, -0.05),
         at(0, 0.76, -0.05),
         0xffad27,
+        1,
+        "reflector",
       );
-      if (d % 8 === 0) box(b, at(0, 3.8, -0.25), 0.36, 0.16, 1.45, 0xfff3cf);
+      if (d % 8 === 0)
+        box(b, at(0, 3.8, -0.25), 0.36, 0.16, 1.45, 0xfff3cf, "lamp");
     } else if (d % 8 === 0)
-      box(b, at(0.2, top, -0.02), 0.16, 0.16, 0.28, 0xffede0);
+      box(b, at(0.2, top, -0.02), 0.16, 0.16, 0.28, 0xffede0, "reflector");
   }
   if (tunnel) {
     for (const z of [0, 2]) {
-      if ((d + z - 240) % 1040 !== 0 && (d + z - 304) % 1040 !== 0) continue;
       const sign = z === 0 ? -1 : 1;
+      if (inTunnel(d + z + sign)) continue;
       const at = (u, h, out = 0) => point(d + z + out * sign, u, h);
       for (const s of [-1, 1]) {
         const panel = (a, c, low, high, col, out = 0.07) =>
@@ -320,6 +354,8 @@ export function mountainRoad(b, d, point, obstacles, tunnel) {
             at(s * 5.67, low + 0.54, 0.16),
             at(s * 5.22, low + 0.23, 0.16),
             0xf5c539,
+            1,
+            "reflector",
           );
         }
         b.quad(

@@ -3,7 +3,7 @@ import cues from "./sounds/calls.json" with { type: "json" };
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createNotes } from "./notes.js";
-import { previewRoute } from "./locations.js";
+import { stages, previewRoute } from "./locations.js";
 import { stageFeatures } from "./landmarks.js";
 import { survey } from "./pace-survey.js";
 
@@ -291,7 +291,7 @@ test("clip durations delay the next call without blocking it indefinitely", () =
 test("pace notes in both directions use the recorded English vocabulary and cover the full stage", () => {
   const words = new Set(Object.keys(cues));
   const heard = new Set();
-  for (let n = 0; n < 4; n++)
+  for (let n = 0; n < stages.length; n++)
     for (const variant of [0, 1, 2])
       for (const reverse of [false, true]) {
         const info = previewRoute(n, variant, reverse);
@@ -396,4 +396,17 @@ test("a voice pack becoming ready cancels the last browser utterance", (t) => {
   notes.cancel();
   assert.equal(browserStops, 1);
   assert.equal(clipStops, 1);
+});
+
+test("the co-driver warns before narrow village gates even at a short lead setting", () => {
+  const { notes, lines } = recorder({
+    len: 580,
+    grip: 0.72,
+    route: { yaw: () => 0 },
+    features: [{ type: "village", start: 380, end: 460 }],
+  });
+  notes.update(273, 40, true, 1.5);
+  assert.equal(notes.current?.kind, "village");
+  assert.equal(notes.current.danger, true);
+  assert.ok(lines[0].includes("caution, village"));
 });

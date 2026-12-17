@@ -1,8 +1,8 @@
 # Rallye JS
 
-Open `dist/index.html` in a WebGL 2 browser to play offline. The time trials use original routes and stylized models inspired by historic rally cars. The displayed specifications are gameplay values.
+Run `npm ci` and `npm run build`, then open `dist/index.html` in a WebGL 2 browser to play offline. The time trials use original routes and stylized models inspired by historic rally cars. The displayed specifications are gameplay values.
 
-Choose **Stage setup** for the route, elevation profile, weather, time of day, tires and gearbox. Choose a country with the arrows and select the stage name to pick a route. Each country offers a classic stage, a second route and a longer endurance stage. Each has a reverse direction with its own records. Clear, rain, snow and fog work with day, dusk and night. Dynamic weather brings in a front during the run, then clears again. Use **L** for lights and **V** for wipers. Choose **Championship** to drive all four stages.
+Choose **Stage setup** for the route, elevation profile, weather, time of day, tires and gearbox. Select the grid counter between the arrows for a gallery of all ten countries, then select the stage name to pick a route. Each country offers a classic stage, a second route and a longer endurance stage. Each has a reverse direction with its own records. Clear, rain, snow and fog work with day, dusk and night. Dynamic weather brings in a front during the run, then clears again. Use **L** for lights and **V** for wipers. Choose **Championship** to race the opening stage in all ten countries.
 
 Drive with WASD or the arrow keys. Hold S or Down at a stop to reverse. Turn into a tight bend, tap Space (H/B on touchscreens) to lock the rear wheels, then release and countersteer as grip returns. Short pulls keep more speed. Snow takes longer to regain grip than tarmac. Use F to toggle fullscreen, C to switch views, R to recover and Escape to pause. Recovery adds three seconds. On touchscreens, use the on-screen buttons. A lower pace-note number means a tighter turn.
 
@@ -15,6 +15,17 @@ Drive with WASD or the arrow keys. Hold S or Down at a stop to reverse. Turn int
 For development, run `npm ci` and `npm run dev`. Run `npm run build` to regenerate the standalone file. Run `npm test` for the unit tests and `npm run smoke` for the offline browser checks. See [development instructions](DEVELOPMENT.md) for championship, gamepad, replay and audio tests.
 
 ## Complete Blender cars
+
+Select the car name to browse all 15 models by year and class. Use the arrows beside it to switch directly.
+
+| Class | Cars by season |
+| --- | --- |
+| Group 4 | 1975 Lancia Stratos HF |
+| Group B | 1983 Lancia 037, 1985 Audi Sport quattro S1, 1985 Peugeot 205 T16 Evo 2, 1986 Ford RS200, 1986 Lancia Delta S4 |
+| Group A | 1992 Lancia Delta HF Integrale, 1993 Toyota Celica GT-Four, 1994 Ford Escort RS Cosworth, 1999 Mitsubishi Lancer Evolution VI |
+| WRC | 1997 Subaru Impreza WRC, 2000 Peugeot 206 WRC, 2002 Ford Focus RS WRC, 2004 Subaru Impreza WRX STI, 2004 Citroën Xsara WRC |
+
+Try the same tight bend in the Stratos, the 037 and the Delta S4. The first two send power to the rear wheels. The Stratos has a naturally aspirated V6 and the 037 a belt-driven supercharger. The S4 combines a low-speed blower, a turbo and all-wheel drive. See the [powertrain sources and estimates](design/POWERTRAINS.md) and [instrument references](design/HISTORIC_CABINS.md).
 
 Drag the car on stage select to inspect it. Double-click to reset the angle. Keyboard users can focus the preview, turn with the left and right arrows and press Home to reset. The preview angle is independent of driving physics.
 
@@ -29,6 +40,8 @@ The cars use original Blender meshes, including full cockpits, running gear and 
 With Blender 4.3's bpy installed, run `python design/impreza_body.py`, `python design/evo_body.py` or `python design/wrx_body.py`. Each loads the corresponding cockpit scene, adds its own body and graphics, and uses `design/exterior.py` for wheels, seats, harnesses and cage. Regeneration overwrites the full scene and its matching GLB in `models/`. Preserve separate copies of any manual edits. Use the Exterior, Rear three quarter, Profile and Driver cameras to inspect the assembled models.
 
 The Vite build compresses each GLB independently. The offline game uses the browser's DecompressionStream API when a car is selected. Each model retains TireFL, TireFR, TireRL and TireRR pivots, Glazing and BrakeLens materials and its instrument pivots.
+
+The eleven additional cars have [editable Blender scenes and inspection cameras](design/HISTORIC_EXTERIORS.md) in `design/historic/`. The Stratos carries its fixed lamps. The other ten get removable lamp pods in fog, changing weather, dusk and night. Switching the lights with **L** leaves the hardware in place. Run `python design/historic_build.py --out /tmp/rallye-cars --blend` with Blender’s Python module installed. To build just the Stratos, append `4`. Install the matching GLB and cockpit JSON together under `models/historic/`. Run `npm run previews` to update the garage and country images from the game.
 
 ## Archived third-party vehicle models
 
@@ -76,7 +89,9 @@ The reconstruction combines those references. It does not establish the precise 
 
 ## Engine audio
 
-Five sections per recording were filtered, pitch-tracked, resampled, normalized and crossfaded into seamless engine cycles. The following licenses apply to the individual adapted WAV banks. The Subaru exhaust setups are approximations, not recordings of the specific works cars. Sources via Wikimedia Commons.
+The eleven cars added to the original lineup use synthesized engine cycles. Each has a profile in `combustion.js` for the firing pulses and exhaust tone. The 037 and S4 add a supercharger whine. These sounds are interpretations.
+
+The other four cars use recordings. Five sections per recording were filtered, pitch-tracked, resampled, normalized and crossfaded into seamless engine cycles. The following licenses apply to the individual adapted WAV banks. The Subaru exhaust setups are approximations, not recordings of the specific works cars. Sources via Wikimedia Commons.
 
 - [Subaru Impreza STI · modified exhaust](https://commons.wikimedia.org/wiki/File:Subaru_Impreza_STI_with_modified_exhaust_-_engine_and_exhaust_sound_%28YouTube_7c4BSSRq3bo%29.opus) by Great Explorer · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) · `sounds/impreza.wav`
 - [1985 Audi Sport Quattro S1](https://commons.wikimedia.org/wiki/File:Audi_Sport_Quattro_S1_%281985%29.ogg) by Edvvc · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) · `sounds/quattro.wav`

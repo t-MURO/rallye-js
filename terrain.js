@@ -1,3 +1,4 @@
+import { isConcrete, rangeWeight } from "./regions.js";
 import { stageFeatures } from "./landmarks.js";
 // Road coordinates are metres down the stage and metres across the driving line.
 // The 1 m rows include the apron before the start and beyond the finish.
@@ -17,10 +18,23 @@ function rise(distance, radius) {
 
 export function makeTerrain(
   stage,
-  { x, y, yaw, heading = yaw, len, features = stageFeatures(stage, len) },
+  {
+    x,
+    y,
+    yaw,
+    heading = yaw,
+    len,
+    character = {},
+    features = stageFeatures(stage, len, character),
+  },
   rand,
 ) {
   const { inWater, inTunnel, onIce, siteAt, halfWidth } = features;
+  const { country } = character;
+  const welsh = country === "Wales";
+  const vineyard = country === "Germany";
+  const mountain =
+    character.cliff ?? (stage === 1 && !vineyard && country !== "Japan");
   const waterLevels = new Map();
   for (const site of features.sites) {
     if (site.type !== "bridge") continue;
@@ -38,6 +52,7 @@ export function makeTerrain(
       holes.push({
         d,
         lane,
+        offset: (lane * halfWidth(d)) / 4.35,
         depth: stage === 1 ? 0.036 : stage === 3 ? 0.094 : 0.057,
       });
     }
@@ -53,7 +68,15 @@ export function makeTerrain(
     });
   }
 
-  const roughness = [0.012, 0.003, 0.009, 0.021][stage];
+  // Fafe's opening crest has a short, rounded take-off, aligned with the
+  // spectator compound. It uses the same ground mesh and tyre contacts as
+  // any other jump, in both directions.
+  if (country === "Portugal" && character.variant === 0 && sections.length) {
+    sections[0].center = 44;
+    sections[0].strength = 1.47;
+  }
+
+  const roughness = character.roughness ?? [0.012, 0.003, 0.009, 0.021][stage];
   function relief(d, lane, section, strength) {
     const fade = clamp(min(d - 6, len - d - 4) / 12, 0, 1);
     const edge = clamp((abs(lane) - 3.35) / 1.5, 0, 1);
@@ -68,6 +91,10 @@ export function makeTerrain(
           : stage === 3
             ? 0.066 + 0.035 * sin(d * 0.11)
             : 0.024) * rise(abs(lane) - 0.95, 0.83);
+    if (welsh)
+      height -= (0.052 + 0.021 * sin(d * 0.12)) * rise(abs(lane) - 0.95, 0.8);
+    if (isConcrete(character, d))
+      return fade * (height - (d % 6 === 0 ? 0.012 : 0));
     if (!section) return fade * height;
     const dz = d - section.center;
     const across = lane * section.side;
@@ -91,12 +118,19 @@ export function makeTerrain(
           -0.24 * rise(dz, 5) * (0.5 + rut) +
           0.077 * rise(dz - 9, 13) * sin(dz * 1.38 + lane * 0.4);
     }
+    if (welsh) bump *= 0.56;
+    if (country === "Portugal")
+      bump = 0.42 * rise(dz, 9) - 0.11 * rise(dz - 10, 6);
+    if (country === "Greece")
+      bump =
+        0.11 * rise(dz, 3.8) * rut +
+        0.065 * rise(dz - 7, 11) * sin(dz * 1.3 + lane * 0.4);
     return fade * (height + bump * section.strength * strength);
   }
 
   // Open the forest along the shore. Keep the water level across each lake.
   const lakes = [];
-  if (stage === 0 || stage === 2) {
+  if ((stage === 0 && !welsh) || stage === 2) {
     for (let d = 120; d < len - 140; d += 470) {
       let center = d;
       for (let i = d; i < d + 220; i++) if (y(i) < y(center)) center = i;
@@ -113,21 +147,23 @@ export function makeTerrain(
       base = y(d);
     const section = sections.find((s) => abs(d - s.center) < 27);
     const site = siteAt(d);
-    const roadScale = halfWidth(d) / 4.35;
+    const width = halfWidth(d);
+    const roadScale = width / 4.35;
     const crossing = site?.type === "crossing";
     const rail = crossings.find((s) => abs(s.center - d) < 21);
     const river = bridges.find((s) => d >= s.start - 20 && d <= s.end + 20);
     const bank = river ? Math.max(river.start - d, d - river.end) : Infinity;
-    const transition = clamp((halfWidth(d) - 3.4) / 0.95, 0, 1);
+    const transition = character.width
+      ? clamp(1 - (features.openWidth(d) - width) / 0.25, 0, 1)
+      : clamp((width - 3.4) / 0.95, 0, 1);
     const defect = holes.find((h) => abs(h.d - d) < 2);
     const lake = lakes.find((l) => abs(d - l.center) < 69);
     if (lake && abs(d - lake.center) < 54) shore[d] = true;
     if (stage === 1 && section) patches[d] = d - section.center;
     const fordCenter = 160 + 720 * Math.round((d - 160) / 720);
-    const ford =
-      stage === 3 && inWater(fordCenter)
-        ? rise(max(0, abs(d - fordCenter) - 6), 15)
-        : 0;
+    const ford = inWater(fordCenter)
+      ? rise(max(0, abs(d - fordCenter) - 6), 15)
+      : 0;
     let index = (d - first) * stride;
     for (const lane of lanes) {
       const dist = abs(lane);
@@ -146,7 +182,13 @@ export function makeTerrain(
             defect.depth *
             rise(d - defect.d, 1.45) *
             rise(lane - defect.lane, 0.87);
-      } else if (stage === 1 && lane < 0)
+      } else if (vineyard) {
+        const range = rangeWeight(character, d);
+        height +=
+          (0.135 - 0.11 * range) *
+          (dist - 9) *
+          (1 + 0.22 * sin(d * 0.047) + 0.1 * cos(d * 0.13));
+      } else if (mountain && lane < 0)
         height +=
           dist === 16 ? 10 + 1.6 * sin(d * 0.26) + 0.65 * cos(d * 0.89) : 18;
       else
@@ -226,8 +268,19 @@ export function makeTerrain(
           if (stage === 1) {
             if (mid > 4 && mid < 4.14) color = 0xf3edda;
             if (mid < 4 && abs(patches[d] + 0.34 * lane) < 1.65) tone *= 0.79;
-            if (lane < -9) color = 0x938b80;
+            if (mountain && lane < -9) color = character.stone ?? 0x938b80;
+            if (isConcrete(character, d) && mid < 4.35) {
+              color = 0xb4afa5;
+              tone =
+                (Math.floor(d / 6) % 3 === 0 ? 0.91 : 0.98) *
+                (lane < 0 ? 1 : 0.95);
+            }
           }
+          if (welsh && mid < 4.35) {
+            if (mid > 0.61 && mid < 1.35) tone *= 0.71 + 0.1 * sin(d * 0.07);
+            if (mid > 3.1) color = 0x5d4934;
+          }
+          if (mountain && lane < -9 && stage !== 1) color = character.stone;
           const lift =
             (row[k][1] + row[k + 1][1] - prev[k][1] - prev[k + 1][1]) / 2;
           // A rebuilt chunk must have the same colors in both directions.

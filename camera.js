@@ -72,7 +72,15 @@ export function createRaceCamera(camera) {
         camera.fov = Math.min(105, fov + (camera.aspect < 1 ? 13 : 0));
       } else {
         const hood = view === 2;
-        offset.set(0, hood ? 1.18 : 0.56, hood ? -0.74 : -2.42);
+        const nose = car.userData.footprint?.front ?? 2.24;
+        const cowl = driver?.glass;
+        if (hood)
+          offset.set(
+            0,
+            cowl ? cowl[1] + 0.207 : 1.18,
+            cowl ? -cowl[2] - 0.035 : -0.74,
+          );
+        else offset.set(0, 0.56, -nose - 0.18);
         camera.position.copy(offset).applyMatrix4(car.matrixWorld);
         camera.fov = hood ? 72 : 80;
       }

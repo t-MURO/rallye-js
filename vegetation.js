@@ -27,31 +27,54 @@ function limb(b, [x, y, z], end, radius, color) {
   b.tri([x, y, z - radius], [x, y, z + radius], end, color, 0.77);
 }
 
-export function tree(b, at, d, lane, h, color, n, rand) {
+export function tree(b, at, d, lane, h, color, n, rand, country) {
+  b = b.rigid?.(d) ?? b;
   const [x, y, z] = at(d, lane, -0.25);
   const close = Math.abs(lane) < 17;
   const phase = 2 * PI * rand();
   const tone = 0.65 + 0.63 * rand();
   const radius = h * (0.012 + rand() * 0.01);
   const lean = (rand() - 0.5) * h * 0.084;
-  const savanna = n === 3;
-  const birch = (n === 0 || n === 2) && rand() < 0.18;
-  const oak = n === 1 && rand() < 0.21;
-  const wood = birch ? 0xdcd3bd : savanna ? 0x5d4029 : 0x563d2d;
+  const savanna = n === 3 && country !== "Greece" && country !== "Portugal";
+  const birch =
+    country === "Portugal" || ((n === 0 || n === 2) && rand() < 0.18);
+  const oak =
+    country === "Greece" ||
+    country === "Germany" ||
+    (n === 1 &&
+      rand() <
+        (country === "Japan" ? 0.08 : country === "Italy" ? 0.45 : 0.21));
+  const wood =
+    country === "Portugal"
+      ? 0xb99a75
+      : birch
+        ? 0xdcd3bd
+        : savanna
+          ? 0x5d4029
+          : 0x563d2d;
   const top = birch || savanna || oak ? 0.75 : 0.89;
   limb(b, [x, y, z], [x + lean * top, y + h * top, z], radius * 1.35, wood);
   if (savanna || birch || oak) {
     const size = h * (savanna ? 0.355 : oak ? 0.24 : 0.16);
     const sideCount = close || savanna ? 3 : 2;
-    const leaf = savanna
-      ? color
-      : n === 2
-        ? 0xa4b4ba
-        : oak
-          ? 0x62804b
-          : rand() < 0.56
-            ? 0x72954f
-            : 0x9ca74d;
+    const leaf =
+      country === "Japan"
+        ? 0xb36335
+        : country === "Greece"
+          ? rand() < 0.5
+            ? 0x72804b
+            : 0x858759
+          : country === "Portugal"
+            ? 0x597459
+            : savanna
+              ? color
+              : n === 2
+                ? 0xa4b4ba
+                : oak
+                  ? 0x62804b
+                  : rand() < 0.56
+                    ? 0x72954f
+                    : 0x9ca74d;
     for (let i = 0; i < sideCount; i++) {
       const t = phase + (i * 2 * PI) / sideCount;
       const start = [x + lean * 0.37, y + h * (0.28 + i * 0.059), z];
@@ -87,7 +110,13 @@ export function tree(b, at, d, lane, h, color, n, rand) {
     return;
   }
   const snow = n === 2;
-  const width = h * (0.103 + rand() * 0.102);
+  const width =
+    h *
+    (country === "Italy"
+      ? 0.055 + rand() * 0.035
+      : country === "Japan"
+        ? 0.085 + rand() * 0.06
+        : 0.103 + rand() * 0.102);
   const start = 0.1 + rand() * 0.25;
   const tiers = close ? 5 : Math.abs(lane) > 29 ? 2 : 3;
   const tips = close ? 8 : 5;
@@ -179,5 +208,19 @@ export function understory(b, at, d, lane, stage, rand) {
       [u + 0.04, h + (dry ? 0.155 : 0.066), w + 0.05],
       bloom,
     );
+  }
+}
+
+// Gnarled trunks with a low, silvery canopy on the Ligurian terraces.
+export function oliveTree(batch, at, d, lane) {
+  const b = batch.rigid?.(d) ?? batch;
+  const [x, y, z] = at(d, lane, 0.46);
+  const height = 2.75 + 0.46 * sin(d);
+  limb(b, [x, y, z], [x + 0.25, y + height * 0.8, z], 0.41, 0x54442d);
+  for (let i = 0; i < 4; i++) {
+    const a = 1.57 * i + d;
+    const c = [x + 1.02 * cos(a), y + height + 0.51 * sin(2 * a), z + sin(a)];
+    limb(b, [x + 0.13, y + 0.98, z], c, 0.21, 0x685336);
+    crown(b, ...c, 1.2, 0.96, i % 2 ? 0x78824b : 0x76804c, 0.94, a, 7);
   }
 }

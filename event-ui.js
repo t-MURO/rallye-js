@@ -66,7 +66,7 @@ export function standings(rally, stages) {
     .map(([country, name, , km], i) => {
       const row = rally.results[i];
       return `<li class="${i === rally.results.length ? "upcoming" : ""}">
-      <span class="rank">0${i + 1}</span><div>${country}<small>${name}</small></div>
+      <span class="rank">${String(i + 1).padStart(2, "0")}</span><div>${country}<small>${name}</small></div>
       <div>${row ? format(row.elapsed + row.service) : km.toFixed(2) + " km"}
       ${row ? `<small>Penalty +${row.penalties}s · Service +${row.service}s</small>` : ""}</div></li>`;
     })
@@ -105,5 +105,5 @@ export const preferences = `
 <p class="hint">Use WASD or arrows. Hold brake to reverse. In manual, Q shifts down and E shifts up. Space pulls the handbrake. R resets with a 3 s penalty. C changes camera, L toggles lights and V toggles wipers. Lower pace note numbers mean tighter corners.</p>
 <details><summary>Controller layout</summary>
 <p>Left stick steers. RT accelerates, LT brakes. Use D-pad up and down to shift in manual. A pulls the handbrake, X changes camera, Y resets, LB toggles lights, RB toggles wipers and Start pauses.</p>
-<p>In menus use the D-pad to select stages or options, bumpers to change car, X for setup, Y for championship, A to confirm and B to go back.</p>
+<p>In menus use D-pad up for countries, down for the garage and left or right to change country. Use bumpers to change car, X for setup, Y for championship, A to confirm and B to go back.</p>
 </details>`;

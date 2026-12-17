@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createRoute } from "./routes.js";
-import { previewRoute } from "./locations.js";
+import { previewRoute, stages, stageChoices } from "./locations.js";
 
 const distance = (p, q) => Math.hypot(p.x - q.x, p.z - q.z);
 function close(actual, expected, tolerance = 1e-6) {
@@ -12,8 +12,8 @@ function close(actual, expected, tolerance = 1e-6) {
 }
 
 test("all routes start at the origin and use horizontal arc length through every bend", () => {
-  for (let n = 0; n < 4; n++)
-    for (let variant = 0; variant < 3; variant++) {
+  for (const [n] of stages.entries())
+    for (const [variant] of stageChoices(n).entries()) {
       const { route: r, len } = previewRoute(n, variant);
       close(r.yaw(0), 0);
       close(r.y(0), 0);
@@ -86,30 +86,31 @@ test("paired switchbacks turn through 180 degrees with space for both lanes", ()
 });
 
 test("reverse is the same road rigidly rotated around the finish in both axes", () => {
-  for (let n = 0; n < 4; n++) {
-    const { route: f, len } = previewRoute(n, 0, false);
-    const r = previewRoute(n, 0, true).route;
-    const end = f.point(len);
-    close(distance(r.point(0), { x: 0, z: 0 }), 0);
-    close(r.yaw(0), 0);
-    close(r.y(0), 0);
-    for (let d = 0; d < len; d += 3.79) {
-      for (const side of [-1, 1]) {
-        const a = f.point(d, side * 4.3),
-          b = r.point(len - d, -side * 4.3);
-        close(a.x + b.x, end.x);
-        close(a.z + b.z, end.z);
-        close(f.limit(d, side), r.limit(len - d, -side), 1e-4);
+  for (const [n] of stages.entries())
+    for (const [variant] of stageChoices(n).entries()) {
+      const { route: f, len } = previewRoute(n, variant, false);
+      const r = previewRoute(n, variant, true).route;
+      const end = f.point(len);
+      close(distance(r.point(0), { x: 0, z: 0 }), 0);
+      close(r.yaw(0), 0);
+      close(r.y(0), 0);
+      for (let d = 0; d < len; d += 3.79) {
+        for (const side of [-1, 1]) {
+          const a = f.point(d, side * 4.3),
+            b = r.point(len - d, -side * 4.3);
+          close(a.x + b.x, end.x);
+          close(a.z + b.z, end.z);
+          close(f.limit(d, side), r.limit(len - d, -side), 1e-4);
+        }
+        close(r.y(len - d), f.y(d) - f.y(len));
+        close(r.yaw(len - d), f.yaw(d));
       }
-      close(r.y(len - d), f.y(d) - f.y(len));
-      close(r.yaw(len - d), f.yaw(d));
     }
-  }
 });
 
 test("blind crests have two flanks and the technical routes descend without grade discontinuities", () => {
-  for (let n = 0; n < 4; n++)
-    for (let variant = 0; variant < 3; variant++) {
+  for (const [n] of stages.entries())
+    for (const [variant] of stageChoices(n).entries()) {
       const { route: r, len } = previewRoute(n, variant);
       if (variant === 1) assert.ok(r.y(len) < -30);
       assert.ok(r.crests.length > 3);
@@ -122,4 +123,20 @@ test("blind crests have two flanks and the technical routes descend without grad
         assert.ok(Math.abs(r.grade(d + 1) - r.grade(d)) < 0.02);
       }
     }
+});
+
+test("every country has three unique routes including a 10 to 20 kilometre endurance stage", () => {
+  const shapes = new Set();
+  for (const [n] of stages.entries()) {
+    const choices = stageChoices(n);
+    assert.equal(choices.length, 3);
+    assert.ok(choices[2][1] >= 10 && choices[2][1] <= 20);
+    for (const [variant] of choices.entries()) {
+      const { route } = previewRoute(n, variant);
+      shapes.add(
+        [100, 300, 800, 1500].map((d) => route.yaw(d).toFixed(3)).join(","),
+      );
+    }
+  }
+  assert.equal(shapes.size, stages.length * 3);
 });

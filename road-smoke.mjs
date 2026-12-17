@@ -1,3 +1,4 @@
+import { cars } from "./garage.js";
 import { chromium } from "playwright";
 import { createServer } from "vite";
 import { driveLine } from "./test-driver.mjs";
@@ -5,6 +6,17 @@ import { stages, stageChoices } from "./locations.js";
 import { resolve } from "node:path";
 import assert from "node:assert/strict";
 
+const conditions = process.env.CONDITIONS ?? "Dynamic";
+const daylight = process.env.DAYLIGHT ?? "Day";
+assert.ok(["Clear", "Rain", "Snow", "Fog", "Dynamic"].includes(conditions));
+assert.ok(["Day", "Dusk", "Night"].includes(daylight));
+const selected =
+  process.env.GARAGE === "1"
+    ? cars.map((_, n) => n)
+    : (process.env.CAR ?? "0").split(",").map(Number);
+assert.ok(
+  selected.length && selected.every((n) => Number.isInteger(n) && !!cars[n]),
+);
 const server = await createServer({
   server: { host: "127.0.0.1", port: 5199, hmr: false, watch: null },
   logLevel: "error",
@@ -54,8 +66,16 @@ try {
           await vehicleReady;
         }
       },
+      async selectCar(index) {
+        if (state!=="menu") home();
+        if (vehicle!==index) {
+          changeCar(index);
+          await vehicleReady;
+        }
+        if(!car.userData.detailed)throw Error("Fallback car "+index);
+      },
       enter(){
-        conditions="Dynamic";daylight="Day";sound=false;applyConditions();start();
+        conditions=${JSON.stringify(conditions)};daylight=${JSON.stringify(daylight)};sound=false;applyConditions();start();
         cancelAnimationFrame(frame);
         clock.advance(3);
         $("countdown").textContent="";
@@ -73,7 +93,9 @@ try {
       drive(){
         reset(0);
         const b=body;
-        let hits=0,stuck=0,resets=0,flying=0,peakOffset=0,steps=0,maxChunks=0;
+        let hits=0,stuck=0,flying=0,peakOffset=0,steps=0,maxChunks=0;
+        const recoveries=[];
+        let lastImpact;
         const across=new Set();
         const keys={};
         while(b.d<course.len && steps<course.len*32) {
@@ -87,15 +109,23 @@ try {
           driveLine(course,b,keys);
           const resetNeeded=stepVehicle(b,course,car,vehicle,keys,.01);
           if(!Number.isFinite(b.d+b.v+b.X+b.height+b.angle))throw Error("Nonfinite state at "+prev);
-          if(b.impact>0)hits++;
+          if(b.impact>0){
+            hits++;
+            lastImpact={at:Math.floor(b.d),x:+b.X.toFixed(2),kmh:Math.round(b.v*3.6)};
+          }
           if(b.airborne)flying++;
           peakOffset=Math.max(peakOffset,Math.abs(b.X));
           stuck=b.d-prev<.002?stuck+1:0;
-          if(stuck>120 || resetNeeded){reset(Math.max(0,b.d)); resets++;stuck=0;}
+          if(stuck>120 || resetNeeded){
+            recoveries.push({at:Math.floor(b.d), reason:resetNeeded?"off":"stopped", x:+b.X.toFixed(2),
+              kmh:Math.round(b.v*3.6),yaw:+(b.angle-course.yaw(b.d)).toFixed(2),lastImpact});
+            reset(Math.max(0,b.d));
+            stuck=0;
+          }
           steps++;
         }
         render(.01);
-        return {id:course.id,d:Math.floor(b.d),length:course.len,seconds:steps/100,peakOffset:+peakOffset.toFixed(2),resets,hits,flying,maxChunks,weather:[...across].join("/")};
+        return {id:course.id,car:vehicle,d:Math.floor(b.d),length:course.len,seconds:steps/100,peakOffset:+peakOffset.toFixed(2),resets:recoveries.length,recoveries,hits,flying,maxChunks,daylight,weather:[...across].join("/")};
       },
     };`,
     });
@@ -130,22 +160,31 @@ try {
         [2, 1, true],
         [3, 2, true],
       ];
+  let driven = 0;
   for (const entry of list) {
     const [i, j, r] = entry;
-    const label = entry.join("-");
-    if (process.env.ONLY && !label.startsWith(process.env.ONLY)) continue;
-    const sites = await page.evaluate(async ([i, j, r]) => {
-      const t = window.courseTest;
-      await t.load(i, j, r);
-      t.enter();
-      const c = t.course;
-      return {
-        len: c.len,
-        sites: c.features,
-        hairpins: c.route.hairpins,
-        reverse: c.reverse,
-      };
-    }, entry);
+    const label = [i, j, r ? "r" : "f"].join("-");
+    if (
+      process.env.ONLY &&
+      !process.env.ONLY.split(",").some((key) => label.startsWith(key))
+    )
+      continue;
+    const sites = await page.evaluate(
+      async ([i, j, r, first]) => {
+        const t = window.courseTest;
+        await t.load(i, j, r);
+        await t.selectCar(first);
+        t.enter();
+        const c = t.course;
+        return {
+          len: c.len,
+          sites: c.features,
+          hairpins: c.route.hairpins,
+          reverse: c.reverse,
+        };
+      },
+      [...entry, selected[0]],
+    );
     assert.equal(sites.reverse, r);
     const place = async (d, tag, view = 0) => {
       const sample = await page.evaluate(
@@ -170,18 +209,36 @@ try {
       if (sites.hairpins.length) await place(sites.hairpins[0] - 19, "hairpin");
       const storm = await place(sites.len * 0.34, "storm", 1);
       const fog = await place(sites.len * 0.67, "fog");
-      assert.equal(storm.condition, i === 2 ? "Snow" : "Rain");
-      assert.equal(fog.condition, "Fog");
+      assert.equal(
+        storm.condition,
+        conditions === "Dynamic" ? (i === 2 ? "Snow" : "Rain") : conditions,
+      );
+      assert.equal(
+        fog.condition,
+        conditions === "Dynamic" ? "Fog" : conditions,
+      );
       await place(sites.len - 23, "finish");
     }
-    const result = await page.evaluate(() => courseTest.drive());
-    console.log(JSON.stringify(result));
-    assert.equal(result.d, result.length);
-    assert.ok(result.resets < result.length / 150);
-    assert.ok(result.maxChunks < 45);
-    assert.deepEqual(errors, []);
+
+    for (const vehicle of selected) {
+      if (vehicle !== selected[0]) {
+        await page.evaluate(async (index) => {
+          await courseTest.selectCar(index);
+          courseTest.enter();
+        }, vehicle);
+      }
+      const result = await page.evaluate(() => courseTest.drive());
+      driven++;
+      console.log(JSON.stringify(result));
+      assert.equal(result.car, vehicle);
+      assert.equal(result.d, result.length);
+      assert.ok(result.resets < result.length / 150);
+      assert.ok(result.maxChunks < 45);
+      assert.deepEqual(errors, []);
+    }
   }
-  console.log("Stage checks passed");
+  assert.ok(driven > 0, "No matching stages");
+  console.log("Stage checks passed", driven);
 } finally {
   await browser.close();
   await server.close();

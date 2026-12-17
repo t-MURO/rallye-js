@@ -34,6 +34,7 @@ function worldSegment(item, route) {
   return item.world;
 }
 
+const defaultShape = { arms: [-1.12, 0, 1.12], radius: 0.91 };
 export function resolveImpacts(body, obstacles, dt, route) {
   body.impact = 0;
   body.hitCooldown = Math.max(0, body.hitCooldown - dt);
@@ -48,12 +49,13 @@ export function resolveImpacts(body, obstacles, dt, route) {
     vd = Math.cos(body.angle + body.slip) * body.v;
   let hit = 0,
     touched = false;
-  // Three overlapping chassis circles. A glancing scrape loses the normal
+  const { arms, radius } = body.footprint ?? defaultShape;
+  // Overlapping chassis circles. A glancing scrape loses the normal
   // component of velocity, while a head-on impact almost stops the car.
   for (const item of local) {
     const { x, d, dx, dd, length2 } = worldSegment(item, route);
     if (Math.abs(x - cx) > Math.abs(dx) + 3) continue;
-    for (const arm of [-1.12, 0, 1.12]) {
+    for (const arm of arms) {
       const ax = cx + forwardX * arm - x,
         ad = cd + forwardD * arm - d;
       const t = length2
@@ -62,7 +64,7 @@ export function resolveImpacts(body, obstacles, dt, route) {
       const rx = ax - t * dx,
         rd = ad - t * dd;
       const separation = rx * rx + rd * rd;
-      const limit = item.radius + 0.91;
+      const limit = item.radius + radius;
       if (separation >= limit * limit || separation === 0) continue;
       const length = Math.sqrt(separation),
         nx = rx / length,

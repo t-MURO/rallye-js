@@ -1,5 +1,10 @@
+import { resolve } from "node:path";
+import { mkdir } from "node:fs/promises";
+import { cars } from "./garage.js";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
+const output = process.env.SHOTS ?? "/tmp/rallye-cabins";
+await mkdir(output, { recursive: true });
 const b = await chromium.launch({
   channel: "chrome",
   args: ["--enable-unsafe-swiftshader"],
@@ -14,21 +19,30 @@ try {
   await p.goto(
     process.argv[2] || new URL("./dist/index.html", import.meta.url).href,
   );
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < cars.length; i++) {
     if (i) await p.click("#right");
     await p.waitForSelector("[data-quality=detailed]");
-    await p.screenshot({ path: "/tmp/car" + i + "menu.jpg", quality: 94 });
+    await p.screenshot({
+      path: resolve(output, "car" + i + "menu.jpg"),
+      quality: 94,
+    });
     await p.mouse.move(1050, 420);
     await p.mouse.down();
     await p.mouse.move(740, 420, { steps: 3 });
     await p.mouse.up();
-    await p.screenshot({ path: "/tmp/car" + i + "rear.jpg", quality: 94 });
+    await p.screenshot({
+      path: resolve(output, "car" + i + "rear.jpg"),
+      quality: 94,
+    });
     await p.locator("#turntable").press("Home");
     await p.click("#view");
     await p.click("#start");
     await p.waitForSelector("#hud.driver");
     const snap = async (n) =>
-      p.screenshot({ path: "/tmp/cab" + i + n + ".jpg", quality: 94 });
+      p.screenshot({
+        path: resolve(output, "cab" + i + n + ".jpg"),
+        quality: 94,
+      });
     await snap("start");
     await p.keyboard.down("w");
     await p.waitForFunction(
@@ -39,7 +53,15 @@ try {
     await snap("drive");
     await p.keyboard.up("a");
     await p.keyboard.up("w");
-    for (let i = 0; i < 3; i++) await p.keyboard.press("c");
+    for (const [mode, name] of [
+      ["Hood", "hood"],
+      ["Bumper", "bumper"],
+      ["Third person", "chase"],
+    ]) {
+      await p.keyboard.press("c");
+      assert.equal(await p.textContent("#mode"), mode);
+      if (name !== "chase") await snap(name);
+    }
     await p.waitForSelector("#hud:not(.driver)");
     await snap("chase");
     await p.keyboard.down("s");
@@ -48,7 +70,8 @@ try {
     await p.keyboard.up("s");
     await p.click("#pause");
     await p.getByRole("button", { name: "Stage select" }).click();
-    console.log("passed", i);
+    assert.deepEqual(errors, []);
+    console.log("passed", i, cars[i][0]);
   }
   assert.deepEqual(errors, []);
 } finally {

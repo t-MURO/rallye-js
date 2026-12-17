@@ -1,3 +1,4 @@
+import { stages } from "./locations.js";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({
@@ -29,7 +30,8 @@ try {
   }
   await checkFullscreen();
   await page.screenshot({ path: "/tmp/rallye-menu.jpg" });
-  for (const country of ["MONACO", "SWEDEN", "KENYA", "FINLAND"]) {
+  for (const [name] of [...stages.slice(1), stages[0]]) {
+    const country = name.toUpperCase();
     await page.click("#next");
     await page.click("#right");
     await page.waitForSelector("[data-quality=detailed]");

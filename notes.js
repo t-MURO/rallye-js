@@ -164,7 +164,8 @@ export function createNotes(course, voice) {
       }
     }
     const urgent =
-      call.danger && (speed > 30 || ["ice", "water"].includes(call.kind));
+      call.danger &&
+      (speed > 30 || ["ice", "water", "village"].includes(call.kind));
     if (urgent && remaining > speed * 2 && phrase.split(" ").length < 8)
       phrase = "caution, " + phrase;
     // On a distinct straight, give the distance to the braking point. Don't

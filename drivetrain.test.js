@@ -173,3 +173,44 @@ test("sliding broadside does not spin up the wheels or trigger a gear change", (
   assert.ok(body.rpm < spec.idle + 600);
   assert.equal(body.limiter, false);
 });
+
+test("the two rear-drive Lancias launch with atmospheric and belt-driven power respectively", () => {
+  const [stratos, rally] = [4, 5].map((i) => bench(i));
+  for (const car of [stratos, rally]) {
+    assert.equal(car.run(15, { gas: 1 }).frontShare, 0);
+    car.body.v = 12;
+    car.run(15, { gas: 1 });
+  }
+  assert.equal(stratos.body.boost, 0);
+  assert.ok(rally.body.boost > 0.95);
+  rally.run(18);
+  assert.ok(rally.body.boost < 0.03);
+});
+
+test("S4 low-speed boost arrives ahead of the big single turbos and still builds at high rpm", () => {
+  const s4 = bench(8, true);
+  s4.run(15, { gas: 1 });
+  const low = s4.body.boost;
+  for (const index of [1, 6, 7]) {
+    const turbo = bench(index, true);
+    turbo.run(15, { gas: 1 });
+    assert.ok(low > turbo.body.boost + 0.3, cars[index][0]);
+  }
+  s4.body.v = 16;
+  s4.run(90, { gas: 1 });
+  assert.ok(s4.body.boost > 0.9 && s4.body.boost > low);
+  assert.ok(!s4.body.limiter);
+});
+
+test("the Escort can shift into seventh and drive there under manual control", () => {
+  const { body, run } = bench(11, true);
+  for (let gear = 2; gear <= 7; gear++) {
+    body.v = gear * 6;
+    run(1, { gas: 1, shift: 1 });
+    const { accel } = run(50, { gas: 1 });
+    assert.equal(body.gear, gear);
+    assert.ok(accel > 0);
+  }
+  run(1, { gas: 1, shift: 1 });
+  assert.equal(body.gear, 7);
+});

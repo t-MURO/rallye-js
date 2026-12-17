@@ -382,7 +382,7 @@ export function buildCar(index) {
       }
     }
   }
-  addLivery(root, index);
+  if (index < 4) addLivery(root, index);
   const brakes = new T.Group();
   const red = new T.MeshStandardMaterial({
     color: 0xb30916,

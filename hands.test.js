@@ -118,3 +118,32 @@ for (const [index, [name, selectorFaces, brakeFaces]] of [
     },
   );
 }
+
+test("authored lever pivots move without splitting or duplicating the meshes", () => {
+  const car = new Group(),
+    scene = new Group();
+  car.add(scene);
+  for (const name of ["Steering", "Selector", "Handbrake"]) {
+    const control = new Group();
+    control.name = name;
+    control.position.set(-0.04, 0.42, -0.19);
+    scene.add(control);
+  }
+  const brake = scene.getObjectByName("Handbrake");
+  const config = {
+    ...handAnchors[0],
+    shifter: { part: "Selector", pattern: "gate", grip: [-0.02, 0.71, -0.18] },
+    brake: { part: "Handbrake", pull: 0.22, grip: [-0.04, 0.66, -0.16] },
+  };
+  const hands = createHands(car, scene, 4, config);
+  for (let i = 0; i < 15; i++)
+    hands.update(true, { gear: 1, pressure: 1 }, 1 / 60);
+  assert.equal(scene.children.length, 3);
+  assert.equal(scene.getObjectByName("Moving handbrake"), brake);
+  assert.equal(brake.rotation.x, 0.22);
+  assert.ok(
+    car
+      .getObjectByName("Right glove")
+      .position.distanceTo(gripPoint(config.brake, brake)) < 1e-6,
+  );
+});

@@ -31,23 +31,44 @@ export function house(
     character.roof ?? (n === 3 && rand() < 0.45 ? 0x9e4735 : roofing[n]);
   const trim = n === 1 ? 0xf1dfbc : n === 3 ? 0xf3d29c : 0xf6eadb;
   const paint =
-    n === 1
-      ? [0x47604d, 0x557886, 0x794a40][Math.floor(rand() * 3)]
-      : n === 3
-        ? 0x275852
-        : 0x4b5148;
-  const garage = width > 6.2 && rand() < 0.18;
-  const shop = !garage && (n === 3 || rand() < (n === 1 ? 0.43 : 0.16));
-  const floors =
-    n === 1
+    character.country === "Greece"
+      ? 0x1963a1
+      : character.country === "Portugal"
+        ? 0x355486
+        : character.country === "Japan"
+          ? 0x46382a
+          : character.country === "Germany"
+            ? 0x644333
+            : n === 1
+              ? [0x47604d, 0x557886, 0x794a40][Math.floor(rand() * 3)]
+              : n === 3
+                ? 0x275852
+                : 0x4b5148;
+  const garage = !character.farm && width > 6.2 && rand() < 0.18;
+  const shop =
+    !character.farm && !garage && (n === 3 || rand() < (n === 1 ? 0.43 : 0.16));
+  const floors = character.farm
+    ? n === 0
+      ? 2
+      : 1
+    : n === 1
       ? 2 + Math.floor(rand() * 2)
       : n === 3
         ? 1
         : 1 + Math.floor(rand() * 1.7);
   const height = 0.55 + floors * 2.7;
   const half = width / 2;
-  const pitch = n === 3 ? 0.65 : n === 1 ? 1.45 : 2.05;
-  const panel = (u, z, h, w, t, col, k = 1) =>
+  const pitch =
+    character.country === "Japan"
+      ? 1.04
+      : character.country === "Germany"
+        ? 2.42
+        : n === 3
+          ? 0.65
+          : n === 1
+            ? 1.45
+            : 2.05;
+  const panel = (u, z, h, w, t, col, k = 1, light) =>
     b.quad(
       p(u, h, z - w / 2),
       p(u, h, z + w / 2),
@@ -55,11 +76,30 @@ export function house(
       p(u, h + t, z - w / 2),
       col,
       k,
+      light,
     );
   panel(0, 0, -3.5, width, height + 3.5, wall);
   panel(depth, 0, -3.5, width, height + 3.5, wall, 0.68);
   panel(-0.02, 0, -3.5, width, 3.98, 0x776a5d);
   panel(-0.04, 0, height - 0.18, width, 0.15, trim, 0.82);
+  if (character.farm && n !== 1) {
+    // Swedish red timber and Finnish yellow boards with contrasting battens.
+    for (let z = -half + 0.11; z < half; z += 0.36)
+      panel(-0.01, z, 0.44, 0.03, height - 0.47, wall, 0.72);
+    panel(-0.048, 0, 0.4, width, 0.095, trim);
+    if (n === 2) {
+      panel(-0.27, 0, height - 0.15, width + 0.56, 0.19, 0xf5faff);
+      for (let j = 0; j < 20; j++) {
+        const z = half * Math.sin(j * 21);
+        b.tri(
+          p(-0.27, height - 0.05, z),
+          p(-0.27, height - 0.05, z + 0.046),
+          p(-0.27, height - 0.25 - 0.28 * Math.sin(j * 7) ** 2, z),
+          0xc7e9f9,
+        );
+      }
+    }
+  }
   if (n !== 3)
     for (const side of [-1, 1])
       panel(
@@ -72,6 +112,26 @@ export function house(
         0.94,
       );
   if (floors > 1) panel(-0.033, 0, 2.95, width, 0.11, trim, 0.75);
+  if (character.country === "Germany" || character.country === "Japan") {
+    for (let i = 0; i < floors; i++) {
+      const y = 2.7 * i + 0.47;
+      panel(-0.051, 0, y, width, 0.15, paint);
+      for (const s of [-1, 1]) {
+        panel(-0.054, s * (half - 0.13), y, 0.22, 2.7, paint);
+        if (character.country === "Germany") {
+          const x = s * (half - 0.19),
+            end = s * (half - 1.42);
+          b.quad(
+            p(-0.061, y, x),
+            p(-0.061, y + 0.14, x),
+            p(-0.061, y + 0.71, end),
+            p(-0.061, y + 0.57, end),
+            paint,
+          );
+        }
+      }
+    }
+  }
   for (const s of [-1, 1]) {
     const z = s * half;
     b.quad(
@@ -110,6 +170,27 @@ export function house(
       );
     };
     gable(0, -1.5, depth, 1.98, 0x71665b, 0.024);
+    if (character.country === "Germany") {
+      for (const h of [0.46, 3.03, height - 0.15])
+        gable(0, h, depth, 0.16, paint, 0.089);
+      for (const side of [-1, 1]) {
+        const end = (v, t) =>
+          p(
+            depth * 0.5 + side * (depth * 0.46 * v),
+            height + pitch * (1 - v) + t,
+            z + s * 0.092,
+          );
+        b.quad(end(0, -0.17), end(1, -0.17), end(1, 0), end(0, 0), paint);
+        gable(
+          depth / 2 + side * depth * 0.21 - 0.063,
+          height,
+          0.126,
+          pitch * 0.45,
+          paint,
+          0.095,
+        );
+      }
+    }
     if (n !== 3) {
       gable(0, 0, 0.18, height, trim);
       gable(depth - 0.18, 0, 0.18, height, trim);
@@ -153,7 +234,17 @@ export function house(
       }
       if (floor === 0 && garage) continue;
       panel(-0.04, z, h, 1.2, 1.34, trim);
-      panel(-0.06, z, h + 0.1, 1, 1.14, rand() < 0.11 ? 0xf6bf65 : 0x344c5c);
+      const lit = rand() < 0.22;
+      panel(
+        -0.06,
+        z,
+        h + 0.1,
+        1,
+        1.14,
+        lit ? 0xf6bf65 : 0x344c5c,
+        1,
+        lit ? "lamp" : null,
+      );
       panel(-0.08, z, h + 0.1, 0.06, 1.14, trim);
       panel(-0.08, z, h + 0.73, 1, 0.06, trim);
       if (n === 1 || n === 3) {
@@ -210,7 +301,7 @@ export function house(
 
 export function village(b, at, d, site, obstacles, n, rand, limit, character) {
   for (const side of [-1, 1]) {
-    const edge = 3.48;
+    const edge = Math.min(3.48, (character.width ?? 4.35) + 0.07);
     const p = (x, z, h) => at(d + z, side * x, h);
     const stone = n === 2 ? 0xd4e6f4 : 0x9c9587;
     const high = 0.39;
@@ -238,6 +329,29 @@ export function village(b, at, d, site, obstacles, n, rand, limit, character) {
       p(edge + 0.15, 0, high + 0.01),
       0xe2dbcd,
     );
+    // Make the lip of the pavement readable well before the first house.
+    // These end markers are set back from the collidable kerb.
+    if (d === site.start || d === site.end - 2) {
+      const first = d === site.start;
+      const end = first ? 0 : 2;
+      b.quad(
+        p(edge, end, -0.05),
+        p(5.5, end, -0.05),
+        p(5.5, end, high),
+        p(edge, end, high),
+        stone,
+      );
+      for (let j = 0; j < 4; j++)
+        box(
+          b,
+          p(edge + 0.14, first ? 0.24 : 1.76, high + j * 0.23),
+          0.21,
+          0.23,
+          0.21,
+          j % 2 ? 0xf3522d : 0xf9f6e8,
+          "reflector",
+        );
+    }
     if ((d - site.start) % 10 === 4) {
       const center = d + 1;
       const extent = Math.min(
@@ -265,16 +379,16 @@ export function village(b, at, d, site, obstacles, n, rand, limit, character) {
     }
     if ((d - site.start) % 20 === 0) {
       box(b, p(3.92, 0, 0.17), 0.13, 3.25, 0.13, 0x353b39);
-      box(b, p(3.92, 0, 3.3), 0.33, 0.45, 0.33, 0xffdc85);
+      box(b, p(3.92, 0, 3.3), 0.33, 0.45, 0.33, 0xffdc85, "lamp");
       box(b, p(3.92, 0, 3.75), 0.44, 0.09, 0.44, 0x373a38);
     }
   }
 }
 
-export function bridge(b, at, d, site, obstacles, n, water) {
+export function bridge(b, at, d, site, obstacles, n, water, halfWidth = 3.37) {
   const color = [0xa64032, 0x326866, 0x557483, 0xaf5930][n];
   for (const side of [-1, 1]) {
-    const lane = side * 3.59;
+    const lane = side * (halfWidth + 0.22);
     const p = (z, h) => at(d + z, lane, h);
     obstacles.add(p(0, 0), p(2, 0), 0.1, "wall");
     box(b, p(0, -0.04), 0.17, 1.34, 0.2, color);
@@ -291,7 +405,7 @@ export function bridge(b, at, d, site, obstacles, n, water) {
     if (d === site.start || d === site.end - 2) {
       const t = d === site.start ? 0.1 : 1.9;
       box(b, p(t, -0.15), 0.36, 1.6, 0.36, 0xe9dec7);
-      box(b, p(t, 1.45), 0.39, 0.2, 0.39, 0xf5582e);
+      box(b, p(t, 1.45), 0.39, 0.2, 0.39, 0xf5582e, "reflector");
     }
     if (d > site.start && d < site.end - 2) {
       const x = side * (6 + Math.abs(Math.sin(d)) * 5);
@@ -369,6 +483,7 @@ export function crossing(b, at, d, obstacles, limit) {
         0.52,
         0.14,
         i % 2 ? 0xef4325 : 0xfffadc,
+        "reflector",
       );
   }
 }
