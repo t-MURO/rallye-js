@@ -1,3 +1,4 @@
+import { drivetrains, gearLabel } from "./drivetrain.js";
 import * as T from "three";
 const cabins = [
   { x: -0.37, width: 0.139, height: 0.104, tilt: 0, draw: wrc97 },
@@ -52,7 +53,7 @@ function ramp(c, ink, x, y, w, h, value) {
     );
   }
 }
-function wrc97(c, kmh, gear, rpm) {
+function wrc97(c, kmh, gear, rpm, boost, shiftPoint) {
   const ink = "#0b4889",
     green = "#62a74a";
   c.fillStyle = "#efe9d4";
@@ -64,12 +65,12 @@ function wrc97(c, kmh, gear, rpm) {
   label(c, ink, "prodrive", 478, 49, 32);
   label(c, ink, kmh, 583, 144, 90, "right", "monospace");
   for (let i = 0; i < 5; i++) {
-    c.fillStyle = rpm > 5500 + i * 490 ? ink : "#b4bdb9";
+    c.fillStyle = rpm >= shiftPoint - (4 - i) * 380 ? ink : "#b4bdb9";
     c.fillRect(213 + 30 * i, 22, 28, 27);
   }
   c.fillStyle = "#a5312d";
   c.fillRect(378, 170, 208, 17);
-  ramp(c, ink, 167, 331, 164, 50, rpm / 8000);
+  ramp(c, ink, 167, 331, 164, 50, boost);
   label(c, ink, "BOOST", 250, 355, 16);
   label(c, ink, "LOGGER STATUS", 88, 430, 16);
   for (const [i, name] of ["WATER", "OIL P", "FNT P", "CNT P"].entries()) {
@@ -84,12 +85,12 @@ function wrc97(c, kmh, gear, rpm) {
   }
 }
 
-function wrc04(c, kmh, gear, rpm) {
+function wrc04(c, kmh, gear, rpm, boost, shiftPoint) {
   const ink = "#ffbb47";
   c.fillStyle = "#100f13";
   c.fillRect(0, 0, 600, 450);
   label(c, ink, gear, 437, 97, 96);
-  ramp(c, ink, 14, 86, 134, 25, rpm / 8000);
+  ramp(c, ink, 14, 86, 134, 25, boost);
   label(c, ink, "BOOST", 14, 106, 17, "left");
   arc(c, ink, (rpm - 3000) / 5000, 13, 229, 367, 142, 79, 26);
   arc(c, ink, kmh / 220, 13, 374, 367, 91, 45, 43);
@@ -107,7 +108,7 @@ function wrc04(c, kmh, gear, rpm) {
     if (i < 5) {
       c.strokeStyle = ink;
       c.strokeRect(212 + i * 33, 30, 30, 28);
-      if (rpm > 5400 + i * 480) {
+      if (rpm >= shiftPoint - (4 - i) * 380) {
         c.fillStyle = ink;
         c.fillRect(212 + i * 33, 30, 30, 28);
       }
@@ -161,7 +162,7 @@ function ralliart(c, kmh, gear) {
   c.restore();
 }
 
-function liveDisplay(cockpit, config) {
+function liveDisplay(cockpit, config, shiftPoint) {
   const still = cockpit.getObjectByName("Display");
   still.visible = false;
   const canvas = document.createElement("canvas");
@@ -179,11 +180,14 @@ function liveDisplay(cockpit, config) {
   screen.translateZ(0.003);
   cockpit.add(screen);
   let prev;
-  return (kmh, gear, rpm) => {
-    const key = gear + "-" + kmh + "-" + Math.round(rpm / 100);
+  return (kmh, gear, rpm, boost) => {
+    const key =
+      config.draw === ralliart
+        ? gear
+        : `${gear}-${kmh}-${Math.round(rpm / 100)}-${Math.round(boost * 16)}`;
     if (prev === key) return;
     prev = key;
-    config.draw(ctx, kmh, gear, rpm);
+    config.draw(ctx, kmh, gear, rpm, boost, shiftPoint);
     texture.needsUpdate = true;
   };
 }
@@ -192,21 +196,16 @@ export function makeDriver(cockpit, index) {
   const config = cabins[index];
   const wheel = cockpit.getObjectByName("Steering");
   const column = new T.Vector3(0, 0.28, 1).normalize();
-  const display = liveDisplay(cockpit, config);
+  const spec = drivetrains[index];
+  const display = liveDisplay(cockpit, config, spec.shiftPoint);
   const needle = cockpit.getObjectByName("Needle");
-  function update(on, steer, speed, engineRpm) {
+  function update(on, steer, speed, rpm = spec.idle, gear = 1, boost = 0) {
     wheel.quaternion.setFromAxisAngle(column, steer * 1.72);
     if (!on) return;
-    const v = Math.abs(speed),
-      kmh = Math.round(3.6 * v),
-      ratio = Math.min(6, 1 + Math.floor(v / 9));
-    const gear = speed < 0 ? "R" : kmh === 0 ? "N" : ratio;
-    const start = ratio === 1 ? 1250 : 4300;
-    const rpm =
-      engineRpm ?? start + (7900 - start) * Math.min(1, v / 9 - (ratio - 1));
+    const kmh = Math.round(3.6 * Math.abs(speed));
     if (needle)
       needle.rotation.z = T.MathUtils.degToRad(130 - (260 * rpm) / 10000);
-    display(kmh, gear, rpm);
+    display(kmh, gearLabel(gear), rpm, boost);
   }
   return {
     update,

@@ -8,7 +8,9 @@ import { detailedCar } from "./detailed";
 import { gameAudio } from "./engine";
 import { modelCredits } from "./credits";
 import { soundCredits } from "./soundCredits";
-import { cars, buildCar } from "./car";
+import { cars } from "./garage.js";
+import { buildCar } from "./car";
+import { drivetrains, gearLabel } from "./drivetrain.js";
 import { stages, makeStage } from "./stage";
 import { resetVehicle, stepVehicle } from "./physics";
 import { createNotes } from "./notes";
@@ -18,7 +20,14 @@ import { createChampionship } from "./championship";
 import { createReplay } from "./replay";
 import { createWeather } from "./weather";
 import { samplePad, startController, navigateDialog } from "./controls";
-import { preferences, resultsPanel, standings, setupPanel } from "./event-ui";
+import { createShifter } from "./shifting";
+import {
+  preferences,
+  resultsPanel,
+  standings,
+  setupPanel,
+  bindSetup,
+} from "./event-ui";
 const $ = (id) => document.getElementById(id),
   renderer = new T.WebGLRenderer({ antialias: true }),
   camera = new T.PerspectiveCamera(43, 1, 0.04, 850);
@@ -51,9 +60,13 @@ let conditions = "Clear",
   pedalZone = 0.05;
 let landing = 0,
   impact = 0;
-const body = { damageEnabled: false };
+const body = { damageEnabled: false, manual: false, tires: "Auto" };
 const padKeys = {};
-const inputs = {};
+const inputs = { shift: 0 };
+const shifter = createShifter((direction) => {
+  if (state === "race" && !clock.waiting && body.manual)
+    inputs.shift = direction;
+});
 function discardReplay() {
   replay?.dispose();
   replay = undefined;
@@ -94,19 +107,30 @@ function resize() {
 }
 function applyConditions() {
   weather.configure(conditions, daylight);
+  course.surface = stages[stage][2];
+  course.weather = conditions;
   course.grip = stages[stage][4] * weather.grip;
   $("conditions").textContent = conditions + " · " + daylight;
 }
 function stageSetup() {
   dialog(
     "STAGE SETUP",
-    setupPanel(course, stages[stage], conditions, daylight),
+    setupPanel(
+      course,
+      stages[stage],
+      conditions,
+      daylight,
+      body.manual,
+      body.tires,
+    ),
     [
       [
         "Apply",
         () => {
           conditions = $("weather").value;
           daylight = $("daylight").value;
+          body.manual = $("gearbox").value === "Manual";
+          body.tires = $("tires").value;
           applyConditions();
           $("modal").close();
           render();
@@ -115,10 +139,11 @@ function stageSetup() {
       ["Cancel", () => $("modal").close()],
     ],
   );
+  bindSetup(stages[stage][2]);
 }
 const icon = (path) => '<svg viewBox="0 0 24 24">' + path + "</svg>";
 function changeStage(i) {
-  stage = (i + 4) % 4;
+  stage = (i + stages.length) % stages.length;
   if (course) {
     discardReplay();
     weather.dispose();
@@ -240,12 +265,18 @@ function changeCar(i) {
   course.scene.add(car);
   const [name, year, hp, weight] = cars[vehicle];
   $("model").textContent = name;
-  $("era").textContent =
-    year +
-    "  /  " +
-    (vehicle === 1 ? "GROUP B" : vehicle === 2 ? "GROUP A" : "WRC");
+  const { gears, frontShare } = drivetrains[vehicle];
+  const layout = frontShare === 0 ? "RWD" : frontShare === 1 ? "FWD" : "AWD";
+  $("era").textContent = year + "  /  " + cars[vehicle][6];
   $("spec").textContent =
-    hp + " hp   ·   AWD   ·   " + weight.toLocaleString("en-US") + " kg";
+    hp +
+    " hp   ·   " +
+    layout +
+    "   ·   " +
+    gears.length +
+    "-spd   ·   " +
+    weight.toLocaleString("en-US") +
+    " kg";
   $("hood").setAttribute(
     "fill",
     "#" + cars[vehicle][4].toString(16).padStart(6, "0"),
@@ -254,9 +285,9 @@ function changeCar(i) {
   render();
 }
 function reset(pos) {
+  inputs.shift = 0;
   landing = impact = 0;
   notes.cancel();
-  car.userData.powerToWeight = cars[vehicle][2] / cars[vehicle][3];
   resetVehicle(body, course, car, vehicle, pos);
   cameraRig.reset();
 }
@@ -275,7 +306,7 @@ function render(dt = 0) {
   );
   const driver = car.userData.driver;
   const inside = !menu && view === 1;
-  driver?.update(inside, steer, v, audio.rpm);
+  driver?.update(inside, steer, v, body.rpm, body.gear, body.boost);
   $("hud").classList.toggle("inside", inside && !driver);
   $("hud").classList.toggle("driver", inside && !!driver);
   car.visible = menu || (view !== 3 && (!inside || !!driver));
@@ -353,7 +384,7 @@ function start() {
     ? `SS ${stage + 1}/${stages.length} · ${stages[stage][0]}`
     : "";
   $("damage").textContent = "";
-  $("speed").textContent = "";
+  shifter.update(body, drivetrains[vehicle]);
   splitUntil = 0;
   $("split").textContent = $("note").textContent = "";
   $("time").textContent = format(0);
@@ -376,6 +407,7 @@ function home() {
 }
 
 function dialog(title, content, options) {
+  inputs.shift = 0;
   keys = {};
   audio.stop();
   notes.cancel();
@@ -512,6 +544,7 @@ function recover() {
 function physics(dt) {
   const falling = body.airborne ? Math.max(0, -body.heave) : 0;
   if (stepVehicle(body, course, car, vehicle, inputs, dt)) recover();
+  inputs.shift = 0;
   if (!body.airborne) landing = Math.max(landing, Math.min(1, falling / 6));
   impact = Math.max(impact, body.impact || 0);
   const split = clock.update(dt, body.d);
@@ -559,16 +592,14 @@ function loop(now) {
   $("countdown").textContent = clock.signal;
   $("countdown").toggleAttribute("data-go", !clock.waiting);
   if (clock.elapsed >= splitUntil) $("split").textContent = "";
-  const speed = Math.abs(v),
-    gear = Math.min(6, 1 + Math.floor(speed / 9));
-  const drive =
-    v < 0
-      ? keys.KeyS || keys.ArrowDown || padKeys.brake
-      : keys.KeyW || keys.ArrowUp || padKeys.throttle;
   audio.update({
     speed: v,
-    drive: !!drive,
-    gear: v < 0 ? 1 : gear,
+    drive: body.throttle,
+    gear: body.gear,
+    rpm: body.rpm,
+    boost: body.boost,
+    shiftTimer: body.shiftTimer,
+    limiter: body.limiter,
     inside: cockpit,
     slip,
     rearLock: body.rearLock,
@@ -584,16 +615,21 @@ function loop(now) {
       : "";
   if (cockpit) {
     $("wheel").setAttribute("transform", "rotate(" + -steer * 94 + " 460 685)");
-    $("digital").textContent = gear + "  " + Math.round(speed * 3.6);
+    $("digital").textContent =
+      gearLabel(body.gear) + "  " + Math.round(Math.abs(v) * 3.6);
   }
   $("time").textContent = format(clock.elapsed);
   $("progress").firstChild.style.width = (100 * d) / course.len + "%";
-  $("speed").innerHTML =
-    Math.round(speed * 3.6) +
-    " <small>KM/H &nbsp; " +
-    (v < 0 ? "R" : gear) +
-    "</small>";
-  $("note").textContent = clock.waiting ? "" : notes.update(d, v, spoken);
+  shifter.update(body, drivetrains[vehicle]);
+  const forward = v * Math.cos(body.angle + slip - course.yaw(d));
+  if (forward < -2 && !clock.waiting) {
+    notes.cancel();
+    $("note").textContent = "WRONG WAY";
+  } else {
+    $("note").textContent = clock.waiting
+      ? ""
+      : notes.update(d, forward, spoken);
+  }
   render(elapsed);
   if (d >= course.len) finish();
   else frame = requestAnimationFrame(loop);
@@ -753,6 +789,8 @@ startController((pad, previous) => {
     else if (pressed(3) && !clock.waiting) recover();
     else if (pressed(4)) weather.toggleLights();
     else if (pressed(5)) weather.toggleWipers();
+    else if (pressed(12)) shifter.shift(1);
+    else if (pressed(13)) shifter.shift(-1);
   } else if (state === "replay" && (pressed(0) || pressed(1) || pressed(9)))
     results();
   return buttons;

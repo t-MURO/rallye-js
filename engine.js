@@ -1,3 +1,4 @@
+import { drivetrains } from "./drivetrain.js";
 import impreza from "./sounds/impreza.wav?inline";
 import quattro from "./sounds/quattro.wav?inline";
 import evo from "./sounds/evo.wav?inline";
@@ -7,40 +8,28 @@ import wrx from "./sounds/wrx.wav?inline";
 const profiles = [
   {
     bank: impreza,
-    idle: 1230,
-    limit: 7350,
     body: 154,
-    spool: 0.29,
     whistle: 1870,
     flutter: 13,
     pops: 0.47,
   },
   {
     bank: quattro,
-    idle: 1450,
-    limit: 8100,
     body: 367,
-    spool: 0.43,
     whistle: 2650,
     flutter: 20,
     pops: 0.77,
   },
   {
     bank: evo,
-    idle: 1300,
-    limit: 7560,
     body: 530,
-    spool: 0.23,
     whistle: 2190,
     flutter: 16,
     pops: 0.87,
   },
   {
     bank: wrx,
-    idle: 1180,
-    limit: 7710,
     body: 235,
-    spool: 0.18,
     whistle: 2380,
     flutter: 11,
     pops: 0.56,
@@ -76,7 +65,8 @@ async function bankFor(ctx, url) {
 }
 
 export async function makeEngine(ctx, index) {
-  const profile = profiles[index],
+  const spec = drivetrains[index],
+    profile = profiles[index],
     clips = await bankFor(ctx, profile.bank);
   const sources = [];
   const master = ctx.createGain();
@@ -178,18 +168,20 @@ export async function makeEngine(ctx, index) {
     gear = 1,
     throttle = false,
     boost = 0,
-    load = 0,
-    cutUntil = 0;
-  let rpm = profile.idle,
+    load = 0;
+  let rpm = spec.idle,
     attack = 1,
     tone = 0,
-    spoolTime = profile.spool,
     variation = 0;
   function update(
     {
       speed,
       drive,
       gear: nextGear,
+      rpm: engineRpm,
+      boost: pressure,
+      shiftTimer = 0,
+      limiter = false,
       inside,
       slip,
       rearLock = 0,
@@ -220,46 +212,29 @@ export async function makeEngine(ctx, index) {
     const shifting = gear !== nextGear && moving > 4;
     if (drive && !throttle) {
       attack = random(0.85, 1.16);
-      spoolTime = profile.spool * random(0.8, 1.22);
       tone = random(-0.24, 0.24);
       burst(time, random(270, 500), random(0.095, 0.21), 0.16, 0.83);
     }
     if (shifting) {
       const up = nextGear > gear;
-      cutUntil = time + (up ? random(0.069, 0.122) : 0.06);
       burst(time, random(125, 215), 0.52, 0.092, 0.7);
       if (up && boost > 0.29) release(time, boost * 0.76, true);
-      if (!up) rpm += random(410, 730);
       tone = random(-0.2, 0.2);
     }
     if (!drive && throttle && boost > 0.18) release(time, boost, false);
     throttle = drive;
     gear = nextGear;
-    const cut = time < cutUntil;
+    rpm = engineRpm;
+    boost = pressure;
+    const cut = shiftTimer > 0 || limiter;
     load = approach(
       load,
-      drive && !cut ? 1 : 0,
+      cut ? 0 : Number(drive),
       dt,
       drive && !cut ? 0.08 * attack : 0.026,
     );
     variation = approach(variation, random(-1, 1), dt, 0.115);
-    // Simulate clutch take-up, then follow road speed and the displayed gear.
-    const ratio = moving / (9 * (gear === 6 ? 6.55 : gear));
-    const clutch = drive
-      ? profile.idle + attack * 1610 * (1 - clamp(moving / 10))
-      : profile.idle;
-    const target = Math.min(
-      profile.limit,
-      Math.max(clutch, ratio * profile.limit) + load * 125,
-    );
-    rpm = approach(rpm, target, dt, cut ? 0.053 : 0.071 * attack);
-    const rev = clamp(rpm / profile.limit);
-    boost = approach(
-      boost,
-      load * clamp((rev - 0.23) * 1.48),
-      dt,
-      drive ? spoolTime : 0.105,
-    );
+    const rev = clamp(rpm / spec.redline);
     const rate = (rpm + variation * (35 + 65 * (1 - load))) / 5625;
     const morph = Math.max(
       0,

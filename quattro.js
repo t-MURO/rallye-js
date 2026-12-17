@@ -36,12 +36,11 @@ export function quattroDriver(car, scene) {
       renderer.shadowMap.autoUpdate = shadows;
       car.visible = true;
     },
-    update(inside, steer, v) {
+    update(inside, steer, v, rpm = 0) {
       screen.visible = inside;
       wheel.quaternion.setFromAxisAngle(column, steer * 1.95);
       speedo.rotation.z = -Math.min(1, (Math.abs(v) * 3.6) / 200) * 4.6775;
-      rev.rotation.z =
-        -4.6775 * (0.13 + 0.83 * Math.min(1, (Math.abs(v) % 9) / 9));
+      rev.rotation.z = -4.6775 * Math.min(1, rpm / 10000);
     },
   };
   return driver;

@@ -2,9 +2,13 @@
 
 Open `dist/index.html` in a WebGL 2 browser to play offline. The four time trials use original routes and stylized models inspired by historic rally cars. The displayed specifications are gameplay values.
 
-Choose **Stage setup** for the route, elevation profile, weather and time of day. Clear, rain, snow and fog work with day, dusk and night. Use **L** for lights and **V** for wipers. Choose **Championship** to drive all four stages.
+Choose **Stage setup** for the route, elevation profile, weather, time of day, tires and gearbox. Clear, rain, snow and fog work with day, dusk and night. Use **L** for lights and **V** for wipers. Choose **Championship** to drive all four stages.
 
 Drive with WASD or the arrow keys. Hold S or Down at a stop to reverse. Turn into a tight bend, tap Space (H/B on touchscreens) to lock the rear wheels, then release and countersteer as grip returns. Short pulls keep more speed. Snow takes longer to regain grip than tarmac. Use F to toggle fullscreen, C to switch views, R to recover and Escape to pause. Recovery adds three seconds. On touchscreens, use the on-screen buttons. A lower pace-note number means a tighter turn.
+
+**Manual gearbox** uses E to shift up and Q to shift down. On a controller use D-pad up and down. On touchscreens use + and −. Shift when the lamp lights. The gearbox holds the selected gear at the limiter and rejects downshifts that would over-rev the engine. Holding the brake at rest still engages reverse. The boost gauge shows the fraction of available boost.
+
+**Tires** default to Auto. Choose Gravel, Tarmac, Wet or Snow to override the recommendation. Brake before a bend to load the front wheels. Lifting off the throttle or flicking the wheel from one side to the other can rotate the rear. A long handbrake pull can spin the car completely around. The chase camera follows the car through the spin. Steering remains fully manual.
 
 For development, run `npm ci` and `npm run dev`. Run `npm run build` to regenerate the standalone file. Run `npm test` for the unit tests and `npm run smoke` for the offline browser checks. See [development instructions](DEVELOPMENT.md) for championship, gamepad, replay and audio tests.
 

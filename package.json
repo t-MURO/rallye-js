@@ -9,7 +9,9 @@
     "build": "vite build && node export.mjs",
     "smoke": "node smoke.mjs",
     "event": "node event-smoke.mjs",
-    "audio": "node audio-test.mjs"
+    "audio": "node audio-test.mjs",
+    "drive": "node drive-smoke.mjs",
+    "bench": "node driving-bench.mjs"
   },
   "keywords": [],
   "author": "",

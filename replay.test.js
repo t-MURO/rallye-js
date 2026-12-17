@@ -138,3 +138,30 @@ test("blocked storage cannot prevent a replay", (t) => {
   assert.equal(run.play(5, new T.PerspectiveCamera()), true);
   run.dispose();
 });
+
+test("saved ghosts retain heading after many full spins and cross the yaw seam smoothly", (t) => {
+  const { start, scene } = setup(t);
+  const run = start();
+  for (let i = 0; i < 3; i++) {
+    run.record(i * 0.05, {
+      X: 0,
+      d: 30 + i,
+      height: 0,
+      angle: Math.PI * 21 + (i - 1) * 0.1,
+      pitch: 0,
+      roll: 0,
+      v: 20,
+      steer: 0,
+      slip: 0,
+    });
+  }
+  run.finish(true);
+  run.dispose();
+  const next = start();
+  next.ghost(0.05, true);
+  const ghost = scene.children[1];
+  assert.ok(Math.cos(ghost.rotation.y) < -0.99999);
+  next.ghost(0.1, true);
+  assert.ok(Math.abs(Math.sin(ghost.rotation.y) + Math.sin(0.1)) < 0.001);
+  next.dispose();
+});

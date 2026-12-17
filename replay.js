@@ -29,7 +29,10 @@ function encode(samples) {
     data.setInt16(p + 6, Math.round(X * 100));
     data.setInt16(p + 8, Math.round(height * 100));
     data.setInt16(p + 10, Math.round(pitch * 1000));
-    data.setInt16(p + 12, Math.round(angle * 1000));
+    data.setInt16(
+      p + 12,
+      Math.round(Math.atan2(Math.sin(angle), Math.cos(angle)) * 1000),
+    );
     data.setInt16(p + 14, Math.round(roll * 1000));
   }
   let binary = "";
@@ -118,7 +121,9 @@ function pose(samples, time, model, wheels) {
         : 0;
   const mix = (k) => T.MathUtils.lerp(a[k], b[k], f);
   model.position.set(mix("X"), mix("height") + 0.012, -mix("d"));
-  model.rotation.set(mix("pitch"), mix("angle"), mix("roll"), "YXZ");
+  const turn = b.angle - a.angle;
+  const heading = a.angle + Math.atan2(Math.sin(turn), Math.cos(turn)) * f;
+  model.rotation.set(mix("pitch"), heading, mix("roll"), "YXZ");
   if (wheels) {
     wheels.forEach((wheel, i) => {
       wheel.position.y = T.MathUtils.lerp(a.wheelY[i], b.wheelY[i], f);

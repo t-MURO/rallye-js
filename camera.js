@@ -13,11 +13,13 @@ export function createRaceCamera(camera) {
       const driver = car.userData.driver;
       if (view === 0) {
         const blend = chaseYaw === undefined ? 1 : 1 - Math.exp(-dt * 11);
-        const desired = angle + slip * 0.42;
+        const desired = angle + Math.sin(slip) * Math.sign(v) * 0.42;
         const baseline = course.y(d);
         const grade =
           (course.y(d + 2) - course.y(d - 2)) * 0.25 * Math.cos(angle);
-        chaseYaw = (chaseYaw ?? desired) * (1 - blend) + desired * blend;
+        chaseYaw ??= desired;
+        const delta = desired - chaseYaw;
+        chaseYaw += Math.atan2(Math.sin(delta), Math.cos(delta)) * blend;
         slope =
           (slope ?? 0) * (1 - blend) + (grade * 0.8 + pitch * 0.2) * blend;
         lift = (lift ?? 0) * (1 - blend) + (height - baseline) * 0.58 * blend;

@@ -2,12 +2,7 @@ import { addLivery } from "./livery";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-export const cars = [
-  ["Subaru Impreza WRC", "1997", 300, 1230, 0x1052f4, 0xffdb14],
-  ["Audi Sport quattro S1", "1985", 476, 1090, 0xf5f2e7, 0xfabb12],
-  ["Mitsubishi Lancer Evo VI", "1999", 310, 1260, 0xd71621, 0xffffff],
-  ["Subaru Impreza WRX STI", "2004", 320, 1230, 0x075dd9, 0xffdb14],
-];
+import { cars } from "./garage.js";
 export function buildCar(index) {
   const [, , , , paint, accent] = cars[index],
     audi = index === 1,

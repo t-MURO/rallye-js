@@ -28,6 +28,7 @@ Choose **Stage setup** to inspect the route and elevation. The schematic exagger
 | Steer | A / D or arrows | Left stick |
 | Accelerate / brake | W / S or arrows | RT / LT |
 | Handbrake | Space | A |
+| Manual upshift / downshift | E / Q | D-pad up / down |
 | Recover with a three-second penalty | R | Y |
 | Camera | C | X |
 | Lights / wipers | L / V | LB / RB |
@@ -41,7 +42,14 @@ A championship starts in Finland with the selected car and conditions, then cont
 
 At the finish, a ten-second replay shows a driving highlight and the final approach. Skip it to view sector times and standings, or watch it again from the results. The translucent ghost appears when your best run is close enough to compare and fades as the cars overlap.
 
+## Vehicle tuning
+
+The four original cars use selectable rally gearing and peak torque figures from the [WRC97](https://tech-racingcars.wikidot.com/subaru-impreza-gc8-wrc97), [Sport quattro](https://tech-racingcars.wikidot.com/audi-sport-quattro-s1), [Evo VI](https://tech-racingcars.wikidot.com/mitsubishi-lancer-evo-vi) and [WRC2004](https://tech-racingcars.wikidot.com/subaru-impreza-gd-wrc2004) specification sheets. The intermediate torque curve points, effective tire radius, shift times, turbo response, axle splits and chassis response are gameplay approximations. The same simulation state drives the audio, instruments and HUD, including when audio is muted.
+
 ## Extended checks
+
+Run `npm run drive` against the built release to exercise manual shifting, touch input, the tachometer, gear selection, pause, recovery and reverse. Run `npm run bench` to compare each car's launch, 100 km/h braking distance and maximum speed over 45 seconds. This uses a flat test road, full throttle and automatic shifting. The stopping test starts with settled suspension and the gear reached at 100 km/h.
+
 
 Run `npm run event` for the accelerated full-route championship test with mobile and gamepad emulation. It uses a test driver injected into the development server by Playwright. Run `npm run audio` for the eight offline Web Audio mixes. Both checks start and stop their own temporary Vite servers. Set `SHOTS` to an existing directory to save browser screenshots during event or smoke tests.
 
@@ -50,7 +58,8 @@ Run `npm run event` for the accelerated full-route championship test with mobile
 | File | Responsibility |
 | --- | --- |
 | `main.js`, `index.html`, `style.css` | Menus, loader, input, HUD and race lifecycle |
-| `physics.js`, `handling.js` | Car setup, control response, suspension, grip and wheel poses |
+| `physics.js`, `handling.js` | Car setup, control response, suspension, tire contact, weight transfer and wheel poses |
+| `garage.js`, `drivetrain.js`, `shifting.js` | Car specifications, gearing, torque, boost, shift controls and instruments |
 | `stage.js`, `terrain.js`, `landmarks.js` | Stage geometry, scenery, surface hazards and wheel contact heights |
 | `impacts.js` | Tree and barrier contacts, impact forces and damage |
 | `weather.js`, `windshield.js` | Lighting, precipitation, spray, dust, glass and wipers |

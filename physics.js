@@ -3,6 +3,7 @@ import {
   stepVehicle as updateHandling,
   rollWheels,
 } from "./handling.js";
+import { resetDrivetrain, stepDrivetrain } from "./drivetrain.js";
 import { resolveImpacts } from "./impacts.js";
 const clamp = (v, min, max) => Math.max(min, Math.min(v, max));
 const approach = (value, target, rate, dt) =>
@@ -12,6 +13,73 @@ const gravity = 9.81;
 const droop = 0.145;
 const bumpStop = 0.112;
 
+// Effective on-road friction multipliers by road condition and fitted compound.
+// Stage grip and weather still set the ceiling for a correctly matched tyre.
+export const tireOptions = ["Auto", "Tarmac", "Gravel", "Wet", "Snow"];
+const compounds = {
+  Tarmac: {
+    Tarmac: 1,
+    Gravel: 0.81,
+    Wet: 0.87,
+    Snow: 0.68,
+    Ice: 0.54,
+    Verge: 0.68,
+  },
+  Gravel: {
+    Tarmac: 0.86,
+    Gravel: 1,
+    Wet: 0.88,
+    Snow: 0.78,
+    Ice: 0.69,
+    Verge: 1,
+  },
+  Wet: {
+    Tarmac: 0.92,
+    Gravel: 0.85,
+    Wet: 1,
+    Snow: 0.72,
+    Ice: 0.61,
+    Verge: 0.78,
+  },
+  Snow: {
+    Tarmac: 0.76,
+    Gravel: 0.83,
+    Wet: 0.79,
+    Snow: 1,
+    Ice: 1.21,
+    Verge: 0.88,
+  },
+};
+
+export function recommendedTires(surface, weather) {
+  if (weather === "Snow" || surface === "Snow") return "Snow";
+  if (weather === "Rain") return "Wet";
+  return surface === "Tarmac" ? "Tarmac" : "Gravel";
+}
+
+function sampleTires(body, course) {
+  const road = recommendedTires(course.surface, course.weather);
+  const compound = Object.hasOwn(compounds, body.tires) ? body.tires : road;
+  body.compound = compound;
+  const tire = compounds[compound];
+  let total = 0;
+  for (const wheel of body.corners) {
+    const { d, X } = wheel;
+    const edge = Math.abs((X - course.x(d)) * Math.cos(course.yaw(d)));
+    const off = edge > 4.32;
+    const ice = course.onIce?.(d);
+    const water = course.inWater?.(d);
+    const surface = off ? "Verge" : ice ? "Ice" : water ? "Wet" : road;
+    wheel.surface = surface;
+    wheel.grip =
+      course.grip *
+      tire[surface] *
+      (off ? 0.55 : ice ? 0.42 : water ? 0.68 : 1);
+    total += wheel.grip;
+  }
+  return total / body.corners.length;
+}
+
 // Order matches the garage. Spring and damper rates are normalized by corner mass.
 const setups = [
   {
@@ -20,7 +88,6 @@ const setups = [
     steering: 1.48,
     brake: 15,
     stability: 6,
-    spool: 5,
   },
   {
     spring: 144,
@@ -28,7 +95,6 @@ const setups = [
     steering: 1.57,
     brake: 14,
     stability: 5.3,
-    spool: 2.5,
   },
   {
     spring: 210,
@@ -36,7 +102,6 @@ const setups = [
     steering: 1.54,
     brake: 16.4,
     stability: 6.7,
-    spool: 6,
   },
   {
     spring: 182,
@@ -44,7 +109,6 @@ const setups = [
     steering: 1.44,
     brake: 16,
     stability: 6.4,
-    spool: 5.5,
   },
 ];
 
@@ -54,10 +118,9 @@ function sampleRoad(body, course) {
   for (const corner of body.corners) {
     const { x, z } = corner;
     corner.previous = corner.floor;
-    corner.floor = course.ground(
-      body.d + sin * x - cos * z,
-      body.X + cos * x + sin * z,
-    );
+    corner.d = body.d + sin * x - cos * z;
+    corner.X = body.X + cos * x + sin * z;
+    corner.floor = course.ground(corner.d, corner.X);
   }
 }
 
@@ -80,7 +143,6 @@ export function resetVehicle(body, course, car, vehicle, pos) {
     d: pos,
     X: course.x(pos),
     ...vehicleState(course.yaw(pos)),
-    boost: 0,
     damage: 0,
     impact: 0,
     hitCooldown: 0,
@@ -93,7 +155,9 @@ export function resetVehicle(body, course, car, vehicle, pos) {
     pitchMoment: corners.reduce((sum, c) => sum + c.arm ** 2, 0),
     rollMoment: corners.reduce((sum, c) => sum + c.x ** 2, 0),
   });
+  resetDrivetrain(body, vehicle);
   sampleRoad(body, course);
+  sampleTires(body, course);
   const mean = corners.reduce((sum, c) => sum + c.floor, 0) / 4;
   body.pitch = Math.atan(
     -corners.reduce((sum, c) => sum + c.arm * c.floor, 0) / body.pitchMoment,
@@ -121,7 +185,8 @@ function poseWheels(body, car, dt) {
     const wheel = c.wheel;
     wheel.position.y = c.rest + clamp(travel, -droop, bumpStop) / car.scale.y;
 
-    load += clamp((travel + droop) / 0.09, 0, 1);
+    c.contact = clamp((travel + droop) / 0.09, 0, 1);
+    load += c.contact;
   }
   rollWheels(car.userData.wheels, body, dt);
   body.airborne = load === 0;
@@ -131,7 +196,11 @@ function poseWheels(body, car, dt) {
 function suspension(body, course, car, setup, acceleration, yawRate, dt) {
   sampleRoad(body, course);
   const dive = clamp(acceleration * 0.003, -0.05, 0.04);
-  const lean = clamp(body.v * yawRate * 0.003, -0.06, 0.06);
+  const lean = clamp(
+    body.v * Math.cos(body.slip) * yawRate * 0.003,
+    -0.06,
+    0.06,
+  );
   // Aero load builds with speed. The progressive springs take up part of
   // this load, letting the chassis settle slightly at high speed.
   const downforce = 0.0045 * body.v ** 2;
@@ -185,9 +254,8 @@ export function stepVehicle(body, course, car, vehicle, keys, dt) {
   const setup = setups[vehicle];
   const offset = laneOffset(body, course);
   const off = Math.abs(offset) > 4.32;
-  const ice = course.onIce?.(body.d);
   const water = course.inWater?.(body.d);
-  const grip = course.grip * (off ? 0.55 : 1) * (ice ? 0.42 : water ? 0.68 : 1);
+  const grip = sampleTires(body, course);
   const gas = keys.KeyW || keys.ArrowUp ? 1 : clamp(keys.throttle ?? 0, 0, 1);
   const brake = keys.KeyS || keys.ArrowDown ? 1 : clamp(keys.brake ?? 0, 0, 1);
   const hand = keys.Space;
@@ -198,13 +266,13 @@ export function stepVehicle(body, course, car, vehicle, keys, dt) {
     -1,
     1,
   );
-  body.boost = approach(body.boost, gas, gas ? setup.spool : 8, dt);
-  const previous = body.v;
-  const accel =
-    car.userData.powerToWeight *
-    33 *
-    (0.65 + 0.35 * body.boost) *
-    (1 - 0.42 * body.damage);
+  const previous = body.v * Math.cos(body.slip);
+  const { accel, frontShare, engineBrake, braking } = stepDrivetrain(
+    body,
+    vehicle,
+    { gas, brake, hand, shift: keys.shift },
+    dt,
+  );
   const rate = updateHandling(
     body,
     {
@@ -212,13 +280,16 @@ export function stepVehicle(body, course, car, vehicle, keys, dt) {
       gas,
       brake,
       hand,
-      accel,
+      drive: accel * (1 - 0.42 * body.damage),
+      frontShare,
+      engineBrake,
+      braking,
       grip,
       off,
       water,
       contact: body.grip,
       brakingForce: setup.brake * (1 - 0.18 * body.damage),
-      steering: setup.steering * (1 - 0.24 * body.damage) * (ice ? 0.7 : 1),
+      steering: setup.steering * (1 - 0.24 * body.damage),
       stability: setup.stability,
     },
     dt,
@@ -236,6 +307,7 @@ export function stepVehicle(body, course, car, vehicle, keys, dt) {
       (Math.sign(nextOffset) * overshoot) / Math.cos(course.yaw(body.d));
     body.v *= Math.exp(-overshoot * 1.8);
   }
-  suspension(body, course, car, setup, (body.v - previous) / dt, rate, dt);
+  const acceleration = (body.v * Math.cos(body.slip) - previous) / dt;
+  suspension(body, course, car, setup, acceleration, rate, dt);
   return false;
 }

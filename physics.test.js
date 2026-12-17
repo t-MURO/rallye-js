@@ -153,3 +153,121 @@ test("suspension is stable across the physics step range", () => {
   assert.ok(Math.abs(samples[0].height - samples[1].height) < 0.01);
   assert.ok(Math.abs(samples[0].pitch - samples[1].pitch) < 0.01);
 });
+
+test("braking during a backwards slide after a 180 never adds speed", () => {
+  for (let index = 0; index < 4; index++) {
+    const { body, course, run } = setup(undefined, index);
+    // Enter at a small angle across the road to leave enough room for the spin.
+    course.x = (d) => -0.16 * d;
+    course.yaw = () => Math.atan(0.16);
+    body.v = 30;
+    run(150, { KeyA: true, Space: true });
+    run(140, { Space: true });
+    assert.ok(body.angle > Math.PI && body.v < -4);
+    assert.ok(body.gear > 0);
+    for (let i = 0; i < 100 && body.v < -0.2; i++) {
+      const speed = Math.abs(body.v);
+      run(1, { KeyS: true });
+      assert.ok(Math.abs(body.v) < speed);
+    }
+    assert.ok(Math.abs(body.v) < 0.2);
+    const stoppedAt = body.d;
+    run(100, { KeyW: true });
+    assert.ok(body.gear > 0 && body.v > 4 && body.d < stoppedAt);
+  }
+});
+
+test("each contact patch can cross a verge or ice boundary independently", () => {
+  const { body, course, run } = setup();
+  course.surface = "Tarmac";
+  course.onIce = (d) => d > 0;
+  body.X = 3.9;
+  run(2);
+  const [leftFront, rightFront, leftRear, rightRear] = body.corners;
+  assert.deepEqual(
+    body.corners.map((c) => c.surface),
+    ["Ice", "Verge", "Tarmac", "Verge"],
+  );
+  assert.ok(leftFront.grip < leftRear.grip);
+  assert.ok(rightFront.grip < leftRear.grip && rightRear.grip < leftRear.grip);
+  assert.ok(leftFront.cornering < leftRear.cornering);
+});
+
+test("outside tyres load up, braking shifts grip to the front, and reset settles the car", () => {
+  const { body, run, reset } = setup();
+  body.v = 18;
+  run(28, { KeyA: true });
+  const [fl, fr, rl, rr] = body.corners;
+  assert.ok(fr.load > fl.load && rr.load > rl.load);
+  run(18, { KeyS: true });
+  assert.ok(fl.load + fr.load > rl.load + rr.load);
+  body.tires = "Wet";
+  reset();
+  assert.equal(body.compound, "Wet");
+  assert.equal(body.longitudinalLoad, 0);
+  assert.equal(body.lateralLoad, 0);
+  assert.equal(body.yawMomentum, 0);
+  assert.equal(body.rollMomentum, 0);
+});
+
+test("Auto matches each road and weather, while the wrong compound loses grip", () => {
+  for (const [surface, weather, match, wrong] of [
+    ["Gravel", "Clear", "Gravel", "Tarmac"],
+    ["Tarmac", "Fog", "Tarmac", "Snow"],
+    ["Tarmac", "Rain", "Wet", "Gravel"],
+    ["Gravel", "Snow", "Snow", "Tarmac"],
+    ["Snow", "Clear", "Snow", "Wet"],
+  ]) {
+    const turn = (tires) => {
+      const { body, course, run } = setup();
+      Object.assign(course, { surface, weather });
+      body.tires = tires;
+      body.v = 18;
+      run(35, { KeyA: true });
+      return body;
+    };
+    const auto = turn("Auto"),
+      fitted = turn(match),
+      mismatch = turn(wrong);
+    assert.equal(auto.compound, match);
+    assert.equal(auto.angle, fitted.angle);
+    assert.ok(fitted.angle > mismatch.angle);
+    assert.ok(fitted.corners[0].grip > mismatch.corners[0].grip);
+  }
+});
+
+test("hard braking pulls toward the tyres with grip on a split surface", () => {
+  function stopFrom(x) {
+    const { body, run } = setup();
+    body.v = 20;
+    body.X = x;
+    run(35, { KeyS: true });
+    return body;
+  }
+  const left = stopFrom(-3.9),
+    center = stopFrom(0),
+    right = stopFrom(3.9);
+  assert.equal(center.angle, 0);
+  assert.ok(left.angle < -0.02 && right.angle > 0.02);
+  assert.ok(center.v < left.v && center.v < right.v);
+});
+
+test("wet, loose and snowy roads require earlier braking from 100 km/h", () => {
+  function distance(surface, weather, grip) {
+    const { body, course, run } = setup();
+    Object.assign(course, { surface, weather, grip });
+    body.v = 100 / 3.6;
+    body.gear = 4;
+    for (let i = 0; i < 900 && body.v > 0.05; i++) run(1, { KeyS: true });
+    assert.ok(Math.abs(body.v) <= 0.05);
+    return body.d;
+  }
+  const dry = distance("Tarmac", "Clear", 1);
+  const gravel = distance("Gravel", "Clear", 0.82);
+  const wet = distance("Tarmac", "Rain", 0.78);
+  const snow = distance("Snow", "Snow", 0.6 * 0.67);
+  assert.ok(dry > 29 && dry < 34);
+  assert.ok(gravel > dry + 4 && gravel < 45);
+  assert.ok(wet > dry + 6 && wet < 45);
+  assert.ok(snow > 60 && snow < 80);
+});

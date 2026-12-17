@@ -3,7 +3,7 @@ import { createServer } from "vite";
 import { resolve } from "node:path";
 import assert from "node:assert/strict";
 const server = await createServer({
-  server: { host: "127.0.0.1", port: 5198 },
+  server: { host: "127.0.0.1", port: 5198, hmr: false, watch: null },
   logLevel: "error",
 });
 await server.listen();

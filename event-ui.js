@@ -1,15 +1,38 @@
 import { format } from "./timing.js";
 import { routeProfile } from "./preview.js";
+import { recommendedTires, tireOptions } from "./physics.js";
 
 const select = (name, id, choices, selected) =>
   `<label>${name}<select id="${id}">${choices.map((value) => `<option ${value === selected ? "selected" : ""}>${value}</option>`).join("")}</select></label>`;
 
-export function setupPanel(course, stage, weather, time) {
+export function setupPanel(course, stage, weather, time, manual, tires) {
   return `<div class="summary"><span>${stage[1]}</span><span>${stage[3].toFixed(2)} km · ${stage[2]}</span></div>
     ${routeProfile(course)}
-    ${select("Weather", "weather", ["Clear", "Rain", "Snow", "Fog"], weather)}
-    ${select("Time of day", "daylight", ["Day", "Dusk", "Night"], time)}
-    <p class="hint">Rain and snow reduce grip. Use L for headlights and V for wipers.</p>`;
+    <div class="setupFields">
+      ${select("Weather", "weather", ["Clear", "Rain", "Snow", "Fog"], weather)}
+      ${select("Time of day", "daylight", ["Day", "Dusk", "Night"], time)}
+      ${select("Gearbox", "gearbox", ["Auto", "Manual"], manual ? "Manual" : "Auto")}
+      ${select("Tires", "tires", tireOptions, tires)}
+    </div>
+    <p class="hint" id="setupHint" role="status"></p>`;
+}
+
+export function bindSetup(surface) {
+  const weather = document.getElementById("weather");
+  const gearbox = document.getElementById("gearbox");
+  const tires = document.getElementById("tires");
+  const hint = document.getElementById("setupHint");
+  function refresh() {
+    const best = recommendedTires(surface, weather.value);
+    const tip =
+      gearbox.value === "Manual"
+        ? "Shift with Q/E, D-pad ↓/↑ or −/+."
+        : "L for lights, V for wipers.";
+    const fit = tires.value === "Auto" ? "fitted automatically" : "recommended";
+    hint.textContent = `${best} tires ${fit}.\n${tip}`;
+  }
+  for (const field of [weather, gearbox, tires]) field.onchange = refresh;
+  refresh();
 }
 
 export function standings(rally, stages) {
@@ -40,8 +63,8 @@ export const preferences = `
 <label>Cockpit FOV <output id="degrees"></output><input aria-label="Cockpit field of view" type="range" min="55" max="95" id="fov"></label>
 <label>Steering dead zone <output id="steerPercent"></output><input aria-label="Steering dead zone" type="range" min="0" max="40" id="steerZone"></label>
 <label>Trigger dead zone <output id="brakePercent"></output><input aria-label="Trigger dead zone" type="range" min="0" max="40" id="pedalZone"></label>
-<p class="hint">Use WASD or arrows. Hold brake to reverse. Space pulls the handbrake. R resets with a 3 s penalty. C changes camera, L toggles lights and V toggles wipers. Lower pace note numbers mean tighter corners.</p>
+<p class="hint">Use WASD or arrows. Hold brake to reverse. In manual, Q shifts down and E shifts up. Space pulls the handbrake. R resets with a 3 s penalty. C changes camera, L toggles lights and V toggles wipers. Lower pace note numbers mean tighter corners.</p>
 <details><summary>Controller layout</summary>
-<p>Left stick steers. RT accelerates, LT brakes. A pulls the handbrake, X changes camera, Y resets, LB toggles lights, RB toggles wipers and Start pauses.</p>
+<p>Left stick steers. RT accelerates, LT brakes. Use D-pad up and down to shift in manual. A pulls the handbrake, X changes camera, Y resets, LB toggles lights, RB toggles wipers and Start pauses.</p>
 <p>In menus use the D-pad to select stages or options, bumpers to change car, X for setup, Y for championship, A to confirm and B to go back.</p>
 </details>`;

@@ -93,3 +93,65 @@ test("Substeps give consistent cornering", () => {
   for (const key of ["angle", "slip", "v"])
     assert.ok(Math.abs(a[key] - b[key]) < 0.025);
 });
+
+test("yaw stays continuous through repeated complete turns in either direction", () => {
+  for (const turn of [-1, 1]) {
+    const state = vehicleState();
+    state.v = 14;
+    drive(state, 11, { turn, gas: 1, accel: 1, grip: 0.82 });
+    assert.ok(state.angle * turn > 3 * Math.PI);
+    assert.ok(state.v > 10);
+  }
+});
+
+test("rear drive can power oversteer while front drive pushes wide", () => {
+  const corner = (frontShare) => {
+    const state = vehicleState();
+    state.v = 15;
+    return drive(state, 0.65, {
+      turn: 1,
+      gas: 1,
+      accel: 10,
+      grip: 0.82,
+      frontShare,
+    });
+  };
+  const front = corner(1),
+    all = corner(0.5),
+    rear = corner(0);
+  assert.ok(rear.angle > all.angle && all.angle > front.angle);
+  assert.ok(Math.abs(rear.slip) > 1.5 * Math.abs(front.slip));
+  assert.ok(all.v > rear.v && all.v > front.v);
+});
+
+test("a loaded chassis rotates more sharply on a Scandinavian flick", () => {
+  for (const turn of [-1, 1]) {
+    const flick = vehicleState();
+    flick.v = 23;
+    drive(flick, 0.3, { turn: -turn, grip: 0.82 });
+    const settled = { ...flick, lateralLoad: 0 };
+    for (const state of [flick, settled])
+      drive(state, 0.45, { turn, grip: 0.82 });
+    assert.ok((flick.angle - settled.angle) * turn > 0.04);
+    assert.ok(Math.abs(flick.slip) > Math.abs(settled.slip));
+  }
+});
+
+test("broadside rotation preserves the travel vector through the sign change", () => {
+  const car = vehicleState();
+  car.v = 30;
+  let changes = 0;
+  for (let i = 0; i < 270; i++) {
+    const { v, angle, slip } = car;
+    drive(car, 0.01, { hand: true, grip: 0.82, turn: i < 150 ? 1 : 0 });
+    if (Math.sign(v) !== Math.sign(car.v)) changes++;
+    const dx =
+      Math.sin(angle + slip) * v - Math.sin(car.angle + car.slip) * car.v;
+    const dz =
+      Math.cos(angle + slip) * v - Math.cos(car.angle + car.slip) * car.v;
+    assert.ok(Math.hypot(dx, dz) < 0.25);
+    assert.ok(Math.abs(car.v) <= Math.abs(v));
+  }
+  assert.equal(changes, 1);
+  assert.ok(car.angle > Math.PI && car.v < -5);
+});
